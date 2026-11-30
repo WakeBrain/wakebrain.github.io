@@ -130,8 +130,27 @@ body.map.nograph .maptools { display: none; }
 .loop::before { content: ""; position: absolute; inset: 0 var(--space-md) auto; height: 1px; background: var(--color-rule); transition: opacity var(--dur-micro) var(--ease-out); }
 .loop:hover, .loop:focus-within { background: var(--surface-row); }
 .loop:hover::before, .loop:focus-within::before, .loop:hover + .loop::before, .loop:focus-within + .loop::before { opacity: 0; }
-.loop.gone { animation: leave var(--dur-short) var(--ease-in) forwards; }
-@keyframes leave { to { opacity: 0; transform: translateX(16px); } }
+.loop.gone { overflow: hidden; pointer-events: none; animation: leave var(--dur-short) var(--ease-in) forwards; }
+@keyframes leave { from { height: var(--h); } to { height: 0; padding-block: 0; opacity: 0; transform: translateX(16px); } }
+.loop.picked { background: color-mix(in oklab, var(--color-accent) 14%, var(--surface-row)); }
+.pick { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--ctl); margin-left: calc(-1 * var(--space-xs)); padding-inline: var(--space-xs) var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); cursor: pointer; }
+.pick:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 0; border-radius: var(--radius-ctl); }
+.pick input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) and (min-width: 641px) {
+  .loop .pick { opacity: 0; transition: opacity var(--dur-micro) var(--ease-out); }
+  .loop:hover .pick, .loop:focus-within .pick, .loop.picked .pick, .groups:has(.picked) .pick { opacity: 1; }
+}
+.dock { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); width: max-content; max-width: calc(100% - 32px); pointer-events: none; font-size: var(--text-sm); }
+.dock > * { pointer-events: auto; animation: dock-in var(--dur-short) var(--ease-out); }
+@keyframes dock-in { from { opacity: 0; transform: translateY(8px); } }
+.selbar { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg); border-radius: var(--radius-pill); background: var(--surface-glass); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--color-rule), inset 0 1px 0 var(--color-edge), var(--shadow-pop); color: var(--color-ink); font-weight: 550; white-space: nowrap; }
+.undopill { display: flex; align-items: center; gap: var(--space-md); max-width: 100%; padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--color-accent-hi), var(--color-accent)); box-shadow: inset 0 1px 0 var(--color-accent-edge), 0 18px 48px -18px var(--color-accent); color: var(--color-accent-ink); font-weight: 600; }
+.dock-act { position: relative; flex: none; min-height: 32px; padding: 0 var(--space-2xs); border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.dock-act::before { content: ""; position: absolute; inset: -6px; }
+.dock-act:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: 2px; border-radius: var(--radius-ctl); }
+.bulk { margin-top: var(--space-sm); }
+.bulk-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); font-size: var(--text-md); color: var(--color-ink-2); }
+.bulk-ask span { flex-basis: 100%; max-width: 64ch; }
 .tick { position: relative; width: 24px; height: 24px; margin-top: var(--space-3xs); padding: 0; border: 1.5px solid var(--color-rule-2); border-radius: 50%; background: none; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .tick:hover { border-color: var(--color-accent); background: color-mix(in oklab, var(--color-accent) 20%, transparent); }
 .tick:active { transform: scale(0.9); }

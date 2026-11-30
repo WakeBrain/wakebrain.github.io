@@ -112,7 +112,7 @@ const BUILTIN = { today: () => renderToday(), map: () => renderMapUI(), projects
 const NAV_OF = { research: "library", asks: "library" };
 const viewOk = v => (v in BUILTIN || v in EXT.views) && (!PHONE || PHONE_VIEWS.includes(v));
 let view = "today", tab = "today";
-let mode = "ask", brain = null, reports = [], asks = [], busy = false, feedAll = false, agentsAll = false;
+let mode = "ask", brain = null, reports = [], asks = [], busy = false, feedAll = false, agentsAll = false, staleAll = false;
 try { asks = JSON.parse(localStorage.getItem("asks") || "[]"); } catch {}
 
 const api = (path, opt = {}) => (window.apiFetch || fetch)(path, { headers: H, ...opt }).then(async r => {
@@ -270,7 +270,139 @@ function closed(s, node, names) {
 }
 
 function closedToday() { return (brain?.closed || []).filter(c => c.date === localDay()); }
-const mine = () => (brain?.loops || []).filter(l => l.who !== "agent");
+
+/* ---------- Closing: the row leaves at once, the request goes after the undo window, ticks in one window go as one request ---------- */
+const UNDO_MS = 5000;
+const KEPT = "wake-closing";
+const stored = () => { try { return JSON.parse(sessionStorage.getItem(KEPT)) || []; } catch { return []; } };
+const gone = new Set(PHONE ? [] : stored()), sel = new Set();   // gone: closed here, waiting out the undo window or on the wire
+const restored = new Set(gone);
+const persist = () => { try { sessionStorage.setItem(KEPT, JSON.stringify([...gone])); } catch {} };
+const unhide = ids => { ids.forEach(id => { gone.delete(id); restored.delete(id); }); persist(); };
+let queued = [], sendTimer = 0, sending = 0, undoText = "", errText = "", noticeTimer = 0, heroLock = 0;
+const openLoops = () => (brain?.loops || []).filter(l => !gone.has(l.id));
+const mine = () => openLoops().filter(l => l.who !== "agent");
+const rowsOf = id => document.querySelectorAll(`.loop[data-id="${CSS.escape(id)}"]`);
+
+function leave(n, t0) {
+  n.style.setProperty("--h", n.offsetHeight + "px");
+  n.querySelector(".tick")?.classList.add("yes");
+  n.classList.add("gone");
+  const out = () => { if (!n.isConnected) return; performance.measure("tick-to-gone", { start: t0 }); const g = n.closest(".group"); n.remove(); if (g && !g.querySelector(".loop")) g.remove(); };
+  n.addEventListener("animationend", out, { once: true });
+  setTimeout(out, 600);
+}
+
+function closeLoops(loops, { rerender = false } = {}) {
+  const t0 = performance.now();
+  const ids = [...new Set(loops.map(l => l.id))].filter(id => id && !gone.has(id));
+  if (!ids.length) return;
+  const first = !closedToday().length && !queued.length;
+  const rows = ids.flatMap(id => [...rowsOf(id)]);
+  const next = rows.length === 1 && rows[0].nextElementSibling?.querySelector(".tick, .pick input") || null;
+  ids.forEach(id => { gone.add(id); sel.delete(id); queued.push(id); });
+  persist();
+  if (rows.length === 1 && !reduced) ember.close(rows[0], litFor(namesOf(loops[0])));
+  rows.forEach(n => leave(n, t0));
+  next?.focus();
+  counts(); recount();
+  say(mine().length ? (first ? "First one down." : `Closed${queued.length > 1 ? " " + queued.length : ""}.`) + ` ${mine().length} to go.` : "That was the last one.", true);
+  if (rerender || !mine().length) keep(".hello", document.querySelector(".hello"));
+  clearTimeout(sendTimer); sendTimer = setTimeout(flush, UNDO_MS);
+  requestAnimationFrame(() => performance.measure("tick-to-paint", { start: t0 }));
+}
+
+async function flush(unload) {
+  clearTimeout(sendTimer);
+  if (!queued.length) return;
+  if (sending && !unload) { sendTimer = setTimeout(flush, 300); return; }
+  const ids = queued; queued = [];
+  dock();
+  sending++;
+  try {
+    const s = await api("/api/done", { method: "POST", body: JSON.stringify({ ids }), keepalive: !!unload });
+    brain = s;
+    const back = ids.filter(id => s.loops.some(l => l.id === id));
+    forget(ids.filter(id => !back.includes(id)));
+    unhide(ids);
+    if (back.length) say(`Couldn't close ${plural(back.length, "to-do")}. ${back.length === 1 ? "It is" : "They are"} back on your list. Try again, or run brain done in a terminal.`);
+    counts();
+    if (view === "today" && !document.querySelector(".closer")) { if (back.length) keep(".hello", document.querySelector(".hello")); else recount(); }
+  } catch (err) {
+    unhide(ids);
+    say(`Couldn't close ${plural(ids.length, "to-do")}. ${ids.length === 1 ? "It is" : "They are"} back on your list.${err instanceof TypeError ? " Check that Wake is still running, then try again." : " " + err.message}`);
+    counts();
+    if (view === "today") keep(".hello", document.querySelector(".hello"));
+  } finally { sending--; }
+}
+
+function undo() {
+  clearTimeout(sendTimer);
+  if (!queued.length) return dock();
+  const ids = queued; queued = [];
+  unhide(ids);
+  say("Back on your list.");
+  counts();
+  if (view === "today") keep(".hello", document.querySelector(".hello"));
+}
+
+addEventListener("pagehide", () => flush(true));
+
+function forget(ids) {
+  document.querySelectorAll(".group[data-ids]").forEach(g => { g.dataset.ids = g.dataset.ids.split(" ").filter(id => !ids.includes(id)).join(" "); });
+}
+
+// after a reload inside the undo window: keep those to-dos hidden until the server says whether the close was saved
+async function settleRestored() {
+  for (let i = 0; i < 10 && restored.size; i++) {
+    await new Promise(r => setTimeout(r, i ? 1000 : 300));
+    try { brain = await api("/api/brain"); } catch { continue; }
+    const saved = [...restored].filter(id => !brain.loops.some(l => l.id === id));
+    forget(saved); unhide(saved); counts(); if (view === "today") recount();
+  }
+  if (!restored.size) return;
+  const n = restored.size;
+  unhide([...restored]);
+  say(`Couldn't confirm that ${plural(n, "to-do")} closed, so ${n === 1 ? "it is" : "they are"} back on your list. Try closing ${n === 1 ? "it" : "them"} again.`);
+  counts(); if (view === "today") keep(".hello", document.querySelector(".hello"));
+}
+if (restored.size) addEventListener("DOMContentLoaded", settleRestored);
+
+// one dock at the bottom: what is selected, the undo, and any plain message
+function say(text, canUndo) {
+  if (canUndo) undoText = text;
+  else { clearTimeout(noticeTimer); errText = text || ""; if (text) noticeTimer = setTimeout(() => say(null), 10000); }
+  dock();
+}
+function dock() {
+  let d = $("dock");
+  if (!d) { d = el("div", "dock"); d.id = "dock"; d.setAttribute("role", "status"); document.body.append(d); }
+  const nodes = [];
+  if (sel.size && view === "today" && !PHONE) {
+    const bar = el("div", "selbar");
+    const b = el("button", "btn primary", "Close selected"); b.type = "button"; b.onclick = closeSelected;
+    const c = el("button", "btn", "Clear"); c.type = "button"; c.onclick = () => clearSel();
+    bar.append(el("span", null, `${sel.size} selected`), b, c); nodes.push(bar);
+  }
+  for (const [text, label, act] of [[queued.length && undoText, "Undo", undo], [errText, "Dismiss", () => say(null)]]) {
+    if (!text) continue;
+    const p = el("div", "undopill");
+    const b = el("button", "dock-act", label); b.type = "button"; b.onclick = act;
+    p.append(el("span", null, text), b); nodes.push(p);
+  }
+  d.replaceChildren(...nodes);
+}
+
+const visibleIds = () => new Set([...document.querySelectorAll("#view .loop[data-id]")].map(n => n.dataset.id));
+function clearSel() { sel.clear(); document.querySelectorAll(".loop.picked").forEach(n => { n.classList.remove("picked"); const c = n.querySelector(".pick input"); if (c) c.checked = false; }); dock(); }
+function closeSelected() {
+  const shown = visibleIds(), ids = [...sel].filter(id => shown.has(id));
+  const loops = ids.map(id => brain.loops.find(l => l.id === id)).filter(Boolean);
+  sel.clear();
+  closeLoops(loops);
+  $("dock").querySelector(".undopill .dock-act")?.focus();
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && sel.size && view === "today" && !$("pal").open) clearSel(); });
 
 async function setWho(l, btn) {
   btn.disabled = true;
@@ -301,11 +433,14 @@ function trail(c) {
 
 function loopRow(l) {
   const li = el("li", "loop");
-  const tick = el("button", "tick" + (l.key ? "" : " off"));
+  const can = PHONE ? !!l.key : !!l.id;
+  const tick = el("button", "tick" + (can ? "" : " off"));
   tick.type = "button";
-  tick.setAttribute("aria-label", l.key ? "Close this to-do" : "This to-do can't be closed from here");
-  tick.title = l.key ? "Close this to-do" : "Close it with brain done in a terminal";
-  if (l.key) tick.onclick = () => closeForm(li, l, s => closed(s, li, namesOf(l)), tick);
+  tick.setAttribute("aria-label", can ? "Close this to-do" : "This to-do can't be closed from here");
+  tick.title = can ? "Close this to-do" : "Close it with brain done in a terminal";
+  if (!PHONE) li.dataset.id = l.id;
+  tick.onkeydown = e => { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); };
+  if (can) tick.onclick = PHONE ? () => closeForm(li, l, s => closed(s, li, namesOf(l)), tick) : () => closeLoops([l]);
   const body = el("div");
   const t = el("div", "lt"); t.append(inline(l.text));
   const m = el("div", "lm");
@@ -322,6 +457,13 @@ function loopRow(l) {
   const a = el("button", "ghost", "Ask"); a.type = "button";
   a.onclick = () => askAbout(`What's the context and next step for: ${plain(l.text).slice(0, 200)}`);
   const side = el("div", "side");
+  if (!PHONE && l.id) {
+    const pick = el("label", "pick"), box = el("input"); box.type = "checkbox"; box.checked = sel.has(l.id);
+    box.setAttribute("aria-label", `Select to close: ${plain(l.text).slice(0, 80)}`);
+    li.classList.toggle("picked", box.checked);
+    box.onchange = () => { box.checked ? sel.add(l.id) : sel.delete(l.id); li.classList.toggle("picked", box.checked); dock(); };
+    pick.append(box, el("span", null, "Select")); side.append(pick);
+  }
   if (l.key) { const w = el("button", "ghost who", l.who === "agent" ? "Take it back" : "Hand to agents"); w.type = "button"; w.onclick = () => setWho(l, w); side.append(w); }
   side.append(a);
   if (PHONE) {
@@ -344,31 +486,47 @@ function keep(selector, before) {
   for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, stop, { once: true, passive: true });
 }
 
+function fillHello(p) {
+  const t = localDay(), all = openLoops();
+  const loops = all.filter(l => l.who !== "agent"), agentN = all.length - loops.length;
+  const late = loops.filter(l => status(l).group === "late").length;
+  const won = closedToday().length + gone.size;
+  const fresh = brain.decisions.filter(d => d.date === t).length;
+  const landed = graph ? graph.nodes.filter(n => n.heat >= 0.8 && n.id.startsWith("f:")).length : 0;
+  p.replaceChildren(el("b", null, agentN ? `${loops.length} for you` : plural(loops.length, "open to-do")));
+  if (late) p.append(", ", el("b", "late", `${late} overdue`));
+  p.append(agentN ? `, ${agentN} with your agents. ` : ". ");
+  if (won) p.append("You closed ", el("b", "won", String(won)), " today. ");
+  if (landed) p.append(`${plural(landed, "note")} landed today.`);
+  else if (fresh) p.append(`${plural(fresh, "new note")} since this morning.`);
+}
+
+function recount() {
+  const p = document.querySelector(".hello p"); if (p && brain) fillHello(p);
+  document.querySelectorAll(".group[data-ids]").forEach(g => {
+    const n = g.dataset.ids.split(" ").filter(id => !gone.has(id)).length;
+    g.querySelector("h3 span").textContent = n;
+    const all = g.querySelector(".bulk-all"); if (all) all.textContent = `Close all ${n}`;
+  });
+}
+
 function renderToday() {
   if (!brain) return render(working("Loading your Brain…"));
   const t = localDay();
-  const all = [...brain.loops].sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date));
+  const all = openLoops().sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date));
   const loops = all.filter(l => l.who !== "agent"), agents = all.filter(l => l.who === "agent");
-  const late = loops.filter(l => status(l).group === "late").length;
-  const won = closedToday().length;
-  const fresh = brain.decisions.filter(d => d.date === t).length;
+  const stale = PHONE ? [] : loops.filter(l => l.stale), live = loops.filter(l => !l.stale);
 
   const hello = el("section", "hello");
   const hr = new Date().getHours();
   hello.append(el("h1", null, hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"));
-  const landed = graph ? graph.nodes.filter(n => n.heat >= 0.8 && n.id.startsWith("f:")).length : 0;
   const p = el("p");
-  p.append(el("b", null, agents.length ? `${loops.length} for you` : plural(loops.length, "open to-do")));
-  if (late) p.append(", ", el("b", "late", `${late} overdue`));
-  p.append(agents.length ? `, ${agents.length} with your agents. ` : ". ");
-  if (won) p.append("You closed ", el("b", "won", String(won)), " today. ");
-  if (landed) p.append(`${plural(landed, "note")} landed today.`);
-  else if (fresh) p.append(`${plural(fresh, "new note")} since this morning.`);
+  fillHello(p);
   hello.append(p);
   const nodes = [hello];
 
-  if (loops.length) {
-    const top = loops[0], st = status(top);
+  if (live.length) {
+    const top = live[0], st = status(top);
     const hero = el("section", "now"); hero.setAttribute("aria-label", "Next up");
     const why = el("div", "why");
     const lead = el("span", "lead"); lead.append(el("i", "pulse"), "Next up"); why.append(lead);
@@ -378,7 +536,7 @@ function renderToday() {
     const acts = el("div", "acts");
     if (top.key) {
       const c = el("button", "btn primary", "Close to-do"); c.type = "button";
-      c.onclick = () => closeForm(hero, top, s => closed(s, hero, namesOf(top)), c);
+      c.onclick = e => { if (e.detail > 1 || performance.now() < heroLock) return; heroLock = performance.now() + 400; closeLoops([top], { rerender: true }); };
       acts.append(c);
     }
     const a = el("button", "btn", "Ask about it"); a.type = "button";
@@ -401,7 +559,7 @@ function renderToday() {
   nodes.push(dated);
   const lanes = el("div", "groups");
   if (agents.length) {
-    const sec = el("section", "group g-agents");
+    const sec = el("section", "group g-agents"); sec.dataset.ids = agents.map(l => l.id).join(" ");
     const h = el("h3", null, "With your agents "); h.append(el("span", null, String(agents.length)));
     const ul = el("ul", "loops"); (agentsAll ? agents : agents.slice(0, 3)).forEach(l => ul.append(loopRow(l)));
     sec.append(h, el("p", "nothing", "Work an agent can finish alone in a repo. Claude or Codex sees these when a session starts, and finished ones move below."), ul);
@@ -430,9 +588,9 @@ function renderToday() {
 
   const groups = el("div", "groups");
   for (const [g, name] of [["late", "Overdue"], ["today", "Due today"], ["soon", "Coming up"], ["none", "No due date"]]) {
-    const items = loops.slice(1).filter(l => status(l).group === g);
+    const items = live.slice(1).filter(l => status(l).group === g);
     if (!items.length) continue;
-    const sec = el("section", "group g-" + g);
+    const sec = el("section", "group g-" + g); sec.dataset.ids = items.map(l => l.id).join(" ");
     const h = el("h3", null, (g === "none" ? "Whenever" : name) + " "); h.append(el("span", null, String(items.length)));
     const ul = el("ul", "loops"); items.forEach(l => ul.append(loopRow(l)));
     sec.append(h, ul); (g === "none" ? groups : dated).append(sec);
@@ -441,6 +599,30 @@ function renderToday() {
   const bf = brain.backfill;
   const empty = !brain.decisions.length && !brain.closed.length && !agents.length;
   const wait = bf && bf.sessions ? ` Wake is also reading up to ${bf.sessions} sessions from the last ${bf.days} days, 5 an hour. To go further back, set schedule.backfill_days in brain.json.` : "";
+  if (stale.length) {
+    const sec = el("section", "group g-stale"); sec.dataset.ids = stale.map(l => l.id).join(" ");
+    const h = el("h3", null, "Stale "); h.append(el("span", null, String(stale.length)));
+    const ul = el("ul", "loops"); (staleAll ? stale : stale.slice(0, 5)).forEach(l => ul.append(loopRow(l)));
+    const bar = el("div", "bulk");
+    const all = el("button", "btn bulk-all", `Close all ${stale.length}`); all.type = "button";
+    const ask = el("div", "bulk-ask"); ask.hidden = true;
+    const yes = el("button", "btn primary", "Yes, close them"); yes.type = "button";
+    const no = el("button", "btn", "Keep them"); no.type = "button";
+    const q = el("span");
+    const staleNow = () => openLoops().filter(l => l.stale && l.who !== "agent");
+    all.onclick = () => { q.textContent = `Close all ${staleNow().length} stale to-dos, including any not listed here? You can undo for a few seconds.`; ask.hidden = false; all.hidden = true; yes.focus(); };
+    no.onclick = () => { ask.hidden = true; all.hidden = false; all.focus(); };
+    yes.onclick = () => closeLoops(staleNow());
+    ask.append(q, yes, no); bar.append(all, ask);
+    sec.append(h, el("p", "nothing", "Open for a week or more and not mentioned in any session since. Close them if the work is done."), ul);
+    if (stale.length > 5) {
+      const more = el("button", "more", staleAll ? "Show less" : `Show ${stale.length - 5} more`); more.type = "button";
+      more.onclick = () => { staleAll = !staleAll; keep(".g-stale", sec); };
+      sec.append(more);
+    }
+    sec.append(bar);
+    groups.append(sec);
+  }
   if (!loops.length) groups.append(el("p", "nothing", empty ? "Finish a Claude Code or Codex session and its note shows up here." + wait : agents.length ? "Nothing needs you right now." : "Nothing open. New to-dos land here when your agents or inbox add them." + wait));
   nodes.push(groups);
   if (!PHONE) EXT.today.forEach(f => { try { const x = f(); if (x) nodes.push(x); } catch (err) { console.error(err); } });
@@ -476,6 +658,7 @@ function renderToday() {
   }
   if (items.length) nodes.push(feed);
   render(...nodes);
+  if (!PHONE) { const shown = visibleIds(); [...sel].forEach(id => shown.has(id) || sel.delete(id)); dock(); }
 }
 
 /* ---------- Lists ---------- */
