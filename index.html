@@ -52,7 +52,7 @@
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-text" data-quiet>
       <h1 id="hero-h">The handoff you forget to write</h1>
-      <p class="hero-lede">Wake writes it when a Claude Code or Codex session ends. The next session in that repo starts with it. An agent's to&#8209;do only closes when a commit landed.</p>
+      <p class="hero-lede">Wake writes it when a Claude Code or Codex session ends. The next session in that repo starts with it. When a session's note closes an agent's to&#8209;do, it needs a commit from that session.</p>
       <div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a><a class="btn" href="demo/">Try the demo</a></div>
       <p class="hero-note">$59 once. Needs a Mac and Claude Code or Codex. The demo runs in your browser on invented notes.</p>
     </div>
@@ -110,7 +110,7 @@
     <div class="split">
       <div class="split-text">
         <h3>Agents do, you do</h3>
-        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. An agent's to-do only counts as done when the repo got a commit during that session. The receipt keeps the hash.</p>
+        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to-do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
       </div>
       <div class="handoff" aria-hidden="true">
         <p class="row"><i class="tick"></i><span><b>Send Priya the import format</b><small>Due 13 Nov, for you</small></span><em>Hand to agents</em></p>
@@ -139,7 +139,7 @@
   <section class="how" aria-labelledby="how-h">
     <div class="how-text">
       <h2 id="how-h">It fills itself</h2>
-      <p>A hook writes the note when a session ends. You don't have to remember to ask for it. A new session starts with that repo's open to-dos, up to 12, and its last 5 decisions. Finished to-dos leave the list, so it stays short.</p>
+      <p>A hook writes the note when a session ends. You don't have to remember to ask for it. A new session starts with that repo's open to-dos, up to 12, and its last 5 decisions. Finished to-dos leave the list, so it stays short. The list <a href="guides/claude-code-handoff/#wake-limits">has limits</a>.</p>
       <p class="note">A note costs about 12,000 Haiku tokens in and 2,000 out for a typical session, and up to about 30,000 in for a long one, on your own Claude plan.</p>
     </div>
     <div class="diagram" role="img" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
@@ -162,7 +162,7 @@
     <div class="works-group">
       <h3>Your agents</h3>
       <ul>
-        <li><span class="logo"><img src="img/logos/claude.svg" width="28" height="28" alt=""></span><b>Claude Code</b><p>Each finished session becomes a note. Every new session starts with that repo's open to-dos and decisions.</p></li>
+        <li><span class="logo"><img src="img/logos/claude.svg" width="28" height="28" alt=""></span><b>Claude Code</b><p>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</p></li>
         <li><span class="logo ink"><img src="img/logos/codex.svg" width="28" height="28" alt=""></span><b>OpenAI Codex</b><p>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</p></li>
       </ul>
     </div>
@@ -220,7 +220,7 @@
       <div><dt>A Mac</dt><dd>macOS 12 or newer, with Python 3.9 or newer.</dd></div>
       <div><dt>Claude Code or Codex</dt><dd>Notes are written through your own Claude Code sign-in, or through Codex. No API key. Both agents read the same to-dos and decisions.</dd></div>
       <div><dt>Connectors</dt><dd>Optional, and off until you turn them on. See <a href="#works">integrations</a>.</dd></div>
-      <div id="first-open"><dt>First open</dt><dd>Wake is a direct download, so macOS asks before it opens it. You do this once. Open Wake and press Done on the warning. Then open System Settings, Privacy &amp; Security, scroll down to Security and press Open Anyway. On macOS 14 and earlier, right-click Wake and choose Open. One line in Terminal does the same: <code>xattr -dr com.apple.quarantine /Applications/Wake.app</code>. The steps are also in the download and in your receipt.</dd></div>
+      <div id="first-open"><dt>First open</dt><dd>Wake is a direct download and is not notarized by Apple, so macOS asks before it opens it. You do this once. Open Wake and press Done on the warning. Then open System Settings, Privacy &amp; Security, scroll down to Security and press Open Anyway. On macOS 14 and earlier, right-click Wake and choose Open. One line in Terminal does the same: <code>xattr -dr com.apple.quarantine /Applications/Wake.app</code>. The steps are also in the download and in your receipt.</dd></div>
     </dl>
   </section>
 
@@ -232,14 +232,14 @@
         <p class="price">$59 <span>once, a year of updates</span></p>
         <ul>
           <li>The whole app: today, inbox, projects, library, map, boards, decisions</li>
-          <li>A note for every finished session, written when it ends</li>
-          <li>Each new session starts with its repo's open to-dos and last decisions</li>
+          <li>A note for each session with two or more prompts, written when it ends. Projects on your never-send list get none</li>
+          <li>Each new session starts with up to 12 of its repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>)</li>
           <li>Meetings and calendar in your vault, and a morning brief</li>
-          <li>An agent's to-do closes only when a commit landed, with a receipt</li>
+          <li>When a session's note closes an agent's to-do, it needs a commit from that session, and you get a receipt. You can still close it yourself</li>
           <li>Ask your brain, and web research</li>
         </ul>
         <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
-        <p class="fine">Pay once, download right away. Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex.</p>
+        <p class="fine">Pay once, download right away. Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex. Wake is closed source and not notarized.</p>
         <p class="fine"><a href="#first-open">Opening it the first time</a> takes one extra step. Not sure yet? <a href="demo/">Try the demo</a>.</p>
       </div>
       <div class="plan">

@@ -96,7 +96,7 @@ state. Propose deletions only. Do not change any file until I approve.</code></p
 <p>The results:</p>
 <ul>
 <li><code>/doctor prompt-audit</code>, run with <code>claude -p</code> on Sonnet, listed five findings, and they were the five planted problems. The three dead references came back as high confidence with a remove or rewrite action. The contradiction was flagged with "You need to decide" and two ways to settle it. The work-in-progress line was flagged as low confidence. It ended with a proposed diff marked as not applied, and it said it could not audit <code>~/.claude</code> in that run.</li>
-<li>The prompt above, run on Haiku with only the read tools, marked the three dead references as false, the two indentation rules as conflicting, and the work-in-progress line as temporary state. It proposed deleting those and changed nothing. It marked "Prefer small commits" as "Cannot prove. It is a preference." and left it in.</li>
+<li>The prompt above, run on Haiku with only the read tools, marked the three dead references as false, the two indentation rules as conflicting, and the work-in-progress line as temporary state. It proposed deleting the three dead references, the work-in-progress line and one of the two indentation rules, and changed nothing. It marked "Prefer small commits" as "Cannot prove. It is a preference." and left it in.</li>
 </ul>
 <p>A rule marked as unprovable may still be one you mean, so read the list before you approve it. Both runs were on a file of eight rules. We have not run either on a long CLAUDE.md.</p>
 

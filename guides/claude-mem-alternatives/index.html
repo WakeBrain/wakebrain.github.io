@@ -98,7 +98,7 @@
 
 <h2 id="by-hand">By hand, or 107 lines of your own</h2>
 <p>Before you end a session, ask the agent to update <code>HANDOFF.md</code> with what changed, your decisions and open items. Start the next session by asking it to read that file. You can read and fix every line.</p>
-<p>To drop that step, use two hooks and a script. Our <a href="/guides/claude-code-handoff/">handoff note guide</a> prints the whole thing: 107 lines of Python with the standard library only. It writes the note through one <code>claude -p</code> call to Haiku, keeps it outside the repo, and adds the last commit made while the session ran, or says that none landed. We ran it with Claude Code 2.1.333 on macOS, and not inside Codex. Its limits are listed in that guide: one note per folder, a model that can drop an item or add one nobody asked for, and a commit line that proves only that some commit landed.</p>
+<p>To stop doing this by hand, use two hooks and a script. Our <a href="/guides/claude-code-handoff/">handoff note guide</a> prints the whole thing: 107 lines of Python with the standard library only. It writes the note through one <code>claude -p</code> call to Haiku, keeps it outside the repo, and adds the last commit made while the session ran, or says that none landed. We ran it with Claude Code 2.1.333 on macOS, and not inside Codex. Its limits are listed in that guide: one note per folder, a model that can drop an item or add one nobody asked for, and a commit line that proves only that some commit landed.</p>
 
 <h2 id="which">Which Claude-Mem alternative to pick</h2>
 <ul>
