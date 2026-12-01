@@ -109,9 +109,9 @@ main > section:not(.hero)::before { content: ""; grid-column: 1 / -1; display: b
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* product pictures: shown near real size, cropped to the part the words are about */
-.crop { width: 100%; max-width: calc(1150px * var(--shot-k)); margin: 0; overflow: hidden; aspect-ratio: 1 / 1; border: 1px solid var(--color-rule); border-radius: var(--radius-sheet); background: var(--color-surface); }
+.crop { width: 100%; max-width: calc(1150px * var(--shot-k)); margin: 0; overflow: hidden; height: calc(var(--h, 1150px) * var(--shot-k)); border: 1px solid var(--color-rule); border-radius: var(--radius-sheet); background: var(--color-surface); }
 .crop img { width: calc(2160px * var(--shot-k)); max-width: none; height: auto; margin-left: calc(-64px * var(--shot-k)); }
-.crop.wide { max-width: none; aspect-ratio: auto; }
+.crop.wide { max-width: none; height: auto; }
 .crop.wide img { width: 100%; margin: 0; }
 .proof .crop.wide { max-width: 784px; }
 
@@ -308,9 +308,7 @@ details p { max-width: 64ch; padding-bottom: var(--space-lg); font-size: 0.9375r
   .files-view { min-height: 0; }
   .works-group { grid-template-columns: minmax(0, 1fr); }
   .works-note { grid-column: 1; }
-  .tour-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-  .tour-list button { flex: none; }
-}
+  }
 @media (max-width: 640px) {
   :root { --gutter: var(--space-md); --text-md: 1rem; --section: 80px; --shot-k: 0.463; }
   html { scroll-padding-top: calc(var(--bar) + var(--space-2xl)); }
@@ -330,7 +328,6 @@ details p { max-width: 64ch; padding-bottom: var(--space-lg); font-size: 0.9375r
   .md { font-size: 0.72rem; }
   .closed { padding: var(--space-md); }
   .hero-map { height: 200px; }
-  .crop { aspect-ratio: 4 / 5; }
   .tour-shot .crop.wide { aspect-ratio: 4 / 5; }
   .tour-shot .crop.wide img { width: calc(2160px * var(--shot-k)); margin-left: calc(-64px * var(--shot-k)); }
   .proof .crop.wide img { width: 640px; margin-left: calc(-1 * var(--space-lg)); }
