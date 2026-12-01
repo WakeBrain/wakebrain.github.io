@@ -39,7 +39,7 @@ const notesFeature = (() => {
     const dot = el("i", "notes-dot");
     const groups = ["projects", "areas", "ideas", "memories", "briefs", "log", "inbox", "ticket", "topic"];
     const group = groups.includes(folderName) ? folderName : ["root", "meetings"].includes(folderName) ? "briefs" : "topic";
-    dot.style.background = `var(--c-${group})`;
+    dot.style.background = group === "projects" ? "var(--color-ink)" : "var(--color-dot)";
     dot.setAttribute("aria-hidden", "true");
     kind.append(dot, folderName);
     return kind;

@@ -5,7 +5,6 @@
   document.body.append(editor);
   let boards = [], session = null, stage, layer, svg, status, zoomLabel, picker;
   let camera = {x: 80, y: 120, z: 1}, selected = null, gesture = null, connecting = null, loadVersion = 0;
-  const colours = ['', '--late', '--amber', '--color-coral', '--color-cool', '--color-ink-2', '--color-ember'];
   const post = (route, data) => api('/api/boards/' + route, {method: 'POST', body: JSON.stringify(data)});
   const button = (label, action, cls = 'btn') => {
     const b = el('button', cls, label); b.type = 'button';
@@ -133,8 +132,8 @@
     more.append(el('summary', 'btn', 'More'), morePanel);
     status = button('Demo: not saved', () => flush(), 'bd-status btn'); status.setAttribute('aria-live', 'polite');
     zoomLabel = el('span', 'bd-status', '100%');
-    const colour = el('select', 'bd-colour'); colour.setAttribute('aria-label', 'Selected card colour');
-    ['Default', 'Red', 'Amber', 'Coral', 'Cool', 'Ink', 'Ember'].forEach((name, i) => {
+    const colour = el('select', 'bd-colour'); colour.setAttribute('aria-label', 'Selected card edge');
+    ['Default', 'Solid', 'Dashed', 'Dotted', 'Double', 'Heavy', 'Strip'].forEach((name, i) => {
       const option = el('option', null, name); option.value = i ? String(i) : ''; colour.append(option);
     });
     colour.onchange = () => {
@@ -200,7 +199,7 @@
       const card = el('article', 'bd-card' + (node.type === 'group' ? ' bd-group' : node.type === 'text' ? ' bd-text' : ''));
       card.dataset.node = node.id; card.tabIndex = 0;
       card.setAttribute('aria-label', node.type + ' card'); place(card, node);
-      if (colours[Number(node.color)]) card.style.borderColor = `var(${colours[Number(node.color)]})`;
+      if (/^[1-6]$/.test(node.color || '')) card.dataset.colour = node.color; else delete card.dataset.colour;
       const title = node.type === 'text' ? null : el('div', 'bd-title', node.type === 'file' ? node.file.split('/').pop().replace(/\.md$/, '') : node.type === 'group' ? node.label || 'Group' : 'Link');
       const content = el('div', 'bd-content');
       if (node.type === 'text') content.append(md(node.text || 'Double-click to write.'));

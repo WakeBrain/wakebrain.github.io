@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dusk">
+<html lang="en" data-theme="pine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a1840">
+<meta name="theme-color" content="#0b2219">
 <title>Guides: Claude Code and Codex sessions, handoffs and hooks</title>
 <meta name="description" content="Guides for Claude Code and Codex: handoff notes, what carries over between sessions, SessionEnd hooks, CLAUDE.md upkeep. Each has a fix you can build yourself.">
 <link rel="canonical" href="https://wakebrain.github.io/guides/">
@@ -14,8 +14,8 @@
 <meta property="og:description" content="Guides for Claude Code and Codex: handoff notes, what carries over between sessions, SessionEnd hooks, CLAUDE.md upkeep. Each has a fix you can build yourself.">
 <meta property="og:image" content="https://wakebrain.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
-<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "pine";</script>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/guides/guides.css">
@@ -24,11 +24,10 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="grain" aria-hidden="true"></div>
 <header class="nav">
-  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
-  <nav aria-label="Site"><a href="/guides/" aria-current="page">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
-  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M5 17 12 5l7 10Z"/><circle class="m-cold" cx="5" cy="17" r="2.4"/><circle class="m-hot" cx="12" cy="5" r="2.4"/><circle class="m-cold" cx="19" cy="15" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/demo/">Demo</a><a href="/guides/" aria-current="page">Guides</a><a href="/#works">Integrations</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
 </header>
 <main id="main" class="index">
 <h1>Guides for Claude Code and Codex sessions</h1>

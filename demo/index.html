@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="en" data-pref="dusk">
+<html lang="en" data-pref="pine">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <script src="demo/data.js"></script>
 <script src="demo/shim.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wake demo: the app in your browser, on invented notes</title>
-<meta name="description" content="Try Wake without installing it. The real app, read-only, on invented notes: to-dos with receipts, session notes, decisions and the map.">
-<link rel="canonical" href="https://wakebrain.github.io/demo/">
-<meta name="theme-color" content="#2a1840">
+<title>Wake demo</title>
+<meta name="description" content="Wake: your ideas, projects, meetings and agent sessions in one local Markdown vault.">
+<meta name="theme-color" content="#0b2219">
 <script>
 (() => {
   const r = document.documentElement, m = matchMedia("(prefers-color-scheme: light)");
-  const BAR = { dusk: "#2a1840", light: "#f6f5fa", graphite: "#18191b", paper: "#f4eee1", tide: "#0b2733" }, meta = document.querySelector('meta[name="theme-color"]');
-  const set = () => { const p = r.dataset.pref || "dusk"; r.dataset.theme = p === "system" ? (m.matches ? "light" : "dusk") : p; meta.content = BAR[r.dataset.theme]; };
+  const BAR = { pine: "#0b2219", paper: "#eceae1" }, OLD = { dusk: "pine", graphite: "pine", tide: "pine", light: "paper" }, meta = document.querySelector('meta[name="theme-color"]');
+  const set = () => {
+    let p = OLD[r.dataset.pref] || r.dataset.pref;
+    if (p !== "system" && !BAR[p]) p = "pine";
+    r.dataset.pref = p; r.dataset.theme = p === "system" ? (m.matches ? "paper" : "pine") : p; meta.content = BAR[r.dataset.theme];
+  };
   set();
   m.addEventListener("change", () => { set(); dispatchEvent(new Event("wake-theme")); });
   window.wakeTheme = t => { r.dataset.pref = t; set(); dispatchEvent(new Event("wake-theme")); };
@@ -40,14 +43,12 @@
 <script src="static/map.js"></script>
 </head>
 <body>
-<canvas class="glow" aria-hidden="true"></canvas>
 <canvas class="sharp" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
 <canvas class="thread" id="sky" aria-hidden="true"></canvas>
 
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-base" d="M5 19h14"/><path class="m-line" d="M12 7 5 19M12 7l7 12"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="var(--display-paper)"/><path d="M6 18h12M12 7 6 18m6-11 6 11" fill="none" stroke="var(--display-ink)" stroke-width="1.2"/><circle cx="12" cy="7" r="3" fill="var(--display-accent-fill)"/><circle cx="6" cy="18" r="2.1" fill="var(--display-ink)"/><circle cx="18" cy="18" r="2.1" fill="var(--display-ink)"/></svg>
     <span>Wake</span>
   </div>
   <nav aria-label="Views">
@@ -67,7 +68,7 @@
   </button>
 </header>
 
-<div class="mapbox" data-fade="left" aria-hidden="true"></div>
+<div class="mapbox" aria-hidden="true"></div>
 <main class="desk"><div id="view" data-quiet></div></main>
 
 <div class="maptools" data-quiet>
@@ -173,7 +174,6 @@ function go(v) {
   navState();
   document.body.classList.toggle("map", v === "map");
   document.body.classList.toggle("today", v === "today");
-  document.querySelector(".mapbox").dataset.fade = v === "map" ? "" : "left";
   lit = null; ember.filter(); draw();
   if (v !== "map") selectNode(null);
   (EXT.views[v]?.render || BUILTIN[v])();
@@ -184,7 +184,7 @@ function go(v) {
 function screen(...nodes) {
   const was = view;
   view = "reader"; lit = null; ember.filter(); ember.light(null); document.body.dataset.view = "reader";
-  document.body.classList.remove("map", "today"); document.querySelector(".mapbox").dataset.fade = "left"; selectNode(null); navState();
+  document.body.classList.remove("map", "today"); selectNode(null); navState();
   render(...nodes);
   placeSky(was === "map");
   window.scrollTo(0, 0);
@@ -774,7 +774,7 @@ const MAP_TYPES = [["projects", "Projects"], ["areas", "Areas"], ["ideas", "Idea
 const groupOf = t => MAP_TYPES.some(([g]) => g === t) ? t : t === "meetings" || t === "root" ? "briefs" : "topic";
 const visible = n => !hiddenTypes.has(n.g);
 const RING = new Set(["memories", "briefs", "inbox"]);
-const kindDot = g => { const d = el("i", RING.has(g) ? "ring" : null); d.style.color = `var(--c-${g})`; return d; };
+const kindDot = g => { const d = el("i", RING.has(g) ? "ring" : null); d.style.color = g === "projects" ? "var(--color-ink)" : "var(--color-dot)"; return d; };
 
 const ember = WakeMap({ draw: WAKE_DRAW, onHover: n => sky.classList.toggle("hover", view === "map" && !!n) });
 ember.visible = n => view !== "map" || visible(n);

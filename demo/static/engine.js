@@ -1,6 +1,5 @@
-// The map as light. Three canvases behind every view: a half-resolution one for the broad light, a sharp one for
-// filaments and notes, and one on top for labels and the thread that ties a loop to its note.
-// It draws wherever .mapbox is, so CSS decides its place per view and screen size. The app feeds it the graph.
+// The map. Two canvases behind every view: one for links and notes, and one on top for labels and the thread that ties a loop to its note.
+// It draws only inside .mapbox, so CSS decides its place per view and screen size. The app feeds it the graph.
 (function () {
   const query = new URLSearchParams(location.search);
   const frozen = query.has("freeze") ? +query.get("freeze") : null;
@@ -9,11 +8,11 @@
 
   window.WakeMap = function (opt) {
     const layer = (name) => document.querySelector("canvas." + name);
-    const glow = layer("glow"), sharp = layer("sharp"), top = layer("thread"), home = document.querySelector(".mapbox"), bar = document.querySelector(".top");
+    const sharp = layer("sharp"), top = layer("thread"), home = document.querySelector(".mapbox"), bar = document.querySelector(".top");
     const css = getComputedStyle(document.documentElement);
     const boxes = [];
     const S = {
-      glow: glow.getContext("2d"), ctx: sharp.getContext("2d"), over: top.getContext("2d"),
+      ctx: sharp.getContext("2d"), over: top.getContext("2d"),
       all: [], nodes: [], links: [], allLinks: [], byHeat: [], t: 0, wake: 0, w: 0, h: 0, zoom: 1, still, narrow: false,
       hover: null, lights: null, level: 1, selected: null, tethers: [], pointer: null, view: { x: 0, y: 0, k: 1 }, visible: () => true,
       token: (name) => css.getPropertyValue(name).trim(),
@@ -23,6 +22,8 @@
       claim: (x, y, w, h) => { if (boxes.some((b) => x < b[0] + b[2] && b[0] < x + w && y < b[1] + b[3] && b[1] < y + h)) return false; boxes.push([x, y, w, h]); return true; },
       reserve: (x, y, w, h) => boxes.push([x, y, w, h]),
     };
+    let slab = null;
+    addEventListener("wake-theme", () => { slab = null; S.redraw?.(); });
     let start = performance.now(), seek = frozen, rowTether = null, closing = null, running = false;
 
     S.setGraph = (g) => {
@@ -56,21 +57,23 @@
     function size() {
       const dpr = Math.min(devicePixelRatio || 1, 2), r = sharp.getBoundingClientRect();
       S.w = r.width; S.h = r.height;
-      for (const [c, k] of [[glow, 0.5], [sharp, dpr], [top, dpr]]) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); c.getContext("2d").setTransform(k, 0, 0, k, 0, 0); }
+      for (const [c, k] of [[sharp, dpr], [top, dpr]]) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); c.getContext("2d").setTransform(k, 0, 0, k, 0, 0); }
     }
     function place() {
       const box = sharp.getBoundingClientRect(), m = home.getBoundingClientRect(), V = S.view;
       S.narrow = getComputedStyle(home).position !== "fixed";
       S.box = { left: m.left - box.left, top: m.top - box.top, right: m.right - box.left, bottom: m.bottom - box.top, w: m.width, h: m.height };
+      // on a visible slab (Paper) every mark stays inside its edge; on bare pine the thread may start at the sheet beside the box
+      if (slab == null) slab = S.token("--display-paper") !== S.token("--color-paper");
+      S.clip = slab ? [0, parseFloat(getComputedStyle(home).borderTopLeftRadius) || 0] : [12, 0];
       S.barBottom = bar ? bar.getBoundingClientRect().bottom - box.top : 0;
       const cx = S.box.left + m.width / 2, cy = S.box.top + m.height / 2, sx = m.width * 0.44, sy = m.height * 0.42;
       S.zoom = clamp(Math.min(sx / 440, sy / 290), 0.45, 1.15) * clamp(V.k, 0.5, 3); boxes.length = 0;
       // text on the page claims its space first, so no map label is ever drawn under it
       for (const el of document.querySelectorAll("[data-quiet]")) { const q = el.getBoundingClientRect(); if (q.width && q.bottom > 0 && q.top < S.h) boxes.push([q.left - box.left - 10, q.top - box.top - 10, q.width + 20, q.height + 20]); }
       for (const n of S.nodes) {
-        const a = (5 + n.seed * 5) * Math.min(1, S.zoom + 0.2), p = n.seed * 40;
-        n.px = V.x + V.k * (cx + n.nx * sx) + a * Math.sin(S.t / (9 + n.seed * 8) + p);
-        n.py = V.y + V.k * (cy + n.ny * sy) + a * Math.cos(S.t / (11 + n.seed * 7) + p * 1.7);
+        n.px = V.x + V.k * (cx + n.nx * sx);
+        n.py = V.y + V.k * (cy + n.ny * sy);
         const want = S.hover === n || S.selected === n ? 1 : S.lights && S.lights.has(n) ? S.level : 0;
         n.lit += (want - n.lit) * (still ? 1 : 0.16);
         if (S.t > n.hold) n.flare *= still ? 0 : 0.955;
@@ -90,25 +93,15 @@
       if (closing && S.t - closing.start >= 1.3) closing = null;
     }
     const flare = (nodes) => { nodes.forEach((n, i) => { n.flare = i ? 0.35 : 1; n.hold = S.t + 0.6; }); if (still) setTimeout(() => { nodes.forEach((n) => (n.flare = 0)); S.redraw(); }, 1300); };
-    // detail fades out where the page's text is, instead of being painted over
-    function fade() {
-      const b = S.box, g = S.glow, c = S.ctx;
-      for (const [ctx, low, tail] of [[g, 0.4, 200], [c, 0, 150]]) {
-        let grad;
-        if (S.narrow) { grad = ctx.createLinearGradient(0, b.bottom - (ctx === c ? 24 : 0), 0, b.bottom + (ctx === c ? 40 : 180)); grad.addColorStop(0, "rgb(0 0 0 / 1)"); grad.addColorStop(1, `rgb(0 0 0 / ${ctx === c ? 0 : 0.25})`); }
-        else if (home.dataset.fade === "left") { grad = ctx.createLinearGradient(b.left, 0, b.left + tail, 0); grad.addColorStop(0, `rgb(0 0 0 / ${low})`); grad.addColorStop(1, "rgb(0 0 0 / 1)"); }
-        else continue;
-        ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = grad; ctx.fillRect(0, 0, S.w, S.h); ctx.globalCompositeOperation = "source-over";
-      }
-    }
-
     function frame(now) {
       const sec = seek != null ? seek : (now - start) / 1000;
       S.t = still ? 0 : sec; S.wake = still ? 1e3 : sec;
       place();
-      for (const c of [S.glow, S.ctx, S.over]) c.clearRect(0, 0, S.w, S.h);
+      const b = S.box;
+      const [pad, round] = S.clip;
+      for (const c of [S.ctx, S.over]) { c.clearRect(0, 0, S.w, S.h); c.save(); if (c === S.over && !slab) continue; c.beginPath(); c.roundRect(b.left - pad, b.top - pad, b.w + 2 * pad, b.h + 2 * pad, round); c.clip(); }
       opt.draw(S);
-      fade();
+      for (const c of [S.ctx, S.over]) c.restore();
       if (!still && seek == null) requestAnimationFrame(tick);
     }
     // rAF already stops in a hidden tab; this also skips the frame that fires as it hides
@@ -117,6 +110,8 @@
     S.redraw = () => { if (running && (still || seek != null)) frame(performance.now()); };
 
     addEventListener("resize", () => { size(); S.redraw(); });
+    // a still frame is drawn once, so a layout that settles later (the demo bar, late fonts) must draw it again
+    if (still || frozen != null) { const again = new ResizeObserver(() => { if (running) { size(); S.redraw(); } }); again.observe(home); again.observe(document.body); }
     addEventListener("scroll", S.redraw, { passive: true });
     // for stills, clips and the contrast check: jump to a moment after load and hold it
     window.wakeSeek = (sec) => { seek = sec; frame(0); };

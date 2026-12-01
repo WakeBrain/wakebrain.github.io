@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dusk">
+<html lang="en" data-theme="pine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a1840">
+<meta name="theme-color" content="#0b2219">
 <meta name="description" content="When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Mac, $59 once.">
 <title>Wake: automatic handoff notes for Claude Code and Codex</title>
 <link rel="canonical" href="https://wakebrain.github.io/">
@@ -15,107 +15,122 @@
 <meta property="og:image" content="https://wakebrain.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Wake: the handoff you forget to write, above the Today screen of the app">
+<meta property="og:image:alt" content="Wake: the handoff you forget to write, beside the note Wake wrote when a session ended and the line in done.md that closed its to-do">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wake: the handoff you forget to write">
 <meta name="twitter:description" content="When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Plain Markdown on your Mac.">
 <meta name="twitter:image" content="https://wakebrain.github.io/og.png">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="tokens.css" as="style">
 <link rel="preload" href="base.css" as="style">
-<link rel="stylesheet" href="landing.css?v=5">
+<link rel="stylesheet" href="landing.css?v=6">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://wakebrain.github.io/#site","name":"Wake","url":"https://wakebrain.github.io/"},{"@type":"Organization","@id":"https://wakebrain.github.io/#org","name":"Wake","url":"https://wakebrain.github.io/","logo":"https://wakebrain.github.io/icon.svg","email":"wakebrain.app@gmail.com"},{"@type":"SoftwareApplication","@id":"https://wakebrain.github.io/#app","name":"Wake","url":"https://wakebrain.github.io/","description":"When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Mac, $59 once.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 12 or later","softwareRequirements":"Claude Code or OpenAI Codex, Python 3.9 or later","image":"https://wakebrain.github.io/og.png","publisher":{"@id":"https://wakebrain.github.io/#org"},"offers":{"@type":"Offer","price":"59.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8"}}]}</script>
 </head>
 <body class="landing">
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="glow" aria-hidden="true"></canvas>
-<canvas class="sharp" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<canvas class="thread" aria-hidden="true"></canvas>
-<header class="nav" data-quiet>
-  <a class="mark" href="./">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>
-    Wake
-  </a>
-  <nav aria-label="Page">
-    <a href="demo/">Demo</a>
-    <a href="guides/">Guides</a>
-    <a href="#works">Integrations</a>
-    <a href="#pricing">Pricing</a>
-  </nav>
-  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="mark" href="./">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M5 17 12 5l7 10Z"/><circle class="m-cold" cx="5" cy="17" r="2.4"/><circle class="m-hot" cx="12" cy="5" r="2.4"/><circle class="m-cold" cx="19" cy="15" r="2.4"/></svg>
+      Wake
+    </a>
+    <nav aria-label="Page">
+      <a href="demo/">Demo</a>
+      <a href="guides/">Guides</a>
+      <a href="#works">Integrations</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <a class="btn small" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+  </div>
 </header>
 
 <main id="main">
-  <div class="mapbox" aria-hidden="true" data-fade="left"></div>
   <section class="hero" aria-labelledby="hero-h">
-    <div class="hero-text" data-quiet>
+    <div class="hero-text">
       <h1 id="hero-h">The handoff you forget to write</h1>
       <p class="hero-lede">Wake writes it when a Claude Code or Codex session ends. The next session in that repo starts with it. When a session's note closes an agent's to&#8209;do, it needs a commit from that session.</p>
-      <div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a><a class="btn" href="demo/">Try the demo</a></div>
+      <div class="acts" id="hero-acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a><a class="btn" href="demo/">Try the demo</a></div>
       <p class="hero-note">$59 once. Needs a Mac and Claude Code or Codex. The demo runs in your browser on invented notes.</p>
     </div>
-    <figure class="stage" data-quiet>
-      <img fetchpriority="high" id="stage-img" data-shot="today" src="img/app/dusk/today.webp" width="2160" height="1350" alt="Wake's Today screen: the next to-do, what is coming up and what is with your agents, beside the map of your notes">
-      <figcaption>
-        <span id="themes-label">Wake comes in five themes. Try one on this page.</span>
-        <span class="themes" role="radiogroup" aria-labelledby="themes-label">
-          <button type="button" role="radio" aria-checked="true" data-set-theme="dusk"><i data-theme="dusk"></i>Dusk</button>
-          <button type="button" role="radio" aria-checked="false" data-set-theme="light"><i data-theme="light"></i>Light</button>
-          <button type="button" role="radio" aria-checked="false" data-set-theme="graphite"><i data-theme="graphite"></i>Graphite</button>
-          <button type="button" role="radio" aria-checked="false" data-set-theme="paper"><i data-theme="paper"></i>Paper</button>
-          <button type="button" role="radio" aria-checked="false" data-set-theme="tide"><i data-theme="tide"></i>Tide</button>
-        </span>
-      </figcaption>
-    </figure>
-  </section>
-
-  <section class="story" id="app" aria-labelledby="story-h">
-    <div class="story-text">
-      <h2 id="story-h">One promise, two repos</h2>
-      <ol class="demo" id="demo">
-        <li><h3>Monday, in website</h3><p>You promise your agent the pricing page. Wake writes a to-do.</p><p class="todo"><i aria-hidden="true"></i>Add the pricing page</p></li>
-        <li><h3>Wednesday, in checkout</h3><p>A session in another repo builds the page and commits it.</p><p class="todo"><i aria-hidden="true"></i>Add the pricing page</p></li>
-        <li><h3>Done</h3><p>When that session ends, Wake matches the work to the to-do, ticks it off and writes a receipt.</p><p class="todo"><i aria-hidden="true"></i>Add the pricing page</p></li>
-      </ol>
-      <p class="receipt"><b>Done: add the pricing page</b> <span>promised Mon in website → done Wed in checkout, session “Pricing page”, commit 4f2a91c</span></p>
-      <button type="button" class="replay" id="replay" hidden>Play it again</button>
+    <div class="hero-work">
+      <figure class="work">
+        <article class="sheet on-sheet hnote" aria-label="The handoff note and the closed to-do, in the vault files">
+          <p class="path"><code>~/Brain/projects/checkout.md</code></p>
+          <pre class="md"><span class="k">###</span> 2026-11-25 16:40 · claude · Pricing page [[checkout]]
+Added the pricing page and linked it from the nav and the checkout.
+<span class="k">- decision:</span> Show prices with tax included, so the number on the page is the number at checkout
+<span class="k">- open:</span> Add the VAT number to the page footer</pre>
+          <p class="path"><code>~/Brain/done.md</code></p>
+          <pre class="md">- 2026-11-25 Add the pricing page: closed by session Pricing page (promised 2026-11-23 in website, done in checkout, session s-3c1f, commit <code class="hash">4f2a91c</code>)</pre>
+        </article>
+        <div class="sheet on-sheet closed" aria-label="The agent's to-do it closed">
+          <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span>
+          <p class="t">Add the pricing page</p>
+          <p class="who">With your agents, promised Mon in website</p>
+          <p class="rc">Done Wed in checkout, session “Pricing page”, commit <code class="hash">4f2a91c</code></p>
+        </div>
+        <figcaption>An invented example: the note Wake wrote, and the to-do it closed.</figcaption>
+      </figure>
+      <div class="hero-map on-display" aria-hidden="true" hidden><svg id="hero-map"></svg></div>
+      <svg class="thread" aria-hidden="true"><path id="hero-thread"/></svg>
     </div>
-    <figure class="proof">
-      <img data-shot="receipt" src="img/app/dusk/receipt.webp" width="1176" height="416" loading="lazy" decoding="async" alt="In the app: two to-dos your agents finished, one promised in lakeside-portal on 8 Nov and done in tidepool on 11 Nov, with the session that did it">
-      <figcaption>The same thing in the app. A to-do promised in one project, done in another, with the session that did it.</figcaption>
-    </figure>
   </section>
 
-  <section class="tour" aria-labelledby="tour-h">
-    <h2 id="tour-h">One place for what you owe</h2>
-    <div class="tour-grid">
-      <div class="tour-list" role="tablist" aria-label="Screens" aria-orientation="vertical">
-        <button type="button" role="tab" aria-selected="true" aria-controls="tour-shot" data-shot="today" data-alt="Today: a finished to-do with its receipt, the next to-do, then every open to-do, beside the map"><b>Today</b><span>What your agents finished, with the receipt. What needs you. What is with your agents.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="map" data-alt="Map: notes, people and tickets as a linked graph" tabindex="-1"><b>Map</b><span>Every note, person and ticket, and how they link.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="inbox" data-alt="Inbox: one idea at a time, filed to a project, an area or a topic" tabindex="-1"><b>Inbox</b><span>Catch an idea now. File it to a project later.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="board" data-alt="A board: notes and ideas laid out as cards with connections" tabindex="-1"><b>Boards</b><span>Lay notes and ideas out on a canvas, then ask about it.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="library" data-alt="Library: every note with the notes that link to it" tabindex="-1"><b>Library</b><span>Every note, with what points to it.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="decisions" data-alt="Decisions: a searchable log of what was decided and where" tabindex="-1"><b>Decisions</b><span>What was decided, where, and why.</span></button>
+  <section class="story alt" id="app" aria-labelledby="story-h">
+    <h2 id="story-h">One promise, two repos</h2>
+    <ol class="demo" id="demo">
+      <li><div><h3>Monday, in website</h3><p>You promise your agent the pricing page. Wake writes a to-do.</p></div><p class="todo sheet on-sheet"><span class="tick" aria-hidden="true"></span><span><b>Add the pricing page</b><small>Waiting for a session</small></span></p></li>
+      <li><div><h3>Wednesday, in checkout</h3><p>A session in another repo builds the page and commits it.</p></div><p class="todo sheet on-sheet"><span class="tick" aria-hidden="true"></span><span><b>Add the pricing page</b><small>Committed in checkout, <code class="hash">4f2a91c</code></small></span></p></li>
+      <li><div><h3>Done</h3><p>When that session ends, Wake matches the work to the to-do, ticks it off and writes a receipt.</p></div><p class="todo sheet on-sheet ticked" id="todo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><b>Add the pricing page</b><small>Done Wed in checkout, by a session</small></span></p></li>
+    </ol>
+    <div class="story-proof">
+      <div>
+        <p class="receipt sheet on-sheet"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><b>Done: add the pricing page</b> <span>promised Mon in website → done Wed in checkout, session “Pricing page”, commit <code class="hash">4f2a91c</code></span></p>
+        <button type="button" class="replay" id="replay" hidden>Play it again</button>
       </div>
-      <figure class="tour-shot" id="tour-shot" role="tabpanel">
-        <img id="tour-img" data-shot="today" src="img/app/dusk/today.webp" width="2160" height="1350" loading="lazy" decoding="async" alt="Today: a finished to-do with its receipt, the next to-do, then every open to-do, beside the map">
+      <figure class="proof">
+        <div class="crop wide"><img data-shot="receipt" src="img/app/pine/receipt.webp" width="1176" height="368" loading="lazy" decoding="async" alt="In the app: two to-dos your agents finished. One was promised in lakeside-portal on 28 Nov and done in tidepool on 1 Dec, with the session that did it. The other was done 30 Nov in tidepool."></div>
+        <figcaption>The same thing in the app. A to-do promised in one project, done in another, with the session that did it.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="bill" aria-labelledby="bill-h">
+  <section class="tour" aria-labelledby="tour-h">
+    <div class="tour-head">
+      <h2 id="tour-h">One place for what you owe</h2>
+      <div class="theme-pick">
+        <span id="themes-label">Wake comes in light and dark. Try one on the app screens.</span>
+        <span class="themes" role="radiogroup" aria-labelledby="themes-label">
+          <button type="button" role="radio" aria-checked="true" data-set-theme="pine"><i data-theme="pine"></i>Pine</button>
+          <button type="button" role="radio" aria-checked="false" data-set-theme="paper"><i data-theme="paper"></i>Paper</button>
+        </span>
+      </div>
+    </div>
+    <div class="tour-list" role="tablist" aria-label="Screens">
+        <button type="button" role="tab" aria-selected="true" aria-controls="tour-shot" data-shot="today" data-alt="Today: the next to-do, what is coming up and what is with your agents, beside the map of your notes"><b>Today</b><span>What your agents finished, with the receipt. What needs you. What is with your agents.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="map" data-alt="Map: five projects and the notes, people and topics linked to them, with the notes touched today lit" tabindex="-1"><b>Map</b><span>Every note, person and ticket, and how they link.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="inbox" data-alt="Inbox: one idea at a time, with the projects it could go to, and the next ideas under it" tabindex="-1"><b>Inbox</b><span>Catch an idea now. File it to a project later.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="board" data-alt="A board: notes and ideas laid out as cards in a group, joined by arrows" tabindex="-1"><b>Boards</b><span>Lay notes and ideas out on a canvas, then ask about it.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="library" data-alt="Library: every note in the vault, newest first, with a filter for each folder" tabindex="-1"><b>Library</b><span>Every note, with what points to it.</span></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="decisions" data-alt="Decisions: what was decided, by day, each with its project and the session or meeting it came from" tabindex="-1"><b>Decisions</b><span>What was decided, where, and why.</span></button>
+    </div>
+    <figure class="tour-shot" id="tour-shot" role="tabpanel">
+      <div class="crop wide"><img id="tour-img" data-shot="today" src="img/app/pine/today.webp" width="2160" height="1350" loading="lazy" decoding="async" alt="Today: the next to-do, what is coming up and what is with your agents, beside the map of your notes"></div>
+    </figure>
+  </section>
+
+  <section class="bill alt" aria-labelledby="bill-h">
     <h2 id="bill-h">Made for people who bill for their time</h2>
     <div class="split">
       <div class="split-text">
         <h3>Agents do, you do</h3>
         <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to-do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
       </div>
-      <div class="handoff" aria-hidden="true">
-        <p class="row"><i class="tick"></i><span><b>Send Priya the import format</b><small>Due 13 Nov, for you</small></span><em>Hand to agents</em></p>
+      <div class="handoff sheet on-sheet" aria-hidden="true">
+        <p class="row"><i class="tick"></i><span><b>Send Priya the import format</b><small>Due 3 Dec, for you</small></span><em>Hand to agents</em></p>
         <p class="row agent"><i class="tick"></i><span><b>Add a CI check for the PDF font</b><small>Waiting for a session</small></span><em>Take it back</em></p>
-        <p class="row done"><i class="tick"></i><span><b>Add the pricing page</b><small>Done Wed in checkout, by a session</small></span></p>
+        <p class="row done"><i class="tick"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></i><span><b>Add the pricing page</b><small>Done Wed in checkout, by a session</small></span></p>
       </div>
     </div>
     <div class="split flip">
@@ -124,7 +139,7 @@
         <p>Pick a client and a week. Wake writes what was done, as a note you can copy into an email. Leave anything out first.</p>
         <p class="cap">One client, one week, as a note. Tick off what stays private, then copy.</p>
       </div>
-      <img data-shot="worklog" src="img/app/dusk/worklog.webp" width="2160" height="1350" alt="Work log: one client, one week, the sessions and decisions as a note, with ticks to leave entries out" loading="lazy" decoding="async">
+      <figure class="crop"><img data-shot="worklog" src="img/app/pine/worklog.webp" width="2160" height="1350" alt="Work log: one week of your agents' work as a note, each entry with its decision and a tick to leave it out, and a Copy note key" loading="lazy" decoding="async"></figure>
     </div>
     <div class="split">
       <div class="split-text">
@@ -132,7 +147,7 @@
         <p>Settings lists every path out, read from your real setup, with the exact prompt. Put a client on the never-send list and its new sessions stay on your Mac; its light goes out on the map.</p>
         <p class="cap">The full list, the exact prompt, and a never-send list per project. It covers new sessions; older notes stay in the vault.</p>
       </div>
-      <img data-shot="privacy" src="img/app/dusk/privacy.webp" width="2160" height="1350" alt="Settings: two things leave this Mac on their own, the list of paths out, and a never-send project ringed on the map" loading="lazy" decoding="async">
+      <figure class="crop"><img data-shot="privacy" src="img/app/pine/privacy.webp" width="2160" height="1350" alt="Settings: two things leave this Mac on their own, each with what is sent, when and where to, then the two that leave only when you ask" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -145,16 +160,16 @@
     <div class="diagram" role="img" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
       <p class="path-name">Your agents</p>
       <ol class="path hot">
-        <li>Session ends</li><li>One Haiku note</li><li>~/Brain</li><li>To-dos and decisions, read by every agent</li>
+        <li>Session ends</li><li>One Haiku note</li><li><code>~/Brain</code></li><li>To-dos and decisions, read by every agent</li>
       </ol>
       <p class="path-name">Your day</p>
       <ol class="path">
-        <li>Meetings, calendar</li><li>~/Brain</li><li>Morning brief</li>
+        <li>Meetings, calendar</li><li><code>~/Brain</code></li><li>Morning brief</li>
       </ol>
     </div>
   </section>
 
-  <section class="works" id="works" aria-labelledby="works-h" data-theme="light">
+  <section class="works alt" id="works" aria-labelledby="works-h">
     <div class="works-head">
       <h2 id="works-h">Works with what you already use</h2>
       <p>Every connector is off until you turn it on. Wake reads them through the connectors you already added to Claude, so there is no new sign-in.</p>
@@ -162,34 +177,34 @@
     <div class="works-group">
       <h3>Your agents</h3>
       <ul>
-        <li><span class="logo"><img src="img/logos/claude.svg" width="28" height="28" alt=""></span><b>Claude Code</b><p>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</p></li>
-        <li><span class="logo ink"><img src="img/logos/codex.svg" width="28" height="28" alt=""></span><b>OpenAI Codex</b><p>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</p></li>
+        <li><b>Claude Code</b><p>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</p></li>
+        <li><b>OpenAI Codex</b><p>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</p></li>
       </ul>
     </div>
     <div class="works-group">
       <h3>Meetings and calendar</h3>
       <ul>
-        <li><span class="logo ink"><img src="img/logos/granola.svg" width="28" height="28" alt=""></span><b>Granola</b><p>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</p></li>
-        <li><span class="logo"><img src="img/logos/wispr-flow.png" width="28" height="28" alt=""></span><b>Wispr Flow</b><p>Meeting notes the same way, each evening, from Wispr.</p></li>
-        <li><span class="logo"><img src="img/logos/google-calendar.svg" width="28" height="28" alt=""></span><b>Google Calendar</b><p>Today's meetings at the top of the morning brief.</p></li>
+        <li><b>Granola</b><p>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</p></li>
+        <li><b>Wispr Flow</b><p>Meeting notes the same way, each evening, from Wispr.</p></li>
+        <li><b>Google Calendar</b><p>Today's meetings at the top of the morning brief.</p></li>
       </ul>
     </div>
     <div class="works-group">
       <h3>Work tools</h3>
       <ul>
-        <li class="wide"><span class="logo"><img src="img/logos/slack.svg" width="28" height="28" alt=""></span><b>Slack</b><p>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</p></li>
-        <li><span class="logo"><img src="img/logos/jira.svg" width="28" height="28" alt=""></span><b>Jira</b><p>Tickets that need you land in the inbox.</p></li>
-        <li><span class="logo"><img src="img/logos/confluence.svg" width="28" height="28" alt=""></span><b>Confluence</b><p>Pages that need you land in the inbox.</p></li>
+        <li class="wide"><b>Slack</b><p>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</p></li>
+        <li><b>Jira</b><p>Tickets that need you land in the inbox.</p></li>
+        <li><b>Confluence</b><p>Pages that need you land in the inbox.</p></li>
       </ul>
       <p class="works-note">When Slack, Jira or Confluence show you delivered a meeting action item, Wake closes it.</p>
     </div>
     <div class="works-group">
       <h3>Your files</h3>
       <ul>
-        <li><span class="logo"><img src="img/logos/obsidian.svg" width="28" height="28" alt=""></span><b>Obsidian</b><p>The vault is plain Markdown. Open it in Obsidian.</p></li>
+        <li><b>Obsidian</b><p>The vault is plain Markdown. Open it in Obsidian.</p></li>
       </ul>
     </div>
-    <p class="fine">With Codex alone you get session notes, the morning brief and Slack to-dos; meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. Product names and logos belong to their owners; Wake is independent and not affiliated with or endorsed by them.</p>
+    <p class="fine">With Codex alone you get session notes, the morning brief and Slack to-dos; meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. Product names belong to their owners; Wake is independent and not affiliated with or endorsed by them.</p>
   </section>
 
   <section class="files" aria-labelledby="files-h">
@@ -202,19 +217,21 @@
       </div>
     </div>
     <div class="files-view">
-      <pre class="tree" data-pane="tree" aria-label="Vault folder layout">~/Brain
-  projects/    one note per repo or client
-  log/         sessions, decisions, to-dos by day
-  ideas/       the inbox
-  areas/       health, money, clients
-  meetings/    from Granola or Wispr
-  boards/      canvases, Obsidian format
-  briefs/      morning pages</pre>
-      <img data-pane="shot" data-shot="library" hidden src="img/app/dusk/library.webp" width="2160" height="1350" alt="The same notes in the Wake library" loading="lazy" decoding="async">
+      <div class="tree sheet on-sheet" data-pane="tree">
+        <p class="root"><code>~/Brain</code></p>
+        <p><code>projects/</code><span>one note per repo or client</span></p>
+        <p><code>log/</code><span>sessions, decisions, to-dos by day</span></p>
+        <p><code>ideas/</code><span>the inbox</span></p>
+        <p><code>areas/</code><span>health, money, clients</span></p>
+        <p><code>meetings/</code><span>from Granola or Wispr</span></p>
+        <p><code>boards/</code><span>canvases, Obsidian format</span></p>
+        <p><code>briefs/</code><span>morning pages</span></p>
+      </div>
+      <figure class="crop" data-pane="shot" hidden><img data-shot="library" src="img/app/pine/library.webp" width="2160" height="1350" alt="The same notes in the Wake library, newest first, with a filter for each folder" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
-  <section class="needs" aria-labelledby="needs-h">
+  <section class="needs alt" aria-labelledby="needs-h">
     <h2 id="needs-h">What it needs</h2>
     <dl>
       <div><dt>A Mac</dt><dd>macOS 12 or newer, with Python 3.9 or newer.</dd></div>
@@ -227,7 +244,7 @@
   <section class="pricing" id="pricing" aria-labelledby="price-h">
     <h2 id="price-h">$59 once</h2>
     <div class="plans">
-      <div class="plan main">
+      <div class="plan main sheet on-sheet">
         <h3>Wake</h3>
         <p class="price">$59 <span>once, a year of updates</span></p>
         <ul>
@@ -238,7 +255,7 @@
           <li>When a session's note closes an agent's to-do, it needs a commit from that session, and you get a receipt. You can still close it yourself</li>
           <li>Ask your brain, and web research</li>
         </ul>
-        <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+        <a class="btn primary" id="price-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
         <p class="fine">Pay once, download right away. Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex. Wake is closed source and not notarized.</p>
         <p class="fine"><a href="#first-open">Opening it the first time</a> takes one extra step. Not sure yet? <a href="demo/">Try the demo</a>.</p>
       </div>
@@ -268,11 +285,11 @@
     </div>
   </section>
 
-  <section class="waitlist" id="waitlist" aria-labelledby="wait-h">
+  <section class="waitlist alt" id="waitlist" aria-labelledby="wait-h">
     <div class="wait-card">
       <h2 id="wait-h">Sync and Super Brain</h2>
       <p>Not out yet. Leave your email and you get one email when they are.</p>
-      <p class="thanks" id="w-thanks" role="status" hidden><strong>You’re on the list.</strong> One email when it ships, nothing else.</p>
+      <p class="thanks" id="w-thanks" role="status" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><strong>You’re on the list.</strong> One email when it ships, nothing else.</span></p>
       <form class="wait" id="w-form" novalidate>
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
         <div class="field">
@@ -298,7 +315,7 @@
           </div>
         </fieldset>
         <input type="hidden" name="ref" id="w-ref" value="direct">
-        <button class="btn primary" type="submit">Join the waitlist</button>
+        <button class="btn ink" type="submit">Join the waitlist</button>
       </form>
     </div>
     <div class="faq">
@@ -332,16 +349,14 @@
 </main>
 
 <footer class="foot">
-  <p class="mark">Wake</p>
-  <div><a href="demo/">Demo</a><a href="guides/">Guides</a><a href="#app">The app</a><a href="#works">Integrations</a><a href="#pricing">Pricing</a><a href="#waitlist">Waitlist</a></div>
-  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>$59 once plus local tax, sold through Polar. Refund within 14 days of buying: email us.</p></div>
+  <div class="foot-in">
+    <p class="mark">Wake</p>
+    <div><a href="demo/">Demo</a><a href="guides/">Guides</a><a href="#app">The app</a><a href="#works">Integrations</a><a href="#pricing">Pricing</a><a href="#waitlist">Waitlist</a></div>
+    <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>$59 once plus local tax, sold through Polar. Refund within 14 days of buying: email us.</p></div>
+  </div>
 </footer>
 <script src="graph.js"></script>
-<script src="ember-engine.js"></script>
-<script src="ember-map.js"></script>
-<script>
-WakeMap({ draw: WAKE_DRAW });
-</script>
+<script src="hero-map.js"></script>
 <script src="landing.js"></script>
 <script>
 const fromHost = h => [["reddit", "reddit"], ["t.co", "x"], ["x.com", "x"], ["twitter", "x"], ["github", "gh"], ["ycombinator", "hn"], ["obsidian", "obsidian"], ["indiehackers", "ih"], ["linkedin", "linkedin"], ["google", "google"]].find(([k]) => h.includes(k))?.[1];

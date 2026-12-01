@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dusk">
+<html lang="en" data-theme="pine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a1840">
+<meta name="theme-color" content="#0b2219">
 <title>How to keep CLAUDE.md up to date without letting it grow</title>
 <meta name="description" content="What belongs in CLAUDE.md, what to move out, and a prune with /doctor prompt-audit and one prompt, both run on a test file with five planted errors.">
 <link rel="canonical" href="https://wakebrain.github.io/guides/keep-claude-md-up-to-date/">
@@ -14,8 +14,8 @@
 <meta property="og:description" content="What belongs in CLAUDE.md, what to move out, and a prune with /doctor prompt-audit and one prompt, both run on a test file with five planted errors.">
 <meta property="og:image" content="https://wakebrain.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
-<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "pine";</script>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/guides/guides.css">
@@ -24,11 +24,10 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="grain" aria-hidden="true"></div>
 <header class="nav">
-  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
-  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
-  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M5 17 12 5l7 10Z"/><circle class="m-cold" cx="5" cy="17" r="2.4"/><circle class="m-hot" cx="12" cy="5" r="2.4"/><circle class="m-cold" cx="19" cy="15" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#works">Integrations</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
 </header>
 <main id="main">
 <p class="crumb"><a href="/guides/">Guides</a></p>
@@ -52,19 +51,19 @@
 <p>In their words: "Keep it to facts Claude should hold in every session: build commands, conventions, project layout, 'always do X' rules."</p>
 <p>Write each one so you can check it. These are the docs' examples:</p>
 <div class="table"><table><thead><tr><th>Write this</th><th>Instead of this</th></tr></thead><tbody>
-<tr><td>"Use 2-space indentation"</td><td>"Format code properly"</td></tr>
-<tr><td>"Run <code>npm test</code> before committing"</td><td>"Test your changes"</td></tr>
-<tr><td>"API handlers live in <code>src/api/handlers/</code>"</td><td>"Keep files organized"</td></tr>
+<tr><td data-label="Write this">"Use 2-space indentation"</td><td data-label="Instead of this">"Format code properly"</td></tr>
+<tr><td data-label="Write this">"Run <code>npm test</code> before committing"</td><td data-label="Instead of this">"Test your changes"</td></tr>
+<tr><td data-label="Write this">"API handlers live in <code>src/api/handlers/</code>"</td><td data-label="Instead of this">"Keep files organized"</td></tr>
 </tbody></table></div>
 <p>A checkable rule is also easier to delete. If <code>src/api/handlers/</code> is gone, you know the line is dead.</p>
 
 <h2 id="move-out">What to move out of CLAUDE.md</h2>
 <div class="table"><table><thead><tr><th>Kind of content</th><th>Where it goes</th></tr></thead><tbody>
-<tr><th scope="row">What you did this week and what is open</th><td>A <a href="/guides/claude-code-handoff/">handoff or status note</a></td></tr>
-<tr><th scope="row">A dated list of decisions</th><td>Its own append-only file</td></tr>
-<tr><th scope="row">Multi-step procedures</th><td>A skill</td></tr>
-<tr><th scope="row">Rules for one folder</th><td>A path-scoped rule in <code>.claude/rules/</code></td></tr>
-<tr><th scope="row">Things that must never happen</th><td>A hook</td></tr>
+<tr><th scope="row">What you did this week and what is open</th><td data-label="Where it goes">A <a href="/guides/claude-code-handoff/">handoff or status note</a></td></tr>
+<tr><th scope="row">A dated list of decisions</th><td data-label="Where it goes">Its own append-only file</td></tr>
+<tr><th scope="row">Multi-step procedures</th><td data-label="Where it goes">A skill</td></tr>
+<tr><th scope="row">Rules for one folder</th><td data-label="Where it goes">A path-scoped rule in <code>.claude/rules/</code></td></tr>
+<tr><th scope="row">Things that must never happen</th><td data-label="Where it goes">A hook</td></tr>
 </tbody></table></div>
 <p>The last row matters because Claude treats CLAUDE.md as context. It isn't enforced configuration. To block an action whatever Claude decides, the docs point to a <code>PreToolUse</code> hook (<a href="https://code.claude.com/docs/en/hooks">hooks docs</a>). A hook covers only what you write it to match.</p>
 <p>The decisions file only grows, so don't import it into CLAUDE.md. A line in it records what you decided on that date. If the decision still binds every session, write the current rule in CLAUDE.md.</p>
@@ -142,7 +141,7 @@ paths:
 <p>By default, Claude Code v2.1.277 or later reads <code>AGENTS.md</code> when the working directory and those above it have no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code>. If they have one, <code>AGENTS.md</code> comes in only when <code>CLAUDE.md</code> imports it with <code>@AGENTS.md</code>. Codex stops adding <code>AGENTS.md</code> files once their combined size reaches 32 KiB by default (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">Codex docs</a>), so pruning matters there too.</p>
 <p>The setup for sharing one file is in <a href="/guides/claude-code-and-codex-together/">using Claude Code and Codex together</a>.</p>
 
-<section class="wake" aria-labelledby="wake-h">
+<section class="wake on-sheet" aria-labelledby="wake-h">
 <h2 id="wake-h">Where Wake keeps the parts that change</h2>
 <p>Wake keeps changing state out of CLAUDE.md. It adds one short block to <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code> that says where its notes are. Its <code>SessionStart</code> hook gives a session up to 12 of that repo's open to-dos and its last 5 decisions. A to-do leaves the list when it is closed, or when it no longer fits the list's limits, which are linked below. Wake does not edit or prune your project's CLAUDE.md, so the pruning above is still yours to do.</p>
 <p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
@@ -155,5 +154,6 @@ paths:
   <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
   <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
 </footer>
+<script src="/guides/nav.js"></script>
 </body>
 </html>

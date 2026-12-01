@@ -1,92 +1,43 @@
-@font-face { font-family: "Mona Sans"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
-/* the same file, held to its wide end: headings ask for normal width and get 112% */
-@font-face { font-family: "Mona Sans Display"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 112% 125%; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
 :root {
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.9375rem; --text-lg: 1.0625rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.875rem;
-  --text-page: clamp(2rem, 2.4vw + 1rem, 2.75rem); --text-card: clamp(1.5rem, 1.2vw + 1rem, 1.875rem);
+  --text-page: clamp(2.125rem, 1.8vw + 1.25rem, 2.875rem); --text-card: clamp(1.375rem, 0.8vw + 1rem, 1.75rem);
   --text-display-s: var(--text-2xl); --text-display: var(--text-page); --text-section: var(--text-xl); --text-title: var(--text-md); --text-lead: var(--text-lg);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --font-display: "Mona Sans Display", "Mona Sans", ui-sans-serif, system-ui, sans-serif; --font-body: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace; --font-mono: var(--font-outlier);
-  --radius-card: 16px; --radius-ctl: 10px; --radius-pill: 999px; --rule-hair: 1px;
-  --tracking-display: -0.022em; --display-weight: 620;
-  --color-paper-2: var(--color-surface); --color-paper-3: var(--color-surface-2);
-  --color-accent-2: var(--color-coral); --color-live: var(--color-accent); --color-error: var(--color-coral); --color-success: var(--color-done);
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, monospace; --font-outlier: var(--font-mono);
+  --display-stretch: 114%; --display-weight: 620; --tracking-display: -0.03em; --mono-stretch: 87.5%;
+  --weight-body: 430; --weight-strong: 620;
+  --radius-sheet: 4px; --radius-ctl: 6px; --radius-display: 10px; --radius-card: var(--radius-sheet); --radius-pill: var(--radius-ctl); --rule-hair: 1px;
 }
 
-/* Themes. Each block is a full set; kept in step with the app. */
-:root, [data-theme="dusk"] {
+/* Three colours: pine, paper, amber. Every other value is a mix of pine and paper, made by look/gen_tokens.py.
+   Each theme carries three sets: --color-* for the page, --sheet-* for what Wake wrote (always paper), --display-* for what is live (always pine).
+   ui/features/test_theme.py fails if a set misses a token or a text pair drops under WCAG AA. */
+[data-theme="pine"] {
   color-scheme: dark;
-  --color-paper: oklch(24% 0.08 305); --color-paper-hi: oklch(30% 0.095 305); --color-paper-lo: oklch(19% 0.07 305);
-  --color-surface: oklch(30% 0.085 305); --color-surface-2: oklch(35% 0.09 305);
-  --color-ink: oklch(97% 0.012 85); --color-ink-2: oklch(90% 0.03 305); --color-muted: oklch(81% 0.045 305);
-  --color-rule: oklch(40% 0.08 305); --color-rule-2: oklch(61% 0.075 305); --color-edge: oklch(97% 0.012 85 / 0.12);
-  --color-accent: oklch(86% 0.15 85); --color-accent-hi: oklch(92% 0.1 92); --color-accent-ink: oklch(24% 0.06 60); --color-accent-edge: oklch(97% 0.03 95); --color-focus: oklch(86% 0.15 85);
-  --color-coral: oklch(76% 0.15 45); --color-done: oklch(86% 0.13 165); --color-cool: oklch(82% 0.07 305);
-  --surface-glass: oklch(30% 0.085 305 / 0.7); --surface-row: oklch(30% 0.085 305 / 0.66); --light-wash: oklch(70% 0.16 45 / 0.26);
-  --shadow-card: 0 28px 64px -30px oklch(12% 0.07 305 / 0.8); --shadow-pop: 0 24px 60px -20px oklch(10% 0.06 305 / 0.85);
-  --backdrop: oklch(19% 0.07 305 / 0.7); --grain: 0.16;
-  --light-core: oklch(97% 0.03 95); --light-gold: oklch(86% 0.15 85); --light-coral: oklch(70% 0.16 45); --light-ember: oklch(62% 0.21 25); --light-cool: oklch(82% 0.07 305);
-  --map-halo: oklch(19% 0.07 305); --map-add: lighter; --map-screen: screen;
-}
-[data-theme="light"] {
-  color-scheme: light;
-  --color-paper: oklch(97.5% 0.006 300); --color-paper-hi: oklch(99.5% 0.002 300); --color-paper-lo: oklch(95% 0.01 300);
-  --color-surface: oklch(100% 0 0); --color-surface-2: oklch(94% 0.014 300);
-  --color-ink: oklch(22% 0.035 300); --color-ink-2: oklch(35% 0.035 300); --color-muted: oklch(46% 0.03 300);
-  --color-rule: oklch(89% 0.014 300); --color-rule-2: oklch(64% 0.03 300); --color-edge: oklch(100% 0 0 / 0.9);
-  --color-accent: oklch(44% 0.18 300); --color-accent-hi: oklch(51% 0.19 300); --color-accent-ink: oklch(99% 0.005 300); --color-accent-edge: oklch(62% 0.16 300); --color-focus: oklch(44% 0.18 300);
-  --color-coral: oklch(50% 0.19 30); --color-done: oklch(46% 0.12 160); --color-cool: oklch(50% 0.09 295);
-  --surface-glass: oklch(100% 0 0 / 0.86); --surface-row: oklch(94% 0.014 300 / 0.8); --light-wash: oklch(85% 0.12 75 / 0.3);
-  --shadow-card: 0 1px 2px oklch(22% 0.035 300 / 0.06), 0 18px 40px -22px oklch(22% 0.035 300 / 0.25); --shadow-pop: 0 2px 6px oklch(22% 0.035 300 / 0.08), 0 28px 64px -24px oklch(22% 0.035 300 / 0.4);
-  --backdrop: oklch(22% 0.035 300 / 0.32); --grain: 0.05;
-  --light-core: oklch(58% 0.2 45); --light-gold: oklch(84% 0.14 80); --light-coral: oklch(82% 0.12 55); --light-ember: oklch(88% 0.07 45); --light-cool: oklch(62% 0.07 300);
-  --map-halo: oklch(97.5% 0.006 300); --map-add: multiply; --map-screen: multiply;
-}
-[data-theme="graphite"] {
-  color-scheme: dark;
-  --color-paper: oklch(21% 0.004 260); --color-paper-hi: oklch(25% 0.005 260); --color-paper-lo: oklch(17% 0.004 260);
-  --color-surface: oklch(26% 0.005 260); --color-surface-2: oklch(31% 0.006 260);
-  --color-ink: oklch(96% 0.003 260); --color-ink-2: oklch(87% 0.005 260); --color-muted: oklch(74% 0.008 260);
-  --color-rule: oklch(34% 0.006 260); --color-rule-2: oklch(54% 0.008 260); --color-edge: oklch(96% 0.003 260 / 0.09);
-  --color-accent: oklch(85% 0.11 80); --color-accent-hi: oklch(91% 0.08 85); --color-accent-ink: oklch(22% 0.03 70); --color-accent-edge: oklch(96% 0.03 90); --color-focus: oklch(85% 0.11 80);
-  --color-coral: oklch(75% 0.14 40); --color-done: oklch(84% 0.1 160); --color-cool: oklch(78% 0.012 260);
-  --surface-glass: oklch(26% 0.005 260 / 0.78); --surface-row: oklch(28% 0.005 260 / 0.7); --light-wash: oklch(70% 0.12 60 / 0.16);
-  --shadow-card: 0 28px 64px -30px oklch(8% 0 0 / 0.85); --shadow-pop: 0 24px 60px -20px oklch(6% 0 0 / 0.9);
-  --backdrop: oklch(12% 0.004 260 / 0.7); --grain: 0.1;
-  --light-core: oklch(97% 0.02 90); --light-gold: oklch(85% 0.12 80); --light-coral: oklch(70% 0.12 50); --light-ember: oklch(55% 0.1 40); --light-cool: oklch(72% 0.01 260);
-  --map-halo: oklch(17% 0.004 260); --map-add: lighter; --map-screen: screen;
+  --color-paper: oklch(23% 0.035 165); --color-paper-hi: oklch(26.2% 0.034 164); --color-paper-lo: oklch(18% 0.03 165); --color-surface: oklch(27.6% 0.033 164); --color-surface-2: oklch(31.5% 0.031 163); --color-ink: oklch(93.5% 0.011 95); --color-ink-2: oklch(82.2% 0.012 120); --color-muted: oklch(70.9% 0.015 138); --color-rule: oklch(33.6% 0.03 162); --color-rule-2: oklch(56.1% 0.021 152); --color-accent: oklch(80% 0.165 78); --color-accent-fill: oklch(80% 0.165 78); --color-accent-hi: oklch(86% 0.14 82); --color-accent-ink: oklch(18% 0.03 165); --color-focus: oklch(93.5% 0.011 95); --color-coral: oklch(93.5% 0.011 95); --color-done: oklch(82.2% 0.012 120); --color-cool: oklch(70.9% 0.015 138); --color-dot: oklch(58.2% 0.02 150); --color-line: oklch(39.9% 0.028 160);
+  --sheet-paper: oklch(93.5% 0.011 95); --sheet-paper-hi: oklch(96.8% 0.007 95); --sheet-paper-lo: oklch(90.3% 0.011 103); --sheet-surface: oklch(96.8% 0.007 95); --sheet-surface-2: oklch(87.5% 0.011 109); --sheet-ink: oklch(23% 0.035 165); --sheet-ink-2: oklch(32.9% 0.031 162); --sheet-muted: oklch(44.2% 0.026 158); --sheet-rule: oklch(82.9% 0.012 119); --sheet-rule-2: oklch(56.8% 0.021 151); --sheet-accent: oklch(23% 0.035 165); --sheet-accent-fill: oklch(80% 0.165 78); --sheet-accent-hi: oklch(86% 0.14 82); --sheet-accent-ink: oklch(18% 0.03 165); --sheet-focus: oklch(23% 0.035 165); --sheet-coral: oklch(23% 0.035 165); --sheet-done: oklch(32.9% 0.031 162); --sheet-cool: oklch(44.2% 0.026 158); --sheet-dot: oklch(58.2% 0.02 150); --sheet-line: oklch(75.2% 0.014 132);
+  --display-paper: oklch(23% 0.035 165); --display-paper-hi: oklch(26.2% 0.034 164); --display-paper-lo: oklch(18% 0.03 165); --display-surface: oklch(27.6% 0.033 164); --display-surface-2: oklch(31.5% 0.031 163); --display-ink: oklch(93.5% 0.011 95); --display-ink-2: oklch(82.2% 0.012 120); --display-muted: oklch(70.9% 0.015 138); --display-rule: oklch(33.6% 0.03 162); --display-rule-2: oklch(56.1% 0.021 152); --display-accent: oklch(80% 0.165 78); --display-accent-fill: oklch(80% 0.165 78); --display-accent-hi: oklch(86% 0.14 82); --display-accent-ink: oklch(18% 0.03 165); --display-focus: oklch(93.5% 0.011 95); --display-coral: oklch(93.5% 0.011 95); --display-done: oklch(82.2% 0.012 120); --display-cool: oklch(70.9% 0.015 138); --display-dot: oklch(58.2% 0.02 150); --display-line: oklch(39.9% 0.028 160);
+  --shadow-sheet: 0 1px 0 oklch(18% 0.03 165 / 0.9), 0 16px 28px -18px oklch(18% 0.03 165 / 0.9);
+  --shadow-pop: 0 0 0 1px oklch(33.6% 0.03 162), 0 18px 40px -16px oklch(18% 0.03 165 / 0.85);
+  --backdrop: oklch(18% 0.03 165 / 0.72);
 }
 [data-theme="paper"] {
   color-scheme: light;
-  --color-paper: oklch(95.5% 0.018 85); --color-paper-hi: oklch(97.5% 0.014 88); --color-paper-lo: oklch(92.5% 0.022 82);
-  --color-surface: oklch(98.5% 0.01 88); --color-surface-2: oklch(90.5% 0.026 82);
-  --color-ink: oklch(24% 0.03 60); --color-ink-2: oklch(35% 0.03 60); --color-muted: oklch(44% 0.03 65);
-  --color-rule: oklch(86% 0.028 82); --color-rule-2: oklch(62% 0.04 78); --color-edge: oklch(100% 0 0 / 0.7);
-  --color-accent: oklch(40% 0.13 262); --color-accent-hi: oklch(47% 0.14 262); --color-accent-ink: oklch(98% 0.01 88); --color-accent-edge: oklch(58% 0.13 262); --color-focus: oklch(40% 0.13 262);
-  --color-coral: oklch(48% 0.17 30); --color-done: oklch(43% 0.1 155); --color-cool: oklch(48% 0.07 262);
-  --surface-glass: oklch(98.5% 0.01 88 / 0.88); --surface-row: oklch(90.5% 0.026 82 / 0.75); --light-wash: oklch(82% 0.12 75 / 0.35);
-  --shadow-card: 0 1px 2px oklch(24% 0.03 60 / 0.07), 0 18px 40px -22px oklch(24% 0.03 60 / 0.28); --shadow-pop: 0 2px 6px oklch(24% 0.03 60 / 0.1), 0 28px 64px -24px oklch(24% 0.03 60 / 0.42);
-  --backdrop: oklch(24% 0.03 60 / 0.34); --grain: 0.1;
-  --light-core: oklch(50% 0.16 262); --light-gold: oklch(78% 0.15 78); --light-coral: oklch(76% 0.13 60); --light-ember: oklch(86% 0.09 70); --light-cool: oklch(60% 0.05 262);
-  --map-halo: oklch(95.5% 0.018 85); --map-add: multiply; --map-screen: multiply;
+  --color-paper: oklch(93.5% 0.011 95); --color-paper-hi: oklch(96.8% 0.007 95); --color-paper-lo: oklch(90.3% 0.011 103); --color-surface: oklch(96.8% 0.007 95); --color-surface-2: oklch(87.5% 0.011 109); --color-ink: oklch(23% 0.035 165); --color-ink-2: oklch(32.9% 0.031 162); --color-muted: oklch(44.2% 0.026 158); --color-rule: oklch(82.9% 0.012 119); --color-rule-2: oklch(56.8% 0.021 151); --color-accent: oklch(23% 0.035 165); --color-accent-fill: oklch(80% 0.165 78); --color-accent-hi: oklch(86% 0.14 82); --color-accent-ink: oklch(18% 0.03 165); --color-focus: oklch(23% 0.035 165); --color-coral: oklch(23% 0.035 165); --color-done: oklch(32.9% 0.031 162); --color-cool: oklch(44.2% 0.026 158); --color-dot: oklch(58.2% 0.02 150); --color-line: oklch(75.2% 0.014 132);
+  --sheet-paper: oklch(96.8% 0.007 95); --sheet-paper-hi: oklch(98.6% 0.004 95); --sheet-paper-lo: oklch(93.5% 0.007 107); --sheet-surface: oklch(98.6% 0.004 95); --sheet-surface-2: oklch(90.5% 0.008 116); --sheet-ink: oklch(23% 0.035 165); --sheet-ink-2: oklch(33.3% 0.03 163); --sheet-muted: oklch(45.1% 0.025 161); --sheet-rule: oklch(85.7% 0.009 127); --sheet-rule-2: oklch(58.4% 0.02 156); --sheet-accent: oklch(23% 0.035 165); --sheet-accent-fill: oklch(80% 0.165 78); --sheet-accent-hi: oklch(86% 0.14 82); --sheet-accent-ink: oklch(18% 0.03 165); --sheet-focus: oklch(23% 0.035 165); --sheet-coral: oklch(23% 0.035 165); --sheet-done: oklch(33.3% 0.03 163); --sheet-cool: oklch(45.1% 0.025 161); --sheet-dot: oklch(59.9% 0.019 155); --sheet-line: oklch(77.6% 0.012 141);
+  --display-paper: oklch(23% 0.035 165); --display-paper-hi: oklch(26.2% 0.034 164); --display-paper-lo: oklch(18% 0.03 165); --display-surface: oklch(27.6% 0.033 164); --display-surface-2: oklch(31.5% 0.031 163); --display-ink: oklch(93.5% 0.011 95); --display-ink-2: oklch(82.2% 0.012 120); --display-muted: oklch(70.9% 0.015 138); --display-rule: oklch(33.6% 0.03 162); --display-rule-2: oklch(56.1% 0.021 152); --display-accent: oklch(80% 0.165 78); --display-accent-fill: oklch(80% 0.165 78); --display-accent-hi: oklch(86% 0.14 82); --display-accent-ink: oklch(18% 0.03 165); --display-focus: oklch(93.5% 0.011 95); --display-coral: oklch(93.5% 0.011 95); --display-done: oklch(82.2% 0.012 120); --display-cool: oklch(70.9% 0.015 138); --display-dot: oklch(58.2% 0.02 150); --display-line: oklch(39.9% 0.028 160);
+  --shadow-sheet: 0 1px 0 oklch(23% 0.035 165 / 0.1), 0 16px 28px -18px oklch(23% 0.035 165 / 0.32);
+  --shadow-pop: 0 0 0 1px oklch(82.9% 0.012 119), 0 18px 40px -16px oklch(23% 0.035 165 / 0.38);
+  --backdrop: oklch(18% 0.03 165 / 0.42);
 }
-[data-theme="tide"] {
-  color-scheme: dark;
-  --color-paper: oklch(25% 0.045 225); --color-paper-hi: oklch(31% 0.055 220); --color-paper-lo: oklch(20% 0.04 230);
-  --color-surface: oklch(31% 0.05 225); --color-surface-2: oklch(36% 0.055 225);
-  --color-ink: oklch(97% 0.012 200); --color-ink-2: oklch(90% 0.028 212); --color-muted: oklch(81% 0.04 218);
-  --color-rule: oklch(41% 0.05 225); --color-rule-2: oklch(61% 0.05 222); --color-edge: oklch(97% 0.012 200 / 0.12);
-  --color-accent: oklch(85% 0.12 60); --color-accent-hi: oklch(91% 0.09 70); --color-accent-ink: oklch(25% 0.05 45); --color-accent-edge: oklch(97% 0.03 80); --color-focus: oklch(85% 0.12 60);
-  --color-coral: oklch(78% 0.13 10); --color-done: oklch(87% 0.12 170); --color-cool: oklch(84% 0.07 200);
-  --surface-glass: oklch(31% 0.05 225 / 0.72); --surface-row: oklch(31% 0.05 225 / 0.66); --light-wash: oklch(72% 0.13 50 / 0.24);
-  --shadow-card: 0 28px 64px -30px oklch(12% 0.04 230 / 0.8); --shadow-pop: 0 24px 60px -20px oklch(10% 0.04 230 / 0.85);
-  --backdrop: oklch(18% 0.04 230 / 0.7); --grain: 0.14;
-  --light-core: oklch(97% 0.03 80); --light-gold: oklch(86% 0.12 65); --light-coral: oklch(72% 0.15 35); --light-ember: oklch(58% 0.14 215); --light-cool: oklch(84% 0.07 200);
-  --map-halo: oklch(20% 0.04 230); --map-add: lighter; --map-screen: screen;
-}
+
+/* a sheet or a display re-points the page's tokens, so everything inside it follows without its own rules */
+.on-sheet { --color-paper: var(--sheet-paper); --color-paper-hi: var(--sheet-paper-hi); --color-paper-lo: var(--sheet-paper-lo); --color-surface: var(--sheet-surface); --color-surface-2: var(--sheet-surface-2); --color-ink: var(--sheet-ink); --color-ink-2: var(--sheet-ink-2); --color-muted: var(--sheet-muted); --color-rule: var(--sheet-rule); --color-rule-2: var(--sheet-rule-2); --color-accent: var(--sheet-accent); --color-accent-fill: var(--sheet-accent-fill); --color-accent-hi: var(--sheet-accent-hi); --color-accent-ink: var(--sheet-accent-ink); --color-focus: var(--sheet-focus); --color-coral: var(--sheet-coral); --color-done: var(--sheet-done); --color-cool: var(--sheet-cool); --color-dot: var(--sheet-dot); --color-line: var(--sheet-line); }
+.on-display { --color-paper: var(--display-paper); --color-paper-hi: var(--display-paper-hi); --color-paper-lo: var(--display-paper-lo); --color-surface: var(--display-surface); --color-surface-2: var(--display-surface-2); --color-ink: var(--display-ink); --color-ink-2: var(--display-ink-2); --color-muted: var(--display-muted); --color-rule: var(--display-rule); --color-rule-2: var(--display-rule-2); --color-accent: var(--display-accent); --color-accent-fill: var(--display-accent-fill); --color-accent-hi: var(--display-accent-hi); --color-accent-ink: var(--display-accent-ink); --color-focus: var(--display-focus); --color-coral: var(--display-coral); --color-done: var(--display-done); --color-cool: var(--display-cool); --color-dot: var(--display-dot); --color-line: var(--display-line); }

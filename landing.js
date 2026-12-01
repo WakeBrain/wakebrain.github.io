@@ -5,22 +5,23 @@ document.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click"
   panes.forEach(p => p.toggleAttribute("hidden", p.dataset.pane !== b.dataset.show));
 }));
 
-// the promise travels: steps light up one after another the first time the story scrolls into view
-const demo = document.getElementById("demo"), receipt = document.querySelector(".receipt"), replay = document.getElementById("replay");
-if (demo) {
+// the promise travels: the first time the story scrolls into view, each moment lights in turn; at rest all three show
+const demo = document.getElementById("demo"), todo = document.getElementById("todo"), receipt = document.querySelector(".receipt"), replay = document.getElementById("replay");
+if (demo && todo) {
   const steps = [...demo.children], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timers = [];
   const at = (ms, fn) => timers.push(setTimeout(fn, still ? 0 : ms));
   const play = () => {
     timers.forEach(clearTimeout); timers = [];
-    demo.classList.remove("play"); receipt.classList.remove("show"); replay.hidden = true;
-    steps.forEach(s => s.classList.remove("on", "done"));
-    at(200, () => steps[0].classList.add("on"));
-    at(900, () => demo.classList.add("play"));
-    at(1500, () => steps[1].classList.add("on"));
-    at(2400, () => { steps[2].classList.add("on"); });
-    at(2800, () => steps[2].classList.add("done"));
-    at(3100, () => { receipt.classList.add("show"); replay.hidden = false; });
+    demo.classList.add("playing", "reset"); receipt.classList.add("hide"); replay.hidden = true;
+    steps.forEach(s => s.classList.remove("on"));
+    todo.classList.add("wait");
+    void demo.offsetWidth;
+    at(200, () => { steps[0].classList.add("on"); demo.classList.remove("reset"); });
+    at(1300, () => steps[1].classList.add("on"));
+    at(2500, () => steps[2].classList.add("on"));
+    at(3000, () => todo.classList.remove("wait"));
+    at(3400, () => { receipt.classList.remove("hide"); demo.classList.remove("playing"); replay.hidden = false; });
   };
   replay.addEventListener("click", play);
   if ("IntersectionObserver" in window) {
@@ -29,14 +30,25 @@ if (demo) {
   } else play();
 }
 
-// themes: the swatches restyle this page and swap every app shot for the same screen in that theme
+// themes: the switch restyles the page and swaps every app shot for the same screen in that theme
 const shots = () => document.querySelectorAll("img[data-shot]"), theme = () => document.documentElement.dataset.theme;
 const reshoot = () => shots().forEach(i => { i.src = `img/app/${theme()}/${i.dataset.shot}.webp`; });
 document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => {
   document.documentElement.dataset.theme = b.dataset.setTheme;
+  document.querySelector('meta[name="theme-color"]').content = b.dataset.setTheme === "paper" ? "#eceae1" : "#0b2219";
   document.querySelectorAll("[data-set-theme]").forEach(x => x.setAttribute("aria-checked", x === b));
-  reshoot(); dispatchEvent(new Event("wake-theme"));
+  reshoot();
 }));
+
+// the bar's Buy key turns amber only while no other Buy key is on screen
+const navBuy = document.getElementById("nav-buy"), buys = [document.getElementById("hero-acts"), document.getElementById("price-buy")].filter(Boolean);
+if (navBuy && "IntersectionObserver" in window) {
+  const showing = new Set(), io = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? showing.add(e.target) : showing.delete(e.target));
+    navBuy.classList.toggle("primary", !showing.size);
+  });
+  buys.forEach(b => io.observe(b));
+}
 
 // the tour: a tab picks the screen; arrow keys move between tabs
 const tabs = [...document.querySelectorAll(".tour-list [role=tab]")], tourImg = document.getElementById("tour-img"), cap = document.createElement("figcaption");

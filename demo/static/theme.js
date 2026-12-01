@@ -1,7 +1,6 @@
 // Appearance: the theme picker in Settings. Each card is drawn with that theme's own tokens.
 (() => {
-  const THEMES = [["system", "Match system", "Light or dark, following macOS"], ["dusk", "Dusk", "Plum and gold"], ["light", "Light", "Bright, with a violet accent"],
-    ["graphite", "Graphite", "Neutral dark grey"], ["paper", "Paper", "Warm paper, pen-blue ink"], ["tide", "Tide", "Deep sea, lighthouse light"]];
+  const THEMES = [["system", "Match system", "Light or dark, following macOS"], ["pine", "Pine", "Dark. Paper notes on deep green"], ["paper", "Paper", "Light. Green ink, the map on a dark slab"]];
   const root = document.documentElement;
   const mock = theme => {
     const m = el("span", "th-mock"); m.dataset.theme = theme;
@@ -24,7 +23,7 @@
     THEMES.forEach(([t, name, line]) => {
       const b = el("button", "th-opt"), pre = el("span", "th-pre"), txt = el("span", "th-txt");
       b.type = "button"; b.dataset.t = t; b.setAttribute("role", "radio");
-      pre.append(...(t === "system" ? [mock("light"), mock("dusk")] : [mock(t)]));
+      pre.append(...(t === "system" ? [mock("paper"), mock("pine")] : [mock(t)]));
       txt.append(el("b", null, name), el("span", null, line));
       b.append(pre, txt);
       b.onclick = () => choose(t, b);

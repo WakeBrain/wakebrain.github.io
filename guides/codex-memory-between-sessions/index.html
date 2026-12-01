@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dusk">
+<html lang="en" data-theme="pine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a1840">
+<meta name="theme-color" content="#0b2219">
 <title>Codex memory between sessions: what carries over</title>
 <meta name="description" content="What a new Codex CLI session reads, how to turn on memories, how to resume a chat, and how to use hooks.json to carry a handoff note to your next session.">
 <link rel="canonical" href="https://wakebrain.github.io/guides/codex-memory-between-sessions/">
@@ -14,8 +14,8 @@
 <meta property="og:description" content="What a new Codex CLI session reads, how to turn on memories, how to resume a chat, and how to use hooks.json to carry a handoff note to your next session.">
 <meta property="og:image" content="https://wakebrain.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
-<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "pine";</script>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/base.css">
 <link rel="stylesheet" href="/guides/guides.css">
@@ -24,11 +24,10 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="grain" aria-hidden="true"></div>
 <header class="nav">
-  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
-  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
-  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M5 17 12 5l7 10Z"/><circle class="m-cold" cx="5" cy="17" r="2.4"/><circle class="m-hot" cx="12" cy="5" r="2.4"/><circle class="m-cold" cx="19" cy="15" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#works">Integrations</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
 </header>
 <main id="main">
 <p class="crumb"><a href="/guides/">Guides</a></p>
@@ -38,10 +37,10 @@
 
 <h2 id="start">What a new Codex session starts with</h2>
 <div class="table"><table><thead><tr><th>Source</th><th>In a new session?</th><th>Who writes it</th></tr></thead><tbody>
-<tr><th scope="row"><code>AGENTS.md</code> files</th><td>Yes</td><td>You, usually</td></tr>
-<tr><th scope="row">Codex memories</th><td>Only if you enable them</td><td>Codex, in the background</td></tr>
-<tr><th scope="row">The last conversation</th><td>No, unless you resume it</td><td>Codex</td></tr>
-<tr><th scope="row"><code>SessionStart</code> hook output</th><td>Only if you add a hook and trust it</td><td>Your script</td></tr>
+<tr><th scope="row"><code>AGENTS.md</code> files</th><td data-label="In a new session?">Yes</td><td data-label="Who writes it">You, usually</td></tr>
+<tr><th scope="row">Codex memories</th><td data-label="In a new session?">Only if you enable them</td><td data-label="Who writes it">Codex, in the background</td></tr>
+<tr><th scope="row">The last conversation</th><td data-label="In a new session?">No, unless you resume it</td><td data-label="Who writes it">Codex</td></tr>
+<tr><th scope="row"><code>SessionStart</code> hook output</th><td data-label="In a new session?">Only if you add a hook and trust it</td><td data-label="Who writes it">Your script</td></tr>
 </tbody></table></div>
 
 <h2 id="memories">Codex memories: how to turn them on</h2>
@@ -141,7 +140,7 @@ codex resume --last   # continue the most recent one</code></pre>
   "hooks": [{ "type": "command", "command": "cat PROGRESS.md 2&gt;/dev/null || true" }] }</code></pre>
 <p>Codex runs hook commands in the session's working directory. The hook prints whatever <code>PROGRESS.md</code> is there, including one that came with a cloned repo, so use it in your own projects. By default it caps each hook message at roughly 2,500 tokens and shows a preview of anything longer, so keep the file short.</p>
 
-<section class="wake" aria-labelledby="wake-h">
+<section class="wake on-sheet" aria-labelledby="wake-h">
 <h2 id="wake-h">Wake with Codex</h2>
 <p>Wake installs the same two hooks in <code>~/.codex/hooks.json</code> when its installer finds the <code>codex</code> command. Codex asks you to review and trust new hooks in <code>/hooks</code>, and that applies to these too. Codex and Claude Code sessions write to one set of notes. A new session starts with up to 12 of its repo's open to-dos and that repo's last 5 decisions. If you only have Codex, notes are written through <code>codex exec</code> on your Codex plan. With Codex alone you get session notes, the morning brief and Slack to-dos. Meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. See <a href="/guides/claude-code-and-codex-together/">using both agents on one project</a>.</p>
 <p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
@@ -154,5 +153,6 @@ codex resume --last   # continue the most recent one</code></pre>
   <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
   <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
 </footer>
+<script src="/guides/nav.js"></script>
 </body>
 </html>
