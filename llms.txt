@@ -1,0 +1,29 @@
+# Wake
+
+> Wake is a Mac app for developers who use Claude Code or OpenAI Codex. When a session ends, a hook writes a short Markdown note: what was done, what was decided, and what is still open. The next session in that repo starts with that repo's open to-dos (at most 12, from a shared list that holds 25) and its last 5 decisions. When a session's note closes a to-do marked as agent work, Wake first checks that a commit landed in that repo during the session. It keeps the commit hash in a receipt. A to-do can also be closed by hand.
+
+Facts, as of 1 December 2026:
+
+- Price: $59 once plus local tax, with a year of updates. The licence key works on 2 Macs. Refund within 14 days by email.
+- Platform: macOS 12 or newer, with Python 3.9 or newer. There is no Linux or Windows version.
+- Requires Claude Code or Codex. Notes are written through the user's own Claude Code or Codex sign-in. No API key is needed.
+- Notes are plain Markdown files in a folder on the Mac (`~/Brain`) and open in Obsidian. There is no Wake server and no Wake account. Checkout and downloads go through Polar.
+- Wake is closed source and a direct download that is not notarized, so macOS asks for "Open Anyway" on first launch.
+- Sync between Macs and phone access are not for sale yet.
+- Support: wakebrain.app@gmail.com
+
+## Product
+
+- [Wake](https://wakebrain.github.io/): what it does, what it needs, pricing and questions
+- [Demo](https://wakebrain.github.io/demo/): the real app in the browser, read-only, on invented notes
+- [Guides](https://wakebrain.github.io/guides/): how to carry work between agent sessions, with or without Wake
+
+## Guides
+
+- [Claude Code handoff notes: the prompt, the file, and a hook that writes it](https://wakebrain.github.io/guides/claude-code-handoff/): A handoff prompt to copy, a comparison with /compact and --continue, and a 107-line script with its hook config, the tests we ran on it and what it got wrong.
+- [Does Claude Code remember context between sessions?](https://wakebrain.github.io/guides/claude-code-context-between-sessions/): What a new Claude Code session loads, how to resume an old one, what survives /compact, and what gets lost.
+- [Claude Code SessionEnd hook: run something when a session ends](https://wakebrain.github.io/guides/claude-code-sessionend-hook/): The smallest working config, the 1.5 second budget, a detached script for slow work, and what a model call from a hook costs with and without the right flags.
+- [How to keep CLAUDE.md up to date without letting it grow](https://wakebrain.github.io/guides/keep-claude-md-up-to-date/): What belongs in CLAUDE.md, what to move out, and a prune we ran on a file with five planted errors.
+- [Codex memory between sessions: what carries over, and how to add the rest](https://wakebrain.github.io/guides/codex-memory-between-sessions/): What a new Codex session reads, how memories and resume work, and a hooks.json setup for a handoff note.
+- [Using Claude Code and Codex on one project: shared instructions, shared state](https://wakebrain.github.io/guides/claude-code-and-codex-together/): One AGENTS.md for instructions, one note for state, and where the two hook systems differ.
+- [Claude-Mem alternatives: five tools, and two ways to go without one](https://wakebrain.github.io/guides/claude-mem-alternatives/): claude-mem beside five other tools and two habits in one table, where each one wins, and what to know before you install it.

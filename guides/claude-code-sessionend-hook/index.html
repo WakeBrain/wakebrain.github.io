@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Claude Code SessionEnd hook: setup, timeout, fixes</title>
+<meta name="description" content="Set up a Claude Code SessionEnd hook: the config, the input JSON, the 1.5 second timeout, a detached script for slow work, and the sessions the hook can miss.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/claude-code-sessionend-hook/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/claude-code-sessionend-hook/">
+<meta property="og:title" content="Claude Code SessionEnd hook: setup, timeout, fixes">
+<meta property="og:description" content="Set up a Claude Code SessionEnd hook: the config, the input JSON, the 1.5 second timeout, a detached script for slow work, and the sessions the hook can miss.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Claude Code SessionEnd hook: run something when a session ends","description":"Set up a Claude Code SessionEnd hook: the config, the input JSON, the 1.5 second timeout, a detached script for slow work, and the sessions the hook can miss.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/claude-code-sessionend-hook/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Claude Code SessionEnd hook: run something when a session ends","item":"https://wakebrain.github.io/guides/claude-code-sessionend-hook/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Claude Code SessionEnd hook: run something when a session ends</h1>
+<p class="meta">Updated 1 December 2026. The hook configs, both scripts and the token counts were run on Claude Code 2.1.333 on macOS. The timeout settings and the Stop and PreCompact events are from the docs.</p>
+<p class="answer">Add a <code>SessionEnd</code> entry under <code>hooks</code> in <code>~/.claude/settings.json</code>. Your command gets JSON on stdin with the session id, transcript path, working directory and exit reason. By default it has 1.5 seconds and it cannot stop the exit, so run slow work in a detached process.</p>
+
+<h2 id="minimal">The smallest config</h2>
+<p>This hook appends one line to a log file each time a session ends. It needs <code>jq</code>. Our macOS 26 test machine had it at <code>/usr/bin/jq</code>. If yours does not, run <code>brew install jq</code>.</p>
+<p class="file">~/.claude/settings.json</p>
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "jq -c '{session_id, reason, cwd}' &gt;&gt; ~/claude-session-ends.jsonl" }] }
+    ]
+  }
+}</code></pre>
+<p>If your file already has a <code>hooks</code> key, add the <code>SessionEnd</code> entry inside it. Run with <code>claude -p</code>, it wrote this line, shortened here:</p>
+<pre><code>{"session_id":"98255280-...","reason":"other","cwd":"..."}</code></pre>
+
+<h2 id="input">Input and exit reasons</h2>
+<p>The <a href="https://code.claude.com/docs/en/hooks">hooks reference</a> lists these fields on stdin: <code>session_id</code>, <code>transcript_path</code>, <code>cwd</code>, <code>hook_event_name</code> and <code>reason</code>.</p>
+<div class="table"><table>
+<thead><tr><th>Reason</th><th>When you get it</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>clear</code></th><td>You cleared the session with <code>/clear</code>.</td></tr>
+<tr><th scope="row"><code>resume</code></th><td>You switched sessions with interactive <code>/resume</code>.</td></tr>
+<tr><th scope="row"><code>logout</code></th><td>You logged out.</td></tr>
+<tr><th scope="row"><code>prompt_input_exit</code></th><td>You exited while the prompt input was visible.</td></tr>
+<tr><th scope="row"><code>other</code></th><td>Any other exit. Our <code>claude -p</code> run ended with this one.</td></tr>
+</tbody></table></div>
+<p>A <code>matcher</code> on the entry filters by reason: <code>"matcher": "clear"</code> runs the hook only after <code>/clear</code>. To limit a hook to one project, put it in that project's <code>.claude/settings.json</code>.</p>
+
+<h2 id="timeout">The 1.5 second budget</h2>
+<p>The default applies when you exit, run <code>/clear</code>, or switch sessions with interactive <code>/resume</code>. The docs give two ways to raise it:</p>
+<ul>
+<li>Set <code>timeout</code>, in seconds, on the hook. The overall budget rises to the highest per-hook <code>timeout</code> in your settings files, up to 60 seconds. A hook without its own <code>timeout</code> keeps the default, and a timeout on a plugin's hook does not raise the budget.</li>
+<li>Set <code>CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS</code>, in milliseconds, for example <code>CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS=5000 claude</code>. It overrides the budget and becomes the timeout for each hook that has none. Before v2.1.268 it raised only the overall budget.</li>
+</ul>
+<p>A <code>SessionEnd</code> hook cannot block the exit, and Claude Code discards its JSON output, so write results to a file.</p>
+<p>We registered a shell hook with no <code>timeout</code> that slept 5 seconds and then wrote a line. The line never appeared.</p>
+
+<h2 id="detach">Slow work: detach and return</h2>
+<p>A longer timeout covers a short job. A model call takes seconds at best and minutes at worst, so for that the hook has to start a second process and return. This skeleton does it:</p>
+<p class="file">~/.claude/hooks/on_end.py</p>
+<pre><code>#!/usr/bin/env python3
+"""SessionEnd hook skeleton: return at once, do the slow work in a detached copy of this script."""
+import json, os, subprocess, sys, time
+
+if os.environ.get("ON_END_RUNNING"): sys.exit(0)   # set this on any claude call you make below
+
+if len(sys.argv) &gt; 1:   # the detached copy
+    session_id, transcript, cwd = sys.argv[1:4]
+    if not os.path.isfile(transcript): sys.exit(0)   # a --no-session-persistence run has no transcript file
+    time.sleep(5)       # stands in for slow work
+    with open(os.path.expanduser("~/claude-session-ends.log"), "a") as f:
+        f.write(f"{session_id} {cwd} {sum(1 for _ in open(transcript))} transcript lines\n")
+    sys.exit(0)
+
+hook = json.load(sys.stdin)   # the hook itself
+subprocess.Popen([sys.executable, os.path.abspath(__file__), hook["session_id"], hook["transcript_path"], hook["cwd"]],
+                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)</code></pre>
+<p>Register it with the config above and the command <code>python3 ~/.claude/hooks/on_end.py</code>.</p>
+<p><code>start_new_session=True</code> puts the copy in its own process session, so it does not die with the hook. All three standard streams go to <code>DEVNULL</code>, so the copy holds none of the hook's pipes open. That also hides its errors, so send them to a log file while you build.</p>
+<p>In our test the detached copy wrote its line after the session had ended. In a second run with <code>--no-session-persistence</code> it wrote nothing: that flag still gives the hook a <code>transcript_path</code>, and no file exists there, which is what the <code>isfile</code> check is for.</p>
+<p><code>"async": true</code> does not replace this. In <code>claude -p</code> runs, Claude Code kills an async hook that is still running at teardown, and the <a href="https://code.claude.com/docs/en/hooks">docs</a> say: "If your hook's work must outlive a <code>claude -p</code> session, start a fully detached process from it".</p>
+
+<h2 id="claude-call">Calling claude from the hook</h2>
+<p>A <code>claude</code> call from your hook is a session of its own, and its end can fire <code>SessionEnd</code> again. Set an environment variable on the call and exit early in the hook when you see it. The skeleton checks <code>ON_END_RUNNING</code>, and this call sets it, with <code>prompt</code> holding your text:</p>
+<pre><code>r = subprocess.run(
+    ["claude", "-p", "--model", "haiku", "--tools", "", "--no-session-persistence",
+     "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands"],
+    input=prompt, capture_output=True, text=True, timeout=300,
+    cwd=tempfile.gettempdir(), env={**os.environ, "ON_END_RUNNING": "1"})</code></pre>
+<p>We sent the prompt "Reply with the single word: ok" from an empty folder and read the input tokens from <code>--output-format json</code>. One run per row, on a machine with several MCP connectors and plugins, so your numbers will differ:</p>
+<div class="table"><table>
+<thead><tr><th>Flags</th><th>Input tokens</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>claude -p --model haiku</code></th><td>45,485</td></tr>
+<tr><th scope="row">+ <code>--setting-sources project --strict-mcp-config</code></th><td>19,757</td></tr>
+<tr><th scope="row">+ <code>--tools ""</code></th><td>3,886</td></tr>
+<tr><th scope="row"><code>--tools ""</code> only, user settings and MCP servers still loaded</th><td>172,001</td></tr>
+<tr><th scope="row"><code>--tools "" --strict-mcp-config</code>, user settings still loaded</th><td>16,219</td></tr>
+</tbody></table></div>
+<p>The last two rows differ only by <code>--strict-mcp-config</code>, which ignores your configured MCP servers. So the 172,001 in the fourth row is MCP tool definitions: with the built-in tools off, the call loaded them in full. Turning off tools without that flag cost almost four times the default.</p>
+<ul>
+<li><code>--setting-sources project</code> loads project settings and skips your user and local ones, which is where most plugins and hooks live.</li>
+<li><code>--tools ""</code> turns off the built-in tools. A call that only writes text needs none.</li>
+<li><code>--disable-slash-commands</code> turns off skills and commands. It made no measurable difference here.</li>
+<li><code>--no-session-persistence</code> keeps the call out of <code>/resume</code>. It works only with <code>-p</code>.</li>
+<li><code>cwd</code> decides which project loads. The same call read 3,890 tokens from a folder with no project in it and 4,024 from a repo with a two-line CLAUDE.md, so run it outside your repos. The call above uses the temp folder, which needs <code>import tempfile</code>.</li>
+</ul>
+<p><code>--bare</code> would skip hooks and CLAUDE.md discovery in one flag. But the <a href="https://code.claude.com/docs/en/headless">headless docs</a> say that in bare mode Claude Code "never reads OAuth credentials or the system keychain". It needs an API key or a cloud provider's credentials, so it does not work with a Pro or Max sign-in.</p>
+
+<h2 id="never-fires">When SessionEnd never fires</h2>
+<p><code>SessionEnd</code> may not run when the terminal is killed or the Mac sleeps. A comment on the Claude Code issue about session handoff:</p>
+<blockquote><p>"a handoff written at SessionEnd only exists if the session ends cleanly. If the terminal is closed or the process crashes, nothing gets written."</p><footer><a href="https://github.com/anthropics/claude-code/issues/11455#issuecomment-7126604716">GitHub, 24 November 2026</a></footer></blockquote>
+<p>You can do the work earlier. <code>Stop</code> runs when Claude finishes a turn and <code>PreCompact</code> runs before compaction. We tested neither. <code>Stop</code> runs many times in a session, so the command has to be safe to repeat, and a session that never compacts never runs <code>PreCompact</code>.</p>
+<p>Or you can catch up afterwards, with a job that looks for transcripts the hook never processed. Such a job needs four rules, or it will resend sessions or upload your history:</p>
+<ul>
+<li>Keep a list of processed transcripts, and add to it only after the work has succeeded.</li>
+<li>Record a start time, and touch nothing older than it.</li>
+<li>Cap the work per run.</li>
+<li>Wait before a quiet transcript counts as ended. We used 30 minutes.</li>
+</ul>
+<p>The <a href="/guides/claude-code-handoff/#sweep"><code>sweep</code> mode of the handoff script</a> does this in an 11-line function that calls the same code as the hook. We ran it by hand and never on a timer. Claude Code deletes transcripts after 30 days by default, so run it more often than that.</p>
+
+<h2 id="transcript">Reading the transcript</h2>
+<p>Transcripts live at <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code>, one JSON object per line. The <a href="https://code.claude.com/docs/en/sessions">sessions docs</a> warn: "The entry format is internal to Claude Code and changes between versions, so scripts that parse these files directly can break on any release." They point to <code>/export</code> or the script interfaces instead.</p>
+<p>If you parse the file anyway, this is what worked on 2.1.333:</p>
+<ul>
+<li>Keep lines where <code>type</code> is <code>user</code> or <code>assistant</code>, and skip lines marked <code>isSidechain</code> or <code>isMeta</code>.</li>
+<li>Read <code>message.content</code>, which is a string or a list of blocks. From a list, take the blocks whose <code>type</code> is <code>text</code>.</li>
+<li>Drop text that starts with <code>&lt;</code>, which is how injected reminders and command output begin. That also drops anything you typed that starts with <code>&lt;</code>.</li>
+</ul>
+<p>The <code>turns()</code> function in the <a href="/guides/claude-code-handoff/#hook">handoff script</a> does this and reads Codex transcripts as well.</p>
+
+<h2 id="codex">The same hook in Codex</h2>
+<p>Codex hooks use the same JSON shape, in <code>~/.codex/hooks.json</code>, and <code>SessionEnd</code> gets the same three fields. The <a href="https://learn.chatgpt.com/docs/hooks">Codex hooks docs</a> give a budget of 1 second by default and 3 at most. A new hook does not run until you trust it in <code>/hooks</code>, and <code>SessionEnd</code> can fire 30 minutes after you stopped. We did not run hooks inside Codex. The <a href="/guides/claude-code-and-codex-together/#hook-differences">side by side table</a> is in the guide to using both.</p>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">Wake is this hook, built for one job</h2>
+<p>The job is session notes. Wake's hook returns at once and a detached process writes the note. Its model call sets an environment variable that its own hooks check, and it passes the same lean flags. The call sends a trimmed transcript through your own sign-in each time a session ends. Sessions with fewer than 2 typed turns get no note.</p>
+<p>For sessions whose hook never ran, an hourly job reads transcripts from the last 14 days that are older than 30 minutes, up to 5 an hour. If your hook has any other job, Wake does not do it for you.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/codex-memory-between-sessions/">Codex memory between sessions: what carries over, and how to add the rest</a></li><li><a href="/guides/claude-code-context-between-sessions/">Does Claude Code remember context between sessions?</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

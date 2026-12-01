@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Claude-Mem alternatives: five tools and two habits</title>
+<meta name="description" content="Claude-Mem alternatives compared: five tools and two habits, with how each captures a session, where it stores it, what it checks in git, and its licence.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/claude-mem-alternatives/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/claude-mem-alternatives/">
+<meta property="og:title" content="Claude-Mem alternatives: five tools and two habits">
+<meta property="og:description" content="Claude-Mem alternatives compared: five tools and two habits, with how each captures a session, where it stores it, what it checks in git, and its licence.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Claude-Mem alternatives: five tools, and two ways to go without one","description":"Claude-Mem alternatives compared: five tools and two habits, with how each captures a session, where it stores it, what it checks in git, and its licence.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/claude-mem-alternatives/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Claude-Mem alternatives: five tools, and two ways to go without one","item":"https://wakebrain.github.io/guides/claude-mem-alternatives/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Claude-Mem alternatives: five tools, and two ways to go without one</h1>
+<p class="meta">Updated 1 December 2026. Each tool&#x27;s README was read on 1 December 2026. We installed and ran none of them.</p>
+<p class="answer">claude-mem hands each tool call to a local worker, and a second agent turns that activity into searchable observations. If that is more machinery than you want, there are two habits that need no tool (a <code>HANDOFF.md</code> you keep by hand, and what Claude Code already loads) and five smaller tools: Basic Memory, Succession, claude-code-handover, handoffmd and Wake. The table has all eight rows, claude-mem included.</p>
+<p>The maker of Wake, one of the tools below, wrote this page. Claims about other tools come from their READMEs as of 1 December 2026 unless the text names another source. Where a README does not say, we say so.</p>
+
+<h2 id="table">Claude-Mem alternatives compared</h2>
+<div class="table wide"><table>
+<thead><tr><th>Tool</th><th>How it captures</th><th>Where it is stored</th><th>What the next session gets</th><th>Agents</th><th>Checks git</th><th>Price and licence</th></tr></thead>
+<tbody>
+<tr><th scope="row">claude-mem</th><td>Hooks; a second agent writes observations and a session summary</td><td>SQLite in <code>~/.claude-mem</code>, plus Chroma</td><td>An index of observations; details fetched when needed</td><td>15 by its README's count, including Claude Code and Codex. Copilot CLI, Goose, Roo Code, Warp and Zed are search only</td><td>Not stated</td><td>Apache-2.0, free on your own plan or key. Its hosted observer is paid after a 30 day trial; the README gives no price</td></tr>
+<tr><th scope="row">Basic Memory</th><td>The model writes a note when you ask; the Claude Code plugin adds hooks</td><td>Markdown files plus a local SQLite index</td><td>Notes found through MCP tools; the plugin adds a session-start briefing</td><td>MCP clients, including Claude Code and Codex</td><td>Not stated</td><td>AGPL-3.0, free locally. Cloud $15.00 a month</td></tr>
+<tr><th scope="row">Succession</th><td>Hooks, plus checkpoint and close commands you type</td><td>Markdown and JSON in <code>.succession/</code></td><td>The session's name and its last checkpoint, once you have turned handoffs on for the repo. After a close, you type <code>/succession:seat</code> and it checks the previous handoff's claims</td><td>Claude Code</td><td>Yes: what a claim points at exists</td><td>Free, MIT</td></tr>
+<tr><th scope="row">claude-code-handover</th><td><code>/handover</code>, hooks, and a decision log Claude writes as you work</td><td><code>HANDOVER.md</code> and <code>DECISIONS.md</code> in the project; a local recall index</td><td>The handover, the 8 newest dated decision lines, matching recall lines</td><td>Claude Code; others not stated</td><td>Not stated</td><td>MIT</td></tr>
+<tr><th scope="row">handoffmd</th><td>You run <code>save</code>, which reads the local transcript</td><td><code>HANDOFF.md</code> and <code>.handoff/</code></td><td>A brief printed by <code>load</code>, or the file itself</td><td>Claude Code, Codex, OpenCode; others with <code>--transcript</code></td><td>Yes: <code>check</code> fails when the repo moved</td><td>Free, MIT</td></tr>
+<tr><th scope="row">Built in: CLAUDE.md and auto memory</th><td>You write CLAUDE.md; Claude writes auto memory</td><td>Markdown in your project and under <code>~/.claude</code></td><td>CLAUDE.md files, and the first 200 lines or 25KB of <code>MEMORY.md</code></td><td>Claude Code</td><td>No</td><td>Part of Claude Code; no extra install</td></tr>
+<tr><th scope="row">By hand: HANDOFF.md</th><td>You ask the agent to write it</td><td>A Markdown file in the repo</td><td>The file, when you ask the agent to read it</td><td>Any agent that can read a file</td><td>Only if you check, or use the script linked below</td><td>No tool to buy</td></tr>
+<tr><th scope="row">Wake</th><td>A SessionEnd hook and one model call per session end; an hourly job for missed sessions</td><td>Markdown in <code>~/Brain</code></td><td>Up to 12 of that repo's open to-dos, from a shared list of 25, and its last 5 decisions</td><td>Claude Code and Codex</td><td>One check: a session's note closes a to-do marked as agent work only if a commit landed during that session</td><td>$59 once plus local tax. Closed source</td></tr>
+</tbody></table></div>
+
+<h2 id="claude-mem">claude-mem</h2>
+<p><a href="https://github.com/thedotmack/claude-mem">claude-mem</a> describes itself like this: "Your coding agent forgets everything between sessions. Claude-Mem remembers for it."</p>
+<p>Where it wins:</p>
+<ul>
+<li>The repo had about 121,000 GitHub stars on 1 December 2026.</li>
+<li>It works with 15 agents by its README's count. Copilot CLI, Goose, Roo Code, Warp and Zed can search what it stored, but their sessions are not recorded.</li>
+<li>You can search the observations from your project history. The search goes from a short index to full details, so the agent pays only for what it opens.</li>
+<li>It has a web viewer for sessions and observations.</li>
+</ul>
+<p>What to know before you install it:</p>
+<ul>
+<li>On Claude Code it hooks nine events: Setup, SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, Stop, SubagentStop and SessionEnd.</li>
+<li>It runs a local worker managed by Bun, and an observer model that writes the notes. You choose who runs the observer: claude-mem's own service, your OpenRouter or Gemini key, or your Anthropic plan.</li>
+<li>claude-mem's own observer starts a 30 day free trial on a checkout page that asks for a payment method. The README says it falls back to your Anthropic plan when the trial ends, unless you subscribe. It does not state the price after that.</li>
+<li>Storage is SQLite and Chroma. The README does not mention a Markdown copy you can read.</li>
+<li>The installer asks you to sign in by email link, with no card needed to sign in. To skip it, the README says: "Pass an explicit <code>--provider</code> flag, set <code>CLAUDE_MEM_ONLINE_OPTIN=false</code>, or run in CI/non-interactive shells".</li>
+<li>Cloud sync is opt-in. Anonymous usage analytics are on by default. <code>npx claude-mem telemetry disable</code> turns them off.</li>
+</ul>
+<p><a href="https://github.com/thedotmack/claude-mem/issues/5176">Issue #5176</a>, opened on 29 October 2026, reported that the installer's setup page uploaded the last 30 days of your prompts to cmem.ai with no opt-in. <a href="https://github.com/thedotmack/claude-mem/pull/5220">Pull request #5220</a>, "require explicit consent before uploading prompts to cmem.ai", was merged on 2 November 2026, four days later.</p>
+<p>On cost, the README gives sizes for search results: about 50 to 100 tokens per index row and 500 to 1,000 per full record. It says that ratio is not a measured end-to-end saving, and it does not state what the observer spends per observation.</p>
+
+<h2 id="basic-memory">Basic Memory</h2>
+<p><a href="https://github.com/basicmachines-co/basic-memory">Basic Memory</a> keeps notes as Markdown files that you and the model both read and edit. A local SQLite index sits beside them, and the model reaches the notes through MCP.</p>
+<p>It wins when you want the same notes outside a coding agent. Its client list includes Claude Desktop, Claude Code, Codex, Cursor, VS Code, ChatGPT and Obsidian, plus anything that speaks MCP. The README gives macOS, Windows and Linux for Claude Desktop. It does not state operating systems on the Claude Code or Codex rows.</p>
+<p>The local install is free under AGPL-3.0, and a paid cloud with sync is optional. It sends anonymous telemetry about its cloud promos and cloud logins, and <code>export BASIC_MEMORY_NO_PROMOS=1</code> turns that off.</p>
+<p>In the README's examples, you ask the model to make a note. The Claude Code plugin adds session-start briefings, checkpoints before compaction and an opt-in capture output style. The README does not describe automatic capture without it. It also mentions a Codex plugin but does not say there what that plugin captures.</p>
+
+<h2 id="succession">Succession</h2>
+<p><a href="https://github.com/thecontinuitylayer/succession">Succession</a> is a free, MIT-licensed plugin for Claude Code. Each session takes a name. You type <code>/succession:seat</code> to turn handoffs on, <code>/succession:checkpoint</code> to record work, and <code>/succession:close</code> to write the handoff. Its record is plain Markdown and JSON in <code>.succession/</code>, and its README says the plugin makes no network calls.</p>
+<p>It wins on checking claims. A claim in a handoff can name a commit, a file in a commit or a log entry. At the next <code>/succession:seat</code>, a script checks each one. For a commit, it checks that the commit exists and is an ancestor of <code>HEAD</code>. The README is exact about the limit. In its words, "pointer verified" means that thing exists, and "It does not mean the sentence beside the pointer is true". Claims with nothing to point at are listed as not checkable, and it does not run your tests.</p>
+<p>It works only in a git repository, and one session at a time holds the handoff role there, which it calls the seat. Work since your last checkpoint is not in its record. Its scripts are tested on Linux, macOS and Windows. The README says Claude Code itself had run the plugin on Linux in headless sessions and twice on Windows, and never on macOS.</p>
+
+<h2 id="claude-code-handover">claude-code-handover</h2>
+<p><a href="https://github.com/nrzz/claude-code-handover">claude-code-handover</a> is MIT-licensed. <code>/handover</code> rewrites <code>HANDOVER.md</code>, and a personal <code>CLAUDE.local.md</code> imports it, so a new session loads it. <code>DECISIONS.md</code> is a dated, append-only log. When a prompt strongly matches something from an earlier session, hooks put those lines in front of Claude. It also ships scripts that audit your token usage from local transcripts.</p>
+<p>It wins when your problem is the cost of reopening one long chat. By the author's figures, one cold return to a chat at 35% of a 1M context rewrites about 350K tokens. That is about $2.80 on Opus at list prices. A fresh session that starts from the handover is about 70K tokens. These are the project's own figures.</p>
+<p>Its tests run in CI on Linux, macOS and Windows. Setup also changes your effort defaults and other keys in <code>settings.json</code>, after making a backup. Use <code>--dry-run</code> first to see what it would change. The README does not say that it checks handover claims against git. It does not state support for other agents.</p>
+
+<h2 id="handoffmd">handoffmd</h2>
+<p><a href="https://github.com/Hamza-Abili/handoffmd">handoffmd</a> is an MIT-licensed CLI that needs Node 22 or newer. You run <code>save</code> to write <code>HANDOFF.md</code>, <code>check</code> to test it and <code>load</code> to print a brief for the next agent. It reads Claude Code, Codex and OpenCode sessions. Its README says it makes no network calls and sends no telemetry.</p>
+<p>It wins when you switch agents and want to know whether the note is stale. It records the branch, commit, changed files with hashes, commits since the save and test results. <code>check</code> fails when the repository moved, a recorded file changed or new work appeared. It also fails when the handoff was edited after that evidence was recorded.</p>
+<p>The README describes no hooks, so plan on running it yourself. The narrative is extracted automatically and needs your review. It redacts secrets by default, and the README calls that "a safety net, not a guarantee".</p>
+
+<h2 id="built-in">Built in: CLAUDE.md, auto memory and --continue</h2>
+<p>Claude Code loads CLAUDE.md and the start of auto memory in each new session, and <code>claude --continue</code> reopens your last conversation. Neither file is a log of your last session: see <a href="/guides/claude-code-context-between-sessions/">what Claude Code keeps between sessions</a>.</p>
+
+<h2 id="by-hand">By hand, or 107 lines of your own</h2>
+<p>Before you end a session, ask the agent to update <code>HANDOFF.md</code> with what changed, your decisions and open items. Start the next session by asking it to read that file. You can read and fix every line.</p>
+<p>To drop that step, use two hooks and a script. Our <a href="/guides/claude-code-handoff/">handoff note guide</a> prints the whole thing: 107 lines of Python with the standard library only. It writes the note through one <code>claude -p</code> call to Haiku, keeps it outside the repo, and adds the last commit made while the session ran, or says that none landed. We ran it with Claude Code 2.1.333 on macOS, and not inside Codex. Its limits are listed in that guide: one note per folder, a model that can drop an item or add one nobody asked for, and a commit line that proves only that some commit landed.</p>
+
+<h2 id="which">Which Claude-Mem alternative to pick</h2>
+<ul>
+<li>You want search across a record built from your tool calls, or you use many agents: stay with claude-mem.</li>
+<li>You want Markdown notes that Claude Desktop, Cursor and your coding agent can all reach: Basic Memory.</li>
+<li>You want each handoff claim to name a commit, file or log entry that a script looks up: Succession.</li>
+<li>Long chats cost too much to reopen and you want the numbers to prove it: claude-code-handover.</li>
+<li>You want open source across Claude Code, Codex and OpenCode, with a staleness check you can run in CI: handoffmd.</li>
+<li>You want nothing new to install: the built-in files and <code>claude --continue</code>.</li>
+<li>You want code short enough to read before you run it: a <code>HANDOFF.md</code> by hand, or the 107-line script.</li>
+</ul>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">Where Wake fits, and where the others beat it</h2>
+<p>Wake is a paid Mac app that writes a note for each session with two or more typed prompts, and keeps one open to-do list across repos. When a session's note closes a to-do, Wake writes a receipt: where it was promised, where it was done and which session did it, with the commit hash if the to-do was marked as agent work. It does not keep claude-mem's searchable record of your tool calls.</p>
+<p>claude-mem, Basic Memory, Succession, claude-code-handover and handoffmd have open source licences, and claude-mem covers far more agents. Wake is Mac only. Succession and claude-code-handover report tests on Linux, macOS and Windows, and Basic Memory lists all three for Claude Desktop. Succession and handoffmd also check git more strictly than Wake's one commit check, which cannot show that a commit did the work.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/claude-code-context-between-sessions/">Does Claude Code remember context between sessions?</a></li><li><a href="/guides/claude-code-and-codex-together/">Using Claude Code and Codex on one project: shared instructions, shared state</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

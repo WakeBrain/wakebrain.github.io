@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Use Claude Code and Codex together on one project</title>
+<meta name="description" content="Share one AGENTS.md between Claude Code and Codex, see which memory and session data stays separate, and set up hooks so both agents use one handoff note.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/claude-code-and-codex-together/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/claude-code-and-codex-together/">
+<meta property="og:title" content="Use Claude Code and Codex together on one project">
+<meta property="og:description" content="Share one AGENTS.md between Claude Code and Codex, see which memory and session data stays separate, and set up hooks so both agents use one handoff note.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Using Claude Code and Codex on one project: shared instructions, shared state","description":"Share one AGENTS.md between Claude Code and Codex, see which memory and session data stays separate, and set up hooks so both agents use one handoff note.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/claude-code-and-codex-together/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Using Claude Code and Codex on one project: shared instructions, shared state","item":"https://wakebrain.github.io/guides/claude-code-and-codex-together/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Using Claude Code and Codex on one project: shared instructions, shared state</h1>
+<p class="meta">Updated 1 December 2026. Checked against the Claude Code and Codex docs. The hooks were run in Claude Code 2.1.333 only: not in Codex, and not with both agents on one note.</p>
+<p class="answer">Share instructions through one <code>AGENTS.md</code>, which Codex reads. Claude Code v2.1.277 or later reads it too if the repo has no <code>CLAUDE.md</code>, or if your <code>CLAUDE.md</code> contains <code>@AGENTS.md</code>. Their built-in memories are separate. For state, either tell both agents to keep one status file, or give both the same pair of hooks. We ran those hooks in Claude Code only.</p>
+
+<h2 id="instructions">Does Claude Code read AGENTS.md?</h2>
+<p>By default, this is what Claude Code reads, from the <a href="https://code.claude.com/docs/en/memory">memory docs</a>:</p>
+<div class="table"><table><thead><tr><th>Your repository has</th><th>Claude Code reads</th></tr></thead><tbody>
+<tr><th scope="row">An <code>AGENTS.md</code>, and no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> in your working directory or above it</th><td>Your <code>AGENTS.md</code></td></tr>
+<tr><th scope="row">An <code>AGENTS.md</code> and a <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> in your working directory or above it</th><td>Your <code>CLAUDE.md</code> files only</td></tr>
+<tr><th scope="row">A <code>CLAUDE.md</code> that imports <code>AGENTS.md</code></th><td>Your <code>CLAUDE.md</code>, with <code>AGENTS.md</code> included through the import</td></tr>
+</tbody></table></div>
+<p>Your personal <code>~/.claude/CLAUDE.md</code> doesn't count in that check, so it loads alongside <code>AGENTS.md</code>. A <code>CLAUDE.local.md</code> does count. If you add one for private notes, Claude Code stops reading <code>AGENTS.md</code> on its own. The <strong>Project instructions</strong> setting in <code>/config</code> changes these defaults, and its <code>claude-md-and-agents-md</code> value reads both.</p>
+<p>Some sessions can't read <code>AGENTS.md</code> directly. This includes versions before 2.1.277 and sessions where the built-in plugin that reads the file is disabled. The import covers them:</p>
+<p class="file">CLAUDE.md</p>
+<pre><code>@AGENTS.md
+
+## Claude Code
+
+Use plan mode for changes under `src/billing/`.</code></pre>
+<p>The first line pulls in the shared file. Put Claude-only instructions below it. The last line above is the docs' example, so replace it with yours. Run <code>/memory</code> and look for the file paths to check what loaded. Before v2.1.280, <code>/memory</code> didn't list an <code>AGENTS.md</code> that Claude read directly.</p>
+<p>Claude Code doesn't read <code>AGENTS.override.md</code>. Codex does, and prefers it over <code>AGENTS.md</code> in the same directory. Anything you put only in an override file reaches Codex alone.</p>
+<p>The size limits differ:</p>
+<div class="table"><table><thead><tr><th>Tool</th><th>Limit</th></tr></thead><tbody>
+<tr><th scope="row">Codex</th><td>32 KiB for all instruction files combined, by default (<code>project_doc_max_bytes</code>). It stops adding files at the limit. See the <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">AGENTS.md docs</a>.</td></tr>
+<tr><th scope="row">Claude Code</th><td>A target of under 200 lines per <code>CLAUDE.md</code> file. The docs say longer files use more context and reduce adherence. An <code>@</code> import doesn't reduce that cost.</td></tr>
+</tbody></table></div>
+<p>A shared file has to suit both, so keep it short. <a href="/guides/keep-claude-md-up-to-date/">How to keep CLAUDE.md up to date</a> shows what to cut.</p>
+
+<h2 id="separate">What Claude Code and Codex don't share</h2>
+<div class="table"><table><thead><tr><th></th><th>Claude Code</th><th>Codex</th></tr></thead><tbody>
+<tr><th scope="row">Built-in memory</th><td>Auto memory</td><td>Memories, off by default</td></tr>
+<tr><th scope="row">Where it lives</th><td><code>~/.claude/projects/&lt;project&gt;/memory/</code></td><td><code>~/.codex/memories_v2/</code> or <code>~/.codex/memories/</code></td></tr>
+<tr><th scope="row">Who writes it</th><td>Claude</td><td>Codex, in the background from past chats</td></tr>
+<tr><th scope="row">Continue the last session</th><td><code>claude --continue</code></td><td><code>codex resume --last</code></td></tr>
+</tbody></table></div>
+<p>Each tool resumes only its own sessions, and each keeps its own built-in store. You can move content across once by asking for it:</p>
+<blockquote><p>"I asked Codex to read rules and memories from where Claude Code stores them on the filesystem and merge them into `AGENTS.md`"</p><footer><a href="https://news.ycombinator.com/item?id=47676766">Hacker News, 7 April 2026</a></footer></blockquote>
+<p>That gives you a one-time copy. What either tool stores afterwards doesn't follow. Claude Code also has <a href="https://code.claude.com/docs/en/memory">an <code>/import</code> command</a> that appends a one-time copy of another agent's instruction files, such as <code>AGENTS.md</code>, to <code>CLAUDE.md</code>. If you want one shared file, use the <code>@AGENTS.md</code> import, because a copy goes out of date.</p>
+
+<h2 id="shared-state">One state file both agents write</h2>
+<p>The simplest version needs no tooling:</p>
+<blockquote><p>"for my smallish solo project I have a single STATUS.md. Agents are instructed to read it first and update it at every session/commit. It’s the main handoff document and I had no problem switching between Claude Code and Codex agents."</p><footer><a href="https://news.ycombinator.com/item?id=49956495">Hacker News, 4 October 2026</a></footer></blockquote>
+<p>You can do the same with two lines in <code>AGENTS.md</code>:</p>
+<p class="file">AGENTS.md</p>
+<pre><code>Read STATUS.md before you start.
+Update STATUS.md after every commit and before you finish: what changed, decisions with reasons, what is still open.</code></pre>
+<p>This works without hooks when the model follows the instruction, and nothing makes it. Claude Code's docs describe <code>CLAUDE.md</code> files as context, which isn't enforced.</p>
+<p>The other way is to have hooks do it. We ran this in Claude Code only. We did not run the hooks inside Codex, and we have not run the two agents against one note, so check the first few notes yourself.</p>
+<p>One script writes a note to <code>~/.handoff/</code> when a session ends and prints it when a session starts in the same folder. It reads both Claude Code and Codex transcripts, and the note is keyed by working directory, not by agent. When it writes a new note, it is given the previous one and told to keep unfinished items, which is how an item opened in one agent would carry into the other.</p>
+<ol>
+<li>Copy the script from <a href="/guides/claude-code-handoff/">Claude Code handoff notes</a> and save one copy as <code>~/.claude/hooks/handoff.py</code>.</li>
+<li>Add the hooks to both config files below. If a file already has a <code>hooks</code> key, add the two entries inside it.</li>
+<li>In Codex, open <code>/hooks</code>, review the two new hooks and trust them.</li>
+<li>Start both agents in the same folder. The note is per working directory, so a session started in a subfolder gets a different one.</li>
+</ol>
+<p class="file">~/.claude/settings.json</p>
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/handoff.py end", "timeout": 5 }] }
+    ],
+    "SessionStart": [
+      { "matcher": "startup|clear|compact",
+        "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/handoff.py start" }] }
+    ]
+  }
+}</code></pre>
+<p>The Codex file takes the same JSON with the <code>timeout</code> removed, because Codex caps <code>SessionEnd</code> at 3 seconds. Both files run the same script.</p>
+<p class="file">~/.codex/hooks.json</p>
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/handoff.py end" }] }
+    ],
+    "SessionStart": [
+      { "matcher": "startup|clear|compact",
+        "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/handoff.py start" }] }
+    ]
+  }
+}</code></pre>
+<p>As written, the script calls <code>claude -p</code> to write every note. A note from a Codex session therefore sends that session's transcript, trimmed if long, to Anthropic's model. If you don't want that, or you don't have Claude Code, <a href="/guides/codex-memory-between-sessions/">the Codex guide</a> shows how to swap in <code>codex exec</code>. The swap applies to the one shared copy, so it changes the writer for both agents.</p>
+<p>Use one of the two methods. With both, you have two notes that can disagree.</p>
+
+<h2 id="hook-differences">Claude Code hooks and Codex hooks: the differences</h2>
+<p>The JSON has the same shape. The behavior around it differs. Sources: <a href="https://code.claude.com/docs/en/hooks">Claude Code hooks</a> and <a href="https://learn.chatgpt.com/docs/hooks">Codex hooks</a>.</p>
+<div class="table"><table><thead><tr><th></th><th>Claude Code</th><th>Codex</th></tr></thead><tbody>
+<tr><th scope="row">User config file</th><td><code>~/.claude/settings.json</code></td><td><code>~/.codex/hooks.json</code>, or <code>[hooks]</code> in <code>config.toml</code></td></tr>
+<tr><th scope="row">Trust step</th><td>In an interactive session, hooks wait until you accept the workspace trust dialog for the folder or a parent whose trust covers it.</td><td>You review and trust each new hook in <code>/hooks</code>. Changed hooks need it again.</td></tr>
+<tr><th scope="row"><code>SessionEnd</code> time limit</th><td>1.5 seconds by default. A per-hook <code>timeout</code> raises it, up to 60 seconds. You can also set <code>CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS</code>.</td><td>1 second by default, 3 at most. Always synchronous.</td></tr>
+<tr><th scope="row">When <code>SessionEnd</code> fires</th><td>When a session ends. The <code>reason</code> is <code>clear</code>, <code>resume</code>, <code>logout</code>, <code>prompt_input_exit</code> or <code>other</code>.</td><td>You archive or delete an open conversation, Codex closes normally, or a conversation sits idle and unopened by any client for 30 minutes. The <code>reason</code> is always <code>other</code>.</td></tr>
+<tr><th scope="row"><code>SessionStart</code> plain output</th><td>Added to context</td><td>Added as developer context</td></tr>
+</tbody></table></div>
+<p>The script returns early and leaves a detached process to write the note, so it does not depend on the longer time limit.</p>
+
+<h2 id="limits">Limits of a shared note</h2>
+<p>The script's own limits are in the <a href="/guides/claude-code-handoff/#test">handoff guide</a>. Sharing adds two. If both agents end in the same folder at once, the note written last replaces the other. And a Codex conversation can end after 30 idle minutes, so its note can be written while you are working in Claude Code. If that transcript is older than the current note, the script merges it in late and keeps the State section, with the fault described in the handoff guide. We have not seen this happen with Codex.</p>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">Wake with both agents</h2>
+<p>Wake installs hooks in both tools, and both feed one set of notes. A to-do promised in a Codex session can be closed by the note of a Claude Code session, and the receipt names that session. For a to-do marked as agent work, the note only closes it if a commit landed in that repo during the session, and the receipt keeps the hash. That shows a commit exists, not that it did the job. When Claude Code is installed and signed in, Wake writes notes through it by default. A Codex session's trimmed transcript then goes to Anthropic's model. With only Codex, notes go through <code>codex exec</code>. A project on the never-send list gets no model call.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/codex-memory-between-sessions/">Codex memory between sessions: what carries over, and how to add the rest</a></li><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/keep-claude-md-up-to-date/">How to keep CLAUDE.md up to date without letting it grow</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

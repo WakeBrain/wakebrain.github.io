@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>How to keep CLAUDE.md up to date without letting it grow</title>
+<meta name="description" content="What belongs in CLAUDE.md, what to move out, and a prune with /doctor prompt-audit and one prompt, both run on a test file with five planted errors.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/keep-claude-md-up-to-date/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/keep-claude-md-up-to-date/">
+<meta property="og:title" content="How to keep CLAUDE.md up to date without letting it grow">
+<meta property="og:description" content="What belongs in CLAUDE.md, what to move out, and a prune with /doctor prompt-audit and one prompt, both run on a test file with five planted errors.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to keep CLAUDE.md up to date without letting it grow","description":"What belongs in CLAUDE.md, what to move out, and a prune with /doctor prompt-audit and one prompt, both run on a test file with five planted errors.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/keep-claude-md-up-to-date/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"How to keep CLAUDE.md up to date without letting it grow","item":"https://wakebrain.github.io/guides/keep-claude-md-up-to-date/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to keep CLAUDE.md up to date without letting it grow</h1>
+<p class="meta">Updated 1 December 2026. The audit, the prune prompt and the hook were run on Claude Code 2.1.333 on macOS. The loading rules are from the docs.</p>
+<p class="answer">Keep CLAUDE.md for rules that are true in every session, and move everything that changes out of it. Add a line when Claude repeats a mistake, and delete a line the day it stops being true. The docs' target is under 200 lines per file, and <code>/doctor prompt-audit</code> (v2.1.283 or later) checks for dead references and contradictions.</p>
+
+<h2 id="stale">Why it goes stale</h2>
+<p>Each mistake invites a new rule and nothing invites a deletion, so the file grows. An agent asked to change a document can add to that:</p>
+<blockquote><p>"its default seems to be to keep history and append, e.g. by default it will take a section of a document and mark it "[DEPRECATED]" and add the new version below."</p><footer><a href="https://news.ycombinator.com/item?id=49954556">Hacker News, 4 October 2026</a></footer></blockquote>
+<p>When an old rule and its replacement both stay, you have a contradiction. The <a href="https://code.claude.com/docs/en/memory">memory docs</a> warn that "if two instructions contradict each other, Claude may pick one arbitrarily". When you ask Claude to change a rule, tell it to replace the old line.</p>
+
+<h2 id="belongs">What belongs in CLAUDE.md</h2>
+<p>The <a href="https://code.claude.com/docs/en/memory">docs</a> say to add to it when:</p>
+<ul>
+<li>Claude makes the same mistake a second time</li>
+<li>A code review catches something Claude should have known about this codebase</li>
+<li>You type the same correction or clarification into chat that you typed last session</li>
+<li>A new teammate would need the same context to be productive</li>
+</ul>
+<p>In their words: "Keep it to facts Claude should hold in every session: build commands, conventions, project layout, 'always do X' rules."</p>
+<p>Write each one so you can check it. These are the docs' examples:</p>
+<div class="table"><table><thead><tr><th>Write this</th><th>Instead of this</th></tr></thead><tbody>
+<tr><td>"Use 2-space indentation"</td><td>"Format code properly"</td></tr>
+<tr><td>"Run <code>npm test</code> before committing"</td><td>"Test your changes"</td></tr>
+<tr><td>"API handlers live in <code>src/api/handlers/</code>"</td><td>"Keep files organized"</td></tr>
+</tbody></table></div>
+<p>A checkable rule is also easier to delete. If <code>src/api/handlers/</code> is gone, you know the line is dead.</p>
+
+<h2 id="move-out">What to move out of CLAUDE.md</h2>
+<div class="table"><table><thead><tr><th>Kind of content</th><th>Where it goes</th></tr></thead><tbody>
+<tr><th scope="row">What you did this week and what is open</th><td>A <a href="/guides/claude-code-handoff/">handoff or status note</a></td></tr>
+<tr><th scope="row">A dated list of decisions</th><td>Its own append-only file</td></tr>
+<tr><th scope="row">Multi-step procedures</th><td>A skill</td></tr>
+<tr><th scope="row">Rules for one folder</th><td>A path-scoped rule in <code>.claude/rules/</code></td></tr>
+<tr><th scope="row">Things that must never happen</th><td>A hook</td></tr>
+</tbody></table></div>
+<p>The last row matters because Claude treats CLAUDE.md as context. It isn't enforced configuration. To block an action whatever Claude decides, the docs point to a <code>PreToolUse</code> hook (<a href="https://code.claude.com/docs/en/hooks">hooks docs</a>). A hook covers only what you write it to match.</p>
+<p>The decisions file only grows, so don't import it into CLAUDE.md. A line in it records what you decided on that date. If the decision still binds every session, write the current rule in CLAUDE.md.</p>
+
+<h2 id="prune">A prune: one command and one prompt</h2>
+<ol>
+<li>Count the lines. Check your user file too.</li>
+<li>Run <code>/doctor prompt-audit</code> in a session.</li>
+<li>Ask Claude to prove the rules that are left, with the prompt below.</li>
+<li>Read the proposals and approve the deletions you agree with.</li>
+</ol>
+<p class="file">terminal</p>
+<pre><code>wc -l CLAUDE.md ~/.claude/CLAUDE.md</code></pre>
+<p>The audit needs Claude Code v2.1.283 or later. It looks for "instructions written for older models, references to files or commands that don't exist, and files that contradict each other". By default it covers CLAUDE.md, CLAUDE.local.md and AGENTS.md. It also covers the rules, skills, commands, subagents and output styles under <code>.claude/</code> and <code>~/.claude/</code>. You get proposed edits, and nothing changes until you ask Claude to apply them. It runs through the bundled <code>/claude-api</code> skill, so it is unavailable if you turned that skill off.</p>
+<p>A rule can name real files and still be wrong. For that, use a prompt that asks for evidence:</p>
+<p class="file">prompt</p>
+<pre><code>Go through CLAUDE.md line by line. For each rule, name the file or command
+that proves it is still true, and check it. List the rules you cannot prove,
+the rules that contradict each other, and the lines that describe temporary
+state. Propose deletions only. Do not change any file until I approve.</code></pre>
+<p>We ran both steps on a scratch repo. Its CLAUDE.md had eight rules, and we planted five problems in it:</p>
+<ul>
+<li>a <code>npm run typecheck</code> script that <code>package.json</code> does not have</li>
+<li>a <code>src/api/handlers/</code> folder that does not exist</li>
+<li>a <code>scripts/deploy.sh</code> that does not exist</li>
+<li>"use tabs" next to "indent with 2 spaces in all TypeScript files"</li>
+<li>one line about work in progress</li>
+</ul>
+<p>The results:</p>
+<ul>
+<li><code>/doctor prompt-audit</code>, run with <code>claude -p</code> on Sonnet, listed five findings, and they were the five planted problems. The three dead references came back as high confidence with a remove or rewrite action. The contradiction was flagged with "You need to decide" and two ways to settle it. The work-in-progress line was flagged as low confidence. It ended with a proposed diff marked as not applied, and it said it could not audit <code>~/.claude</code> in that run.</li>
+<li>The prompt above, run on Haiku with only the read tools, marked the three dead references as false, the two indentation rules as conflicting, and the work-in-progress line as temporary state. It proposed deleting those and changed nothing. It marked "Prefer small commits" as "Cannot prove. It is a preference." and left it in.</li>
+</ul>
+<p>A rule marked as unprovable may still be one you mean, so read the list before you approve it. Both runs were on a file of eight rules. We have not run either on a long CLAUDE.md.</p>
+
+<h2 id="too-long">If the file is too long</h2>
+<p>The docs say to "target under 200 lines per CLAUDE.md file. Longer files consume more context and reduce adherence." A CLAUDE.md that loads at launch goes in whole if it is 4 MiB or smaller. A larger one is skipped.</p>
+<p>Splitting the file with <code>@path</code> imports helps you organize it. It does not reduce the context cost, because imported files load with the file that imports them.</p>
+<p>A path-scoped rule does reduce what loads at the start. This is the example from the <a href="https://code.claude.com/docs/en/memory">docs</a>:</p>
+<p class="file">.claude/rules/api-design.md</p>
+<pre><code>---
+paths:
+  - "src/api/**/*.ts"
+---
+
+# API Development Rules
+
+- All API endpoints must include input validation
+- Use the standard error response format
+- Include OpenAPI documentation comments</code></pre>
+<p>It loads when Claude reads, writes or edits a matching file. Viewing one with a Bash command that counts as a read, such as <code>cat</code>, loads it too.</p>
+<p>It has limits:</p>
+<ul>
+<li>Compaction summarizes a loaded rule away with the conversation. It loads again when Claude next touches a matching file. A rule that must persist belongs in the project-root CLAUDE.md.</li>
+<li>If the frontmatter YAML doesn't parse, the rule loads as if it had no <code>paths</code>. Run <code>claude --debug</code> to see the error.</li>
+<li>A rule file that loads on demand has a per-file size limit. Past it, Claude receives only the start, with a note to read the rest.</li>
+</ul>
+
+<h2 id="state">Keep changing state in a note that a hook loads</h2>
+<p>Current status changes too often for CLAUDE.md. Put it in a file such as <code>STATUS.md</code>, and let a <code>SessionStart</code> hook print it. Plain text on the hook's stdout is added to Claude's context.</p>
+<p class="file">.claude/settings.json</p>
+<pre><code>{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|clear|compact",
+        "hooks": [{ "type": "command", "command": "cat \"$CLAUDE_PROJECT_DIR\"/STATUS.md 2&gt;/dev/null || true" }] }
+    ]
+  }
+}</code></pre>
+<p>If the file already has a <code>hooks</code> key, add the <code>SessionStart</code> entry inside it. <code>CLAUDE_PROJECT_DIR</code> is the project root where the session started. The matcher runs the hook for new sessions, after <code>/clear</code> and after compaction. See the <a href="https://code.claude.com/docs/en/hooks">hooks docs</a>.</p>
+<p>We ran this config on Claude Code 2.1.333 with a short <code>STATUS.md</code>. A session started in the repo root, with all tools off, answered a question about the next step from the note. A session started in a subfolder of the same repo did not run the hook at all. Start your sessions in the folder that holds <code>.claude/settings.json</code>.</p>
+<p>This hook only loads the note. You or the agent still have to update it, and a stale note loads as readily as a fresh one. It also prints whatever <code>STATUS.md</code> a cloned repo ships with, so use it in your own repos. Output over 10,000 characters is saved to a file, and Claude gets the path with a short preview. For what else a session starts with, see <a href="/guides/claude-code-context-between-sessions/">context between sessions</a>.</p>
+
+<h2 id="codex">CLAUDE.md, AGENTS.md and Codex</h2>
+<p>By default, Claude Code v2.1.277 or later reads <code>AGENTS.md</code> when the working directory and those above it have no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code>. If they have one, <code>AGENTS.md</code> comes in only when <code>CLAUDE.md</code> imports it with <code>@AGENTS.md</code>. Codex stops adding <code>AGENTS.md</code> files once their combined size reaches 32 KiB by default (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">Codex docs</a>), so pruning matters there too.</p>
+<p>The setup for sharing one file is in <a href="/guides/claude-code-and-codex-together/">using Claude Code and Codex together</a>.</p>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">Where Wake keeps the parts that change</h2>
+<p>Wake keeps changing state out of CLAUDE.md. It adds one short block to <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code> that says where its notes are. Its <code>SessionStart</code> hook gives a session up to 12 of that repo's open to-dos and its last 5 decisions. A to-do leaves the list when it is closed, or when it no longer fits the list's limits, which are linked below. Wake does not edit or prune your project's CLAUDE.md, so the pruning above is still yours to do.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/claude-code-context-between-sessions/">Does Claude Code remember context between sessions?</a></li><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/claude-code-and-codex-together/">Using Claude Code and Codex on one project: shared instructions, shared state</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

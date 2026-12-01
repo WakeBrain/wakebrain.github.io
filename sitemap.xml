@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://wakebrain.github.io/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/demo/</loc></url>
+  <url><loc>https://wakebrain.github.io/guides/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/claude-code-handoff/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/claude-code-context-between-sessions/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/claude-code-sessionend-hook/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/keep-claude-md-up-to-date/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/codex-memory-between-sessions/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/claude-code-and-codex-together/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wakebrain.github.io/guides/claude-mem-alternatives/</loc><lastmod>2026-12-01</lastmod></url>
+</urlset>

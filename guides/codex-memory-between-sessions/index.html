@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Codex memory between sessions: what carries over</title>
+<meta name="description" content="What a new Codex CLI session reads, how to turn on memories, how to resume a chat, and how to use hooks.json to carry a handoff note to your next session.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/codex-memory-between-sessions/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/codex-memory-between-sessions/">
+<meta property="og:title" content="Codex memory between sessions: what carries over">
+<meta property="og:description" content="What a new Codex CLI session reads, how to turn on memories, how to resume a chat, and how to use hooks.json to carry a handoff note to your next session.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Codex memory between sessions: what carries over, and how to add the rest","description":"What a new Codex CLI session reads, how to turn on memories, how to resume a chat, and how to use hooks.json to carry a handoff note to your next session.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/codex-memory-between-sessions/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Codex memory between sessions: what carries over, and how to add the rest","item":"https://wakebrain.github.io/guides/codex-memory-between-sessions/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Codex memory between sessions: what carries over, and how to add the rest</h1>
+<p class="meta">Updated 1 December 2026. Checked against the Codex docs and codex-cli 0.160.1. The hook setup follows the docs and was not run inside Codex.</p>
+<p class="answer">A new Codex session reads your <code>AGENTS.md</code> files. Memories are off by default. If you turn them on, Codex builds them in the background from past chats and may not update them right when a chat ends. <code>codex resume</code> reopens an old conversation. For a note of where you left off, add a <code>SessionEnd</code> and a <code>SessionStart</code> hook to <code>~/.codex/hooks.json</code>.</p>
+
+<h2 id="start">What a new Codex session starts with</h2>
+<div class="table"><table><thead><tr><th>Source</th><th>In a new session?</th><th>Who writes it</th></tr></thead><tbody>
+<tr><th scope="row"><code>AGENTS.md</code> files</th><td>Yes</td><td>You, usually</td></tr>
+<tr><th scope="row">Codex memories</th><td>Only if you enable them</td><td>Codex, in the background</td></tr>
+<tr><th scope="row">The last conversation</th><td>No, unless you resume it</td><td>Codex</td></tr>
+<tr><th scope="row"><code>SessionStart</code> hook output</th><td>Only if you add a hook and trust it</td><td>Your script</td></tr>
+</tbody></table></div>
+
+<h2 id="memories">Codex memories: how to turn them on</h2>
+<p>Local Codex memories are off by default. You can turn them on in two ways:</p>
+<ul>
+<li>In the ChatGPT desktop app, open Settings, then Personalization, and turn on <strong>Enable Codex memories</strong>.</li>
+<li>Add the feature flag to <code>config.toml</code>:</li>
+</ul>
+<p class="file">~/.codex/config.toml</p>
+<pre><code>[features]
+memories = true</code></pre>
+<p>If the file already has a <code>[features]</code> table, add the line inside it.</p>
+<p>The files live under your Codex home, which is <code>~/.codex</code> by default. In a fresh Codex home the CLI uses <code>~/.codex/memories_v2/</code> by default, unless your config sets <code>memories.dual_write = false</code> without a version, which keeps it on the older folder. If <code>~/.codex/memories/</code> already exists, the CLI keeps using it unless you set <code>memories.version</code>. The desktop app can use both folders, so check both there. The docs say to "Treat these files as generated state." You can open them to see what Codex stored, but don't rely on hand edits to control it.</p>
+<p>Expect a delay. Codex waits until a chat has been idle long enough, so that it doesn't summarize work that is still running. It skips active and short-lived sessions. It can also skip a background pass when your remaining Codex rate limit is below a set threshold. So a session you open right after closing one may know nothing about it.</p>
+<p>In the TUI and the desktop app, <code>/memories</code> controls the current chat. It sets whether the chat can use existing memories and whether it can feed new ones. It doesn't change your global setting.</p>
+<p>The <a href="https://learn.chatgpt.com/docs/customization/memories">Codex memories docs</a> give this advice: "Keep required team guidance in <code>AGENTS.md</code> or checked-in documentation. Treat memories as a helpful recall layer, not as the only source for rules that must always apply."</p>
+
+<h2 id="resume">Resume a Codex session</h2>
+<p class="file">terminal</p>
+<pre><code>codex resume          # pick from earlier sessions
+codex resume --last   # continue the most recent one</code></pre>
+<p>Use this when you want the old conversation back. It doesn't help a new session, which still gets none of that conversation. Resume also reopens only Codex sessions. To move work to or from Claude Code, you need a file on disk that both can read. See <a href="/guides/claude-code-and-codex-together/">using Claude Code and Codex on one project</a>.</p>
+
+<h2 id="agents-md">AGENTS.md for rules that always apply</h2>
+<p>Codex builds its instructions when it starts. The <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">AGENTS.md docs</a> give this order:</p>
+<ol>
+<li>One global file from <code>~/.codex</code>: <code>AGENTS.override.md</code> if it has content, otherwise <code>AGENTS.md</code>.</li>
+<li>Then each directory from the project root down to your working directory. In each one, <code>AGENTS.override.md</code> wins over <code>AGENTS.md</code>.</li>
+<li>The files are joined in that order, so a file closer to your working directory comes later and overrides earlier guidance.</li>
+</ol>
+<p>Codex stops adding files when their combined size reaches <code>project_doc_max_bytes</code>, which is 32 KiB by default. Build commands and conventions belong here. What you did yesterday goes out of date fast and uses up that space, so put it in a note.</p>
+
+<h2 id="hooks">A handoff note with Codex hooks.json</h2>
+<p>We have not run this setup inside Codex. The config follows the Codex hooks docs, and the script was run in Claude Code, with its parser also run over real Codex transcripts. Treat it as a starting point and read the first note it writes.</p>
+<p>When a session ends, a script writes a note to <code>~/.handoff/</code>, one file per working directory. When the next session starts in that folder, a second hook prints it. Plain text that a <code>SessionStart</code> hook writes to stdout is added as extra developer context. The script is printed in full in <a href="/guides/claude-code-handoff/#hook">Claude Code handoff notes</a>, with what it sends to the model and how to keep a folder out of it.</p>
+<ol>
+<li>Save the script as <code>~/.codex/hooks/handoff.py</code>.</li>
+<li>If Codex is your only CLI, make the change in <a href="#codex-exec">the next subsection</a>.</li>
+<li>Add the config below to <code>~/.codex/hooks.json</code>. If the file already has a <code>hooks</code> key, add the two entries inside it.</li>
+<li>Start Codex in your project and open <code>/hooks</code>. Review both hooks and trust them.</li>
+</ol>
+<p class="file">~/.codex/hooks.json</p>
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "python3 ~/.codex/hooks/handoff.py end" }] }
+    ],
+    "SessionStart": [
+      { "matcher": "startup|clear|compact",
+        "hooks": [{ "type": "command", "command": "python3 ~/.codex/hooks/handoff.py start" }] }
+    ]
+  }
+}</code></pre>
+<p>Don't skip step 4. A new or changed hook is skipped until you trust it. If Codex warns at startup that hooks need review, open <code>/hooks</code>. See the <a href="https://learn.chatgpt.com/docs/hooks">Codex hooks docs</a>.</p>
+<p>The matcher leaves out <code>resume</code> because a resumed session already has its conversation.</p>
+
+<h3>When SessionEnd fires in Codex</h3>
+<p>It runs for the main thread, not for subagents, in these cases:</p>
+<ul>
+<li>You archive or delete a conversation that is still open.</li>
+<li>Codex closes normally.</li>
+<li>A conversation has been idle, and not open in any connected client, for 30 minutes.</li>
+</ul>
+<p>Switching to another conversation doesn't end the session right away. The <code>reason</code> field is always <code>other</code>.</p>
+<p>The docs give <code>SessionEnd</code> 1 second by default and at most 3, and it runs synchronously even if you set <code>async</code>. The script starts a detached copy of itself to do the slow work and returns. That is why the config sets no <code>timeout</code>. If Codex reports that the hook failed on time, add <code>"timeout": 3</code> to the <code>SessionEnd</code> command. We haven't checked in Codex that the detached copy keeps running after the hook returns.</p>
+
+<h3 id="codex-exec">If you only have Codex</h3>
+<p>The script calls <code>claude -p</code> to write the note. Without Claude Code, replace that call. Add <code>import tempfile</code> at the top of the file. Then replace the whole <code>r = subprocess.run(...)</code> statement that starts with <code>"claude"</code> with this:</p>
+<p class="file">~/.codex/hooks/handoff.py, inside write()</p>
+<pre><code>        out = os.path.join(tempfile.mkdtemp(), "note.txt")
+        r = subprocess.run(
+            ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only",
+             "-m", "gpt-6-luna", "-c", 'model_reasoning_effort="low"', "-o", out, "-"],
+            input=PROMPT.format(late=LATE if noted &gt; ended else "", previous=previous, transcript=text), capture_output=True, text=True,
+            timeout=300, cwd=NOTES, env={**os.environ, "HANDOFF_RUNNING": "1"})
+        r.stdout = open(out).read() if os.path.exists(out) else ""</code></pre>
+<p>We have not run this replacement. It is the call Wake's own code makes, without <code>--json</code>, which Wake uses to read token counts. <code>gpt-6-luna</code> is the model Wake pins for codex-cli 0.160.1 as the cheapest one that version lists. Check the name against your version. What the flags do, from <code>codex exec --help</code>:</p>
+<ul>
+<li><code>--ephemeral</code>: "Run without persisting session files to disk".</li>
+<li><code>--ignore-user-config</code>: "Do not load <code>$CODEX_HOME/config.toml</code>". Your MCP servers and default model are in that file, which is why the call names a model.</li>
+<li><code>--skip-git-repo-check</code>: "Allow running Codex outside a Git repository". <code>~/.handoff</code> is not one.</li>
+<li><code>-o</code> names the "file where the last message from the agent should be written", and <code>-</code> reads the prompt from stdin.</li>
+</ul>
+<p>Keep the <code>HANDOFF_RUNNING</code> variable. The script exits at once when it sees it, so the call cannot start another note.</p>
+
+<h3>What is different from Claude Code</h3>
+<p>The note has the limits listed in the <a href="/guides/claude-code-handoff/#test">handoff guide</a>. Two more apply here. A Codex session can end 30 minutes after you stopped typing, so its note can arrive while you are already in the next session. And the script's <code>sweep</code> mode, which writes notes for sessions whose hook never ran, reads Claude Code transcripts only.</p>
+
+<h2 id="compaction">Long tasks and Codex compaction</h2>
+<blockquote><p>"Codex repeatedly loses or fails to restore the active execution state of a long-running software-development task after automatic context compaction."</p><footer><a href="https://github.com/openai/codex/issues/35935">GitHub, openai/codex, 29 July 2026</a></footer></blockquote>
+<p>After Codex compacts a root session, <code>SessionStart</code> hooks that match <code>compact</code> run before the next model request. This also holds when automatic compaction happens in the middle of a turn. The hook's output goes to that next request, so the config above brings the note back mid-task.</p>
+<p>The script writes the note only when a session ends. After a compaction, you get what is on disk, which is usually the note from the previous session. It doesn't hold the current task's progress. For that, ask Codex to record progress while it works:</p>
+<p class="file">prompt</p>
+<pre><code>Keep PROGRESS.md up to date as you work: the goal, the steps done, the step you are on, and what is left. Update it after each step. Read it again after any compaction.</code></pre>
+<p>A prompt can be lost in the same compaction, and Codex may not follow it. You can also have a hook print the file back after each compaction. Add a second entry to the <code>SessionStart</code> list:</p>
+<pre><code>{ "matcher": "compact",
+  "hooks": [{ "type": "command", "command": "cat PROGRESS.md 2&gt;/dev/null || true" }] }</code></pre>
+<p>Codex runs hook commands in the session's working directory. The hook prints whatever <code>PROGRESS.md</code> is there, including one that came with a cloned repo, so use it in your own projects. By default it caps each hook message at roughly 2,500 tokens and shows a preview of anything longer, so keep the file short.</p>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">Wake with Codex</h2>
+<p>Wake installs the same two hooks in <code>~/.codex/hooks.json</code> when its installer finds the <code>codex</code> command. Codex asks you to review and trust new hooks in <code>/hooks</code>, and that applies to these too. Codex and Claude Code sessions write to one set of notes. A new session starts with up to 12 of its repo's open to-dos and that repo's last 5 decisions. If you only have Codex, notes are written through <code>codex exec</code> on your Codex plan. With Codex alone you get session notes, the morning brief and Slack to-dos. Meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. See <a href="/guides/claude-code-and-codex-together/">using both agents on one project</a>.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/claude-code-and-codex-together/">Using Claude Code and Codex on one project: shared instructions, shared state</a></li><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/claude-code-sessionend-hook/">Claude Code SessionEnd hook: run something when a session ends</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

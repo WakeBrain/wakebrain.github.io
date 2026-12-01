@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Guides: Claude Code and Codex sessions, handoffs and hooks</title>
+<meta name="description" content="Guides for Claude Code and Codex: handoff notes, what carries over between sessions, SessionEnd hooks, CLAUDE.md upkeep. Each has a fix you can build yourself.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/">
+<meta property="og:title" content="Guides: Claude Code and Codex sessions, handoffs and hooks">
+<meta property="og:description" content="Guides for Claude Code and Codex: handoff notes, what carries over between sessions, SessionEnd hooks, CLAUDE.md upkeep. Each has a fix you can build yourself.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/" aria-current="page">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main" class="index">
+<h1>Guides for Claude Code and Codex sessions</h1>
+<p class="answer">How to carry work from one agent session to the next: what the tools load by themselves, what they drop, and the hooks and files that fill the gap. Six of the guides have a fix you can build yourself, and the seventh compares tools. The Claude Code config was run before it was published, and the Codex config follows the Codex docs.</p>
+<ul class="guides"><li><a href="/guides/claude-code-handoff/"><b>Claude Code handoff notes: the prompt, the file, and a hook that writes it</b><span>A handoff prompt to copy, a comparison with /compact and --continue, and a 107-line script with its hook config, the tests we ran on it and what it got wrong.</span></a></li><li><a href="/guides/claude-code-context-between-sessions/"><b>Does Claude Code remember context between sessions?</b><span>What a new Claude Code session loads, how to resume an old one, what survives /compact, and what gets lost.</span></a></li><li><a href="/guides/claude-code-sessionend-hook/"><b>Claude Code SessionEnd hook: run something when a session ends</b><span>The smallest working config, the 1.5 second budget, a detached script for slow work, and what a model call from a hook costs with and without the right flags.</span></a></li><li><a href="/guides/keep-claude-md-up-to-date/"><b>How to keep CLAUDE.md up to date without letting it grow</b><span>What belongs in CLAUDE.md, what to move out, and a prune we ran on a file with five planted errors.</span></a></li><li><a href="/guides/codex-memory-between-sessions/"><b>Codex memory between sessions: what carries over, and how to add the rest</b><span>What a new Codex session reads, how memories and resume work, and a hooks.json setup for a handoff note.</span></a></li><li><a href="/guides/claude-code-and-codex-together/"><b>Using Claude Code and Codex on one project: shared instructions, shared state</b><span>One AGENTS.md for instructions, one note for state, and where the two hook systems differ.</span></a></li><li><a href="/guides/claude-mem-alternatives/"><b>Claude-Mem alternatives: five tools, and two ways to go without one</b><span>claude-mem beside five other tools and two habits in one table, where each one wins, and what to know before you install it.</span></a></li></ul>
+<p class="fine">These guides are published by Wake, a paid Mac app that does some of this for you: $59 once plus local tax, macOS 12 or newer, closed source, not notarized. Each guide has one section about Wake. You do not need Wake to use any of them.</p>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>

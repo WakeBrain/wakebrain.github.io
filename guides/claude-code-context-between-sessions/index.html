@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1840">
+<title>Does Claude Code remember context between sessions?</title>
+<meta name="description" content="What a new Claude Code session loads by itself, how to get an old conversation back, what survives /compact, and what is lost unless you write it down.">
+<link rel="canonical" href="https://wakebrain.github.io/guides/claude-code-context-between-sessions/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Wake">
+<meta property="og:url" content="https://wakebrain.github.io/guides/claude-code-context-between-sessions/">
+<meta property="og:title" content="Does Claude Code remember context between sessions?">
+<meta property="og:description" content="What a new Claude Code session loads by itself, how to get an old conversation back, what survives /compact, and what is lost unless you write it down.">
+<meta property="og:image" content="https://wakebrain.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";</script>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/guides/guides.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Does Claude Code remember context between sessions?","description":"What a new Claude Code session loads by itself, how to get an old conversation back, what survives /compact, and what is lost unless you write it down.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"publisher":{"@type":"Organization","name":"Wake","url":"https://wakebrain.github.io/"},"image":"https://wakebrain.github.io/og.png","mainEntityOfPage":"https://wakebrain.github.io/guides/claude-code-context-between-sessions/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Wake","item":"https://wakebrain.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://wakebrain.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Does Claude Code remember context between sessions?","item":"https://wakebrain.github.io/guides/claude-code-context-between-sessions/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav">
+  <a class="mark" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M12 7 5 19M12 7l7 12M5 19h14"/><circle class="m-halo" cx="12" cy="7" r="6.5"/><circle class="m-hot" cx="12" cy="7" r="4"/><circle class="m-cold" cx="5" cy="19" r="2.4"/><circle class="m-cold" cx="19" cy="19" r="2.4"/></svg>Wake</a>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/demo/">Demo</a><a href="/#pricing">Pricing</a></nav>
+  <a class="btn primary small" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a>
+</header>
+<main id="main">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Does Claude Code remember context between sessions?</h1>
+<p class="meta">Updated 1 December 2026. Checked against the Claude Code docs on 1 December 2026, v2.1.333.</p>
+<p class="answer">No conversation carries over to a new session by itself. A new session loads your CLAUDE.md files and, when auto memory is on, the first 200 lines or 25KB of that repo's <code>MEMORY.md</code>. <code>claude --continue</code> brings the last conversation back. For where you left off, without the old conversation, you need a note that something writes at the end of a session and something loads at the start of the next.</p>
+
+<h2 id="loaded">What a new session loads</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Loaded at start?</th><th>Who writes it</th><th>Limit</th></tr></thead><tbody>
+<tr><th scope="row">Project and user CLAUDE.md</th><td>Yes, in full</td><td>You</td><td>The docs say to target under 200 lines per file. A file over 4 MiB is skipped.</td></tr>
+<tr><th scope="row">Auto memory <code>MEMORY.md</code></th><td>Yes, when auto memory is on</td><td>Claude</td><td>First 200 lines or 25KB, whichever comes first</td></tr>
+<tr><th scope="row">Auto memory topic files</th><td>No, read on demand</td><td>Claude</td><td>Claude reads one when it needs the information.</td></tr>
+<tr><th scope="row">The previous conversation</th><td>No, unless you resume it</td><td>Claude Code saves it as you work</td><td>Transcripts are deleted after 30 days by default.</td></tr>
+<tr><th scope="row">Output of a <code>SessionStart</code> hook</th><td>Yes, if you add one</td><td>Your command</td><td>Capped at 10,000 characters. Past that, Claude gets a file path and a preview.</td></tr>
+</tbody></table></div>
+<p>CLAUDE.md files in your working directory and the directories above it load at launch. Files in subdirectories load when Claude reads, writes or edits a file there. With no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> on that path, Claude Code v2.1.277 or later reads <code>AGENTS.md</code> as the project instructions by default. See the <a href="https://code.claude.com/docs/en/memory">memory docs</a>.</p>
+<p>For hooks, plain text your <code>SessionStart</code> command prints to stdout is added to Claude's context. The hook runs on every session that matches it, so the <a href="https://code.claude.com/docs/en/hooks">hooks docs</a> say to keep it fast.</p>
+<p>To check what loaded in your own session, run <code>/context all</code> and read the list under <strong>Memory files</strong>.</p>
+
+<h2 id="resume">Getting the last conversation back</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><th scope="row"><code>claude --continue</code></th><td>Reopens the most recent session in the current directory</td></tr>
+<tr><th scope="row"><code>claude --resume</code></th><td>Opens the session picker</td></tr>
+<tr><th scope="row"><code>/resume</code></th><td>Switches sessions from inside a running session</td></tr>
+</tbody></table></div>
+<p>Sessions created with <code>claude -p</code> are left out of the picker and out of <code>claude --continue</code>. You can still resume one with <code>claude --resume &lt;session-id&gt;</code>.</p>
+<p>A resumed session restores the messages, tool calls and results. It does not restore every launch flag. Pass flags such as <code>--add-dir</code> and <code>--mcp-config</code> again.</p>
+<p>If the session was compacted, it opens with the compaction summary, the messages compaction left unsummarized, and everything after. In the words of the <a href="https://code.claude.com/docs/en/sessions">sessions docs</a>, "The messages that the last compaction summarized aren't loaded again."</p>
+<p>Transcripts are deleted after 30 days by default, which you change with <code>cleanupPeriodDays</code> in <code>settings.json</code>. Resuming also re-sends the conversation. On a resume, a <code>SessionStart</code> hook can receive <code>context_tokens</code> and <code>estimated_cache_write_usd</code>. This needs v2.1.251 or later and a transcript with at least one reply from Claude. The <a href="https://code.claude.com/docs/en/hooks">hooks docs</a> say a hook can use these to report what resuming a stale conversation costs before the first request.</p>
+
+<h2 id="auto-memory">Auto memory</h2>
+<p>Claude writes these notes itself. They live in <code>~/.claude/projects/&lt;project&gt;/memory/</code>, with one directory per git repository, shared by all its worktrees. <code>MEMORY.md</code> is the index. Detail goes in topic files beside it. Anything in <code>MEMORY.md</code> past the first 200 lines or 25KB does not load.</p>
+<p>The files are plain Markdown. Run <code>/memory</code> to open, edit or delete them, or to turn auto memory off. It is on by default in local sessions.</p>
+<p>Auto memory is machine-local. The docs say so, and so does an open feature request:</p>
+<blockquote><p>"When working on the same project from multiple computers (e.g. a workstation and a laptop), Claude Code's project memory doesn't carry over."</p><footer><a href="https://github.com/anthropics/claude-code/issues/25739">GitHub, 14 February 2026</a></footer></blockquote>
+<p>The docs separate it from CLAUDE.md like this:</p>
+<div class="table"><table><thead><tr><th></th><th>CLAUDE.md files</th><th>Auto memory</th></tr></thead><tbody>
+<tr><th scope="row">Who writes it</th><td>You</td><td>Claude</td></tr>
+<tr><th scope="row">What it contains</th><td>Instructions and rules</td><td>Learnings and patterns</td></tr>
+<tr><th scope="row">Use for</th><td>Coding standards, workflows, project architecture</td><td>Your preferences, corrections you give Claude, project context Claude can't derive from the code</td></tr>
+</tbody></table></div>
+<p>It can hold ongoing work and decisions that Claude can't get from the code or git history. It is not a record of each session. Claude doesn't save something every time. It decides what is likely to be useful in a later conversation.</p>
+
+<h2 id="compact">What survives /compact</h2>
+<p><code>/compact</code> keeps you in the same session and replaces the conversation with a summary. This is a shortened version of the table in the <a href="https://code.claude.com/docs/en/context-window">context window docs</a>:</p>
+<div class="table"><table><thead><tr><th>What</th><th>After compaction</th></tr></thead><tbody>
+<tr><th scope="row">The conversation</th><td>Summarized</td></tr>
+<tr><th scope="row">Project-root CLAUDE.md and unscoped rules</th><td>Re-injected from disk</td></tr>
+<tr><th scope="row">Auto memory</th><td>Re-injected from disk</td></tr>
+<tr><th scope="row">Nested CLAUDE.md and rules with <code>paths:</code></th><td>Reloaded on demand</td></tr>
+<tr><th scope="row">Files Claude read or edited</th><td>Up to five re-read, most recently modified first. A file over 5,000 tokens comes back as a path only.</td></tr>
+<tr><th scope="row">Context that hooks added earlier</th><td>Summarized with the rest</td></tr>
+<tr><th scope="row"><code>SessionStart</code> hooks that match <code>compact</code></th><td>Run again, and their output is added</td></tr>
+</tbody></table></div>
+<p>An instruction you gave only in the chat now depends on the summary. If it must persist, put it in the project-root CLAUDE.md.</p>
+
+<h2 id="lost">What none of this carries</h2>
+<p>Take a decision you made in conversation, or something you said you would do later. CLAUDE.md holds it only if you or Claude add it. Auto memory may keep it, with no guarantee. A new session then needs it explained again.</p>
+<h3>Rules that are always true</h3>
+<p>Put them in CLAUDE.md. Claude Code treats it as context and does not enforce it. Stale lines need deleting: see <a href="/guides/keep-claude-md-up-to-date/">how to keep CLAUDE.md up to date</a>.</p>
+<h3>Where you left off</h3>
+<p>End the session with a short note: current state, decisions, open items. The <a href="/guides/claude-code-handoff/">handoff guide</a> has a prompt for it.</p>
+<h3>A note you don't have to remember</h3>
+<p>One hook writes the note at <code>SessionEnd</code> and another loads it at <code>SessionStart</code>. <code>SessionEnd</code> has a 1.5 second default budget, and it may not fire if the terminal is killed. The <a href="/guides/claude-code-sessionend-hook/">SessionEnd hook guide</a> covers both.</p>
+
+<section class="wake" aria-labelledby="wake-h">
+<h2 id="wake-h">What Wake adds between sessions</h2>
+<p>Wake writes a note when a session ends, for sessions with at least two typed turns. It sends a trimmed transcript to a model through your own sign-in to do that. The next session in that repo starts with up to 12 of its open to-dos and its last 5 decisions. Older decisions stay in the notes on disk.</p>
+<p>It works beside CLAUDE.md and auto memory. Its one change to them is a short block in <code>~/.claude/CLAUDE.md</code> saying where the notes are and how to save a decision. It does not bring back the old conversation, and it does not sync between machines.</p>
+<p class="fine">Wake is a Mac app: $59 once plus local tax. It needs macOS 12 or newer, Python 3.9 or newer, and Claude Code or Codex. It is closed source and not notarized, so macOS asks you to allow it the first time. There is no Linux or Windows version. Its to-do list has limits and each note costs tokens on your own plan: <a href="/guides/claude-code-handoff/#wake-limits">the numbers</a>.</p>
+<div class="acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8">Buy Wake, $59</a><a class="btn" href="/demo/">Try the demo in your browser</a></div>
+</section>
+<nav class="next" aria-labelledby="next-h"><h2 id="next-h">Related guides</h2><ul><li><a href="/guides/claude-code-handoff/">Claude Code handoff notes: the prompt, the file, and a hook that writes it</a></li><li><a href="/guides/keep-claude-md-up-to-date/">How to keep CLAUDE.md up to date without letting it grow</a></li><li><a href="/guides/claude-code-sessionend-hook/">Claude Code SessionEnd hook: run something when a session ends</a></li><li><a href="/guides/">All guides</a></li></ul></nav>
+</main>
+<footer class="foot">
+  <p class="mark">Wake</p>
+  <div><a href="/">Home</a><a href="/demo/">Demo</a><a href="/guides/">Guides</a><a href="/#pricing">Pricing</a></div>
+  <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>Wake is a Mac app, $59 once plus local tax, sold through Polar. It is independent and not affiliated with Anthropic or OpenAI.</p></div>
+</footer>
+</body>
+</html>
