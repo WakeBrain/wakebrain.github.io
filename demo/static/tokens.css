@@ -16,7 +16,7 @@
   --radius-sheet: 4px; --radius-ctl: 6px; --radius-display: 10px; --radius-card: var(--radius-sheet); --radius-pill: var(--radius-ctl); --rule-hair: 1px;
 }
 
-/* Three colours: pine, paper, amber. Every other value is a mix of pine and paper, made by look/gen_tokens.py.
+/* Three colours: pine, paper, amber. Every other value is a mix of pine and paper, made by design/pine-paper/gen_tokens.py.
    Each theme carries three sets: --color-* for the page, --sheet-* for what Wake wrote (always paper), --display-* for what is live (always pine).
    ui/features/test_theme.py fails if a set misses a token or a text pair drops under WCAG AA. */
 [data-theme="pine"] {
