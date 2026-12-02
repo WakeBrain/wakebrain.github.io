@@ -11,7 +11,7 @@ body { font-size: var(--text-md); line-height: 1.65; }
 .skip:focus-visible { top: var(--space-md); }
 
 .nav { position: sticky; top: 14px; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-xl); width: min(1180px, calc(100% - 24px)); height: 60px; margin: 0 auto; padding: 0 10px 0 18px; border: 1px solid var(--color-rule); border-radius: var(--radius-full); background: var(--glass); box-shadow: var(--hi), 0 12px 32px -14px oklch(5% 0.02 200 / .6); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
-.mark { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font: var(--display-weight) 1.25rem/1 var(--font-display); font-variation-settings: var(--display-vary); letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; }
+.mark { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font: 500 1.25rem/1 var(--font-display); font-variation-settings: "opsz" 40, "SOFT" 0, "WONK" 0; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; }
 .mark .m-line { stroke: var(--color-ink); stroke-width: 1.3; fill: none; }
 .mark .m-hot { fill: var(--color-accent-fill); } .mark .m-cold { fill: var(--color-ink); }
 .nav nav { display: flex; gap: var(--space-lg); }
@@ -39,11 +39,11 @@ main.index > .guides { max-width: 880px; }
 main p:not([class]) { max-width: var(--measure); }
 .crumb { font-size: var(--text-sm); color: var(--color-muted); }
 .crumb a { color: var(--color-ink-2); }
-h1 { margin-top: var(--space-md); font-size: var(--text-h1); letter-spacing: -0.03em; line-height: 1.04; max-width: 20ch; }
+h1 { margin-top: var(--space-md); font-size: var(--text-h1); letter-spacing: -0.02em; word-spacing: 0.06em; line-height: 1.04; max-width: 20ch; }
 .answer { margin-top: var(--space-lg); font-size: var(--text-lg); line-height: 1.5; color: var(--color-ink); }
 .meta { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
-h2 { margin-top: var(--space-2xl); font-size: var(--text-h2); letter-spacing: -0.025em; line-height: 1.15; }
-h3 { margin-top: var(--space-xl); font-size: var(--text-h3); line-height: 1.3; letter-spacing: -0.01em; }
+h2 { margin-top: var(--space-2xl); font-size: var(--text-h2); letter-spacing: -0.015em; word-spacing: 0.06em; line-height: 1.12; font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0; }
+h3 { margin-top: var(--space-xl); font-size: var(--text-h3); line-height: 1.3; letter-spacing: -0.005em; font-variation-settings: "opsz" 36, "SOFT" 0, "WONK" 0; }
 main p, main ul, main ol, main pre, main blockquote, .table, .wake { margin-top: var(--space-md); }
 main ul, main ol { padding-left: 1.3em; }
 main li + li { margin-top: var(--space-xs); }
@@ -87,7 +87,7 @@ h2 + .wake, .wake { margin-top: var(--space-2xl); }
 .guides li { margin: 0 !important; border-bottom: 1px solid var(--color-rule); }
 .guides a { display: grid; gap: var(--space-2xs); padding: var(--space-lg) var(--space-md); margin-inline: calc(-1 * var(--space-md)); border-radius: var(--radius-sheet); text-decoration: none; transition: background-color var(--dur-micro); }
 .guides a:hover { background: oklch(100% 0 0 / .04); }
-.guides b { font: var(--display-weight) 1.375rem/1.2 var(--font-display); font-variation-settings: var(--display-vary); letter-spacing: -0.02em; color: var(--color-ink); max-width: 40ch; }
+.guides b { font: 480 1.375rem/1.2 var(--font-display); font-variation-settings: "opsz" 40, "SOFT" 0, "WONK" 0; letter-spacing: -0.02em; color: var(--color-ink); max-width: 40ch; }
 .guides span { max-width: 68ch; font-size: 0.9375rem; color: var(--color-ink-2); }
 .guides a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
 

@@ -151,8 +151,9 @@
 
 <!-- sections:start -->
 <section class="sec try" id="try" aria-labelledby="try-h">
+  <div class="try-sun" aria-hidden="true"></div>
   <header class="sec-head reveal">
-    <h2 id="try-h">Try it. This is the real app.</h2>
+    <h2 id="try-h">Try it. <span class="tone">This is the real app.</span></h2>
     <p>The real app in your browser, on invented notes. Nothing you do here is saved.</p>
   </header>
   <div class="try-win glass">
@@ -168,6 +169,7 @@
       </a>
     </div>
   </div>
+  <div class="try-foot">
   <ol class="try-hints">
     <li><b>Tick a to-do</b></li>
     <li><b>Press <kbd>⌘K</kbd> and find “Postmark”</b></li>
@@ -177,11 +179,13 @@
     <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
     <a class="btn quiet" href="demo/">Open the demo full screen</a>
   </div>
+  </div>
 </section>
 
 <section class="sec owe" aria-labelledby="owe-h">
+  <div class="owe-sun" aria-hidden="true"></div>
   <header class="sec-head reveal">
-    <h2 id="owe-h">One place for what you owe</h2>
+    <h2 id="owe-h">One place <span class="tone">for what you owe</span></h2>
     <p>Each card below works. The notes in them are invented. Wake comes in light and dark.</p>
   </header>
   <div class="bento">
@@ -315,12 +319,14 @@
 
 <section class="sec how" id="how" aria-labelledby="how-h">
   <header class="sec-head reveal">
-    <h2 id="how-h">It fills itself</h2>
+    <h2 id="how-h">It fills <span class="tone">itself</span></h2>
     <p>A hook writes the note when a session ends. You don't have to remember to ask for it.</p>
   </header>
   <div class="how-grid">
     <figure class="flowmap glass" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
       <svg viewBox="0 0 640 360" aria-hidden="true" data-beams>
+        <defs><radialGradient id="core"><stop offset="0" stop-color="oklch(90% 0.13 86)"/><stop offset=".18" stop-color="oklch(80% 0.165 78)"/><stop offset=".4" stop-color="oklch(66% 0.18 55)" stop-opacity=".7"/><stop offset=".66" stop-color="oklch(44% 0.13 44)" stop-opacity=".3"/><stop offset="1" stop-color="oklch(20% 0.045 120)" stop-opacity="0"/></radialGradient></defs>
+        <circle class="vcore" cx="330" cy="180" r="170" fill="url(#core)"/>
         <path id="b1" class="beam warm" d="M166 79 C 230 79, 236 170, 282 174"/>
         <path id="b2" class="beam cool" d="M166 123 C 222 123, 240 178, 282 180"/>
         <path id="b3" class="beam day" d="M166 277 C 230 277, 240 192, 282 186"/>
@@ -337,7 +343,6 @@
         <text class="s" x="18" y="166">session ends → one Haiku note</text>
         <text class="k" x="18" y="248">Your day</text>
         <rect class="chipr" x="16" y="260" width="150" height="34" rx="17"/><text class="t" x="32" y="282">Meetings, calendar</text>
-        <circle class="vglow" cx="330" cy="180" r="56"/>
         <rect class="vault" x="282" y="152" width="96" height="56" rx="14"/><text class="v" x="330" y="186" text-anchor="middle">~/Brain</text>
         <rect class="orect" x="470" y="70" width="156" height="60" rx="10"/><text class="o" x="484" y="96">To-dos and decisions,</text><text class="o" x="484" y="114">read by every agent</text>
         <rect class="orect" x="470" y="250" width="156" height="44" rx="10"/><text class="o" x="484" y="277">Morning brief</text>
@@ -359,7 +364,7 @@
   <div class="own-grid">
     <div class="priv">
       <header class="sec-head reveal">
-        <h2 id="priv-h">What leaves your Mac</h2>
+        <h2 id="priv-h">What leaves <span class="tone">your Mac</span></h2>
         <p>There is no Wake server. Settings lists every path out, read from your real setup, with the exact prompt.</p>
       </header>
       <div class="mac">
@@ -381,7 +386,7 @@
     </div>
     <div class="files">
       <header class="sec-head reveal">
-        <h2 id="files-h">Plain files you own</h2>
+        <h2 id="files-h">Plain files <span class="tone">you own</span></h2>
         <p>Markdown in a folder on your disk. It opens in Obsidian too. Stop using Wake and you keep every note.</p>
       </header>
       <div class="sheet tree" aria-labelledby="files-h">
@@ -400,18 +405,18 @@
 
 <section class="sec works" id="works" aria-labelledby="works-h">
   <header class="sec-head reveal">
-    <h2 id="works-h">Works with what you already use</h2>
+    <h2 id="works-h">Works with <span class="tone">what you already use</span></h2>
     <p>Every connector is off until you turn it on. Wake reads them through the connectors you already added to Claude, so there is no new sign-in.</p>
   </header>
-  <div class="wk">
-    <div class="wk-g glass">
+  <div class="wk glass">
+    <div class="wk-g">
       <h3 class="mono">Your agents</h3>
       <dl>
         <div><dt><i class="adot warm" aria-hidden="true"></i>Claude Code</dt><dd>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</dd></div>
         <div><dt><i class="adot cool" aria-hidden="true"></i>OpenAI Codex</dt><dd>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</dd></div>
       </dl>
     </div>
-    <div class="wk-g glass">
+    <div class="wk-g">
       <h3 class="mono">Meetings and calendar</h3>
       <dl>
         <div><dt>Granola</dt><dd>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</dd></div>
@@ -419,7 +424,7 @@
         <div><dt>Google Calendar</dt><dd>Today's meetings at the top of the morning brief.</dd></div>
       </dl>
     </div>
-    <div class="wk-g glass wk-tools">
+    <div class="wk-g wk-tools">
       <h3 class="mono">Work tools</h3>
       <dl>
         <div><dt>Slack</dt><dd>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</dd></div>
@@ -428,7 +433,7 @@
       </dl>
       <p class="wk-note">When Slack, Jira or Confluence show you delivered a meeting action item, Wake closes it.</p>
     </div>
-    <div class="wk-g glass wk-files">
+    <div class="wk-g wk-files">
       <h3 class="mono">Your files</h3>
       <dl>
         <div><dt>Obsidian</dt><dd>The vault is plain Markdown. Open it in Obsidian.</dd></div>
@@ -441,7 +446,7 @@
 <section class="sec pricing" id="pricing" aria-labelledby="price-h">
   <div class="price-sun" aria-hidden="true"></div>
   <header class="sec-head reveal">
-    <h2 id="price-h">$59 once</h2>
+    <h2 id="price-h">$59 <span class="tone">once</span></h2>
     <p>Pay once, download right away.</p>
   </header>
   <div class="plans">
@@ -506,6 +511,7 @@
   </div>
 </section>
 
+<div class="qa">
 <section class="sec faq" aria-labelledby="faq-h">
   <header class="sec-head reveal"><h2 id="faq-h">Questions</h2></header>
   <div class="qs">
@@ -572,11 +578,13 @@
     </form>
   </div>
 </section>
+</div>
 </main>
 
 <footer class="foot">
   <div class="foot-cta">
-    <p class="foot-h">Wake up to the handoff.</p>
+    <div class="foot-sun" aria-hidden="true"></div>
+    <p class="foot-h">Wake up <span class="tone">to the handoff.</span></p>
     <div class="ctas">
       <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
       <a class="btn quiet" href="demo/">Try the demo</a>
