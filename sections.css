@@ -218,7 +218,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 0 .3
 .needs details { border-radius: var(--radius-sheet); background: var(--sheet-paper-lo); padding: 0 16px; }
 .needs summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: var(--text-sm); }
 .needs details > p, .needs details > pre { font-size: var(--text-sm); color: var(--color-ink-2); margin-bottom: 12px; max-width: none; }
-.needs details pre { padding: 10px 12px; border-radius: var(--radius-key); background: var(--sheet-surface); border: 1px solid var(--color-rule); overflow-x: auto; color: var(--color-ink); }
+.needs details pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; border-radius: var(--radius-key); background: var(--sheet-surface); border: 1px solid var(--color-rule); overflow-x: auto; color: var(--color-ink); }
 .plan-soon { padding: 24px 26px; display: grid; gap: 14px; }
 .plan-soon .chip { font-size: var(--text-xs); }
 .plan-soon ul { font-size: var(--text-sm); color: var(--color-ink-2); }
