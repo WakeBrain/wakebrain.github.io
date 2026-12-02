@@ -15,6 +15,7 @@
   const active = s => session === s && document.body.dataset.view === 'boards';
   const setStatus = text => { if (status) status.textContent = text; };
   const editable = target => target.closest('input, textarea, select, [contenteditable="true"]');
+  const narrow = () => matchMedia('(max-width: 900px)').matches;
   const point = (x, y) => {
     const rect = stage.getBoundingClientRect();
     return {x: (x - rect.left - camera.x) / camera.z, y: (y - rect.top - camera.y) / camera.z};
@@ -96,7 +97,15 @@
     selected = null; connecting = null; gesture = null;
     camera = {x: 80, y: 120, z: 1};
     buildEditor();
-    fit();
+    if (narrow()) start(); else fit();
+  }
+  // a phone opens the board at full size on its first card, so the text can be read; Fit still shows it all
+  function start() {
+    const cards = session.canvas.nodes.filter(n => n.type !== 'group').sort((a, b) => a.y - b.y || a.x - b.x);
+    if (!cards.length) return fit();
+    const top = editor.querySelector('.bd-toolbar').offsetHeight + 24;
+    camera = {z: 1, x: 12 - cards[0].x, y: top - cards[0].y};
+    transform();
   }
   function transform() {
     layer.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.z})`;
@@ -142,17 +151,22 @@
       if (colour.value) node.color = colour.value; else delete node.color;
       changed(); drawCards();
     };
-    bar.append(button('Boards', async () => { await flush(); session = null; go('boards'); }),
-      el('b', 'bd-name', session.canvas.name || session.slug),
-      button('Text', () => addCard('text', '')),
-      button('Add note…', showPicker), button('Link', () => {
+    const back = button('Boards', async () => { await flush(); session = null; go('boards'); }), name = el('b', 'bd-name', session.canvas.name || session.slug);
+    const text = button('Text', () => addCard('text', '')), note = button('Add note…', showPicker), fitter = button('Fit', fit);
+    const extra = [button('Link', () => {
         const url = prompt('Link URL (https://…)'); if (!url) return;
         let parsed; try { parsed = new URL(url); } catch { throw new Error('Enter a complete http or https link.'); }
         if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Enter a complete http or https link.');
         addCard('link', parsed.href);
-      }), button('Connect', () => { connecting = selected && session.canvas.nodes.some(n => n.id === selected) ? selected : true; setStatus('Choose two cards to connect'); }),
-      button('−', () => zoom(1 / 1.2)), zoomLabel, button('+', () => zoom(1.2)), button('Fit', fit),
-      button('Ask about this board', askBoard), more, status);
+      }), button('Connect', () => { connecting = selected && session.canvas.nodes.some(n => n.id === selected) ? selected : true; setStatus('Choose two cards to connect'); })];
+    const zoomer = [button('−', () => zoom(1 / 1.2)), zoomLabel, button('+', () => zoom(1.2))], ask = button('Ask about this board', askBoard);
+    // a phone keeps the everyday tools in two rows and the rest under More
+    if (narrow()) {
+      const z = el('div'); z.style.display = 'flex'; z.style.alignItems = 'center'; z.append(...zoomer);
+      bar.style.flexWrap = 'wrap';
+      bar.append(back, text, note, fitter, more, name, status);
+      morePanel.append(...extra, z, ask);
+    } else bar.append(back, name, text, note, ...extra, ...zoomer, fitter, ask, more, status);
     morePanel.append(colour, button('Rename', async () => {
         const name = prompt('Board name', session.canvas.name || session.slug); if (!name?.trim()) return;
         await flush();
@@ -167,7 +181,7 @@
         if (!confirm('Delete this board? Notes in the vault stay in place.')) return;
         await flush(); await post('delete', {slug: session.slug}); session = null; go('boards');
       }));
-    editor.append(stage, bar, el('div', 'bd-help', 'Double-click to add or edit. Drag to move, scroll to pan, Ctrl+scroll to zoom. Delete removes the selection.'));
+    editor.append(stage, bar, el('div', 'bd-help', narrow() ? 'Drag with one finger to move around. Double-tap a card to edit it. Fit shows the whole board.' : 'Double-click to add or edit. Drag to move, scroll to pan, Ctrl+scroll to zoom. Delete removes the selection.'));
     stage.addEventListener('wheel', e => {
       if (editable(e.target) || e.target.closest('.bd-content') && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
@@ -301,6 +315,14 @@
   function pointerDown(e) {
     if (e.button !== 0 || editable(e.target) || e.target.closest('a')) return;
     const card = e.target.closest('.bd-card'), edge = e.target.closest('[data-edge]');
+    // one finger on a phone pans the board, even from a card; cards move with a mouse or the arrow keys
+    if (card && e.pointerType === 'touch' && !e.target.closest('.bd-port, .bd-resize')) {
+      select(card.dataset.node);
+      gesture = {type: 'pan', x: e.clientX, y: e.clientY, nx: camera.x, ny: camera.y, capture: stage};
+      editor.querySelector('.bd-help')?.remove();
+      stage.setPointerCapture(e.pointerId);
+      return;
+    }
     if (card) {
       select(card.dataset.node);
       if (connecting && !e.target.closest('.bd-resize')) { connectClick(selected); return; }

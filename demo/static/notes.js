@@ -1,5 +1,5 @@
 const notesFeature = (() => {
-  let noteCount = "", tab = "notes", folder = "", query = "";
+  let noteCount = "", tab = "notes", folder = "", query = "", since = "", keepSince = false;
   const wiki = /\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/g;
   const readable = text => plain((text || "").replace(wiki, (_, name, alias) => alias || name));
   const button = (label, action, cls = "btn") => {
@@ -146,24 +146,35 @@ const notesFeature = (() => {
     try {
       const data = await api(activeTab === "notes" ? "/api/notes/list" : "/api/notes/entities");
       if (!page.isConnected) return;
-      const items = activeTab === "notes" ? data.notes : data.entities;
+      const items = activeTab === "notes" ? keepNotes(data.notes) : data.entities;
       if (activeTab === "notes") updateCount(items.length);
       const fill = () => {
         query = filter.value;
         const needle = query.trim().toLowerCase();
-        const matches = items.filter(item => (activeTab !== "notes" || !folder || item.folder === folder) && readable(`${item.title} ${item.folder} ${item.snippet || ""}`).toLowerCase().includes(needle));
+        const matches = items.filter(item => (activeTab !== "notes" || ((!folder || item.folder === folder) && (!since || item.modified.slice(0, 10) >= since))) && readable(`${item.title} ${item.folder} ${item.snippet || ""}`).toLowerCase().includes(needle));
         const list = el("ul", "rows");
         for (const item of matches) {
           const row = el("li"), b = button("", () => openNote(item.id), "");
           b.append(el("b", null, item.title), el("span", "when", activeTab === "notes" ? date(item.modified) : plural(item.count, "note")));
-          b.append(el("span", "sub", activeTab === "notes" ? `${item.folder}: ${readable(item.snippet)}` : item.folder === "ticket" ? "Ticket" : "Person or topic"));
-          row.append(b); lights(row, [item.title]); list.append(row);
+          const sub = el("span", "sub");
+          if (activeTab === "notes") {
+            const text = readable(item.snippet);
+            sub.append(el("span", "folder", item.folder === "root" ? "vault" : item.folder), text.startsWith(item.title) ? "" : text);
+          } else sub.append(item.folder === "ticket" ? "Ticket" : "Person or topic");
+          b.append(sub);
+          row.append(b); lights(row, [item.id]); list.append(row);
         }
-        results.replaceChildren(matches.length ? list : el("p", "nothing", items.length ? "No matches. Try another search." : "No notes here yet."));
+        results.replaceChildren(matches.length ? list : el("p", "nothing", items.length ? "No matches. Try another search." : activeTab === "notes"
+          ? "No notes yet. Each finished Claude Code or Codex session adds one here. Press n to capture an idea now."
+          : "No people or topics yet. A note adds one when it links a name in [[double brackets]]."));
       };
       if (activeTab === "notes") {
         const names = [...new Set(items.map(item => item.folder))].sort();
         if (!names.includes(folder)) folder = "";
+        if (since) {
+          const off = button(`Changed since ${fmtDay(since)} ×`, () => { since = ""; library(); });
+          off.setAttribute("aria-pressed", "true"); off.setAttribute("aria-label", `Changed since ${fmtDay(since)}. Press to show every note`); folders.append(off);
+        }
         ["", ...names].forEach(name => {
           const b = button(name || "All folders", () => {
             folder = name;
@@ -183,9 +194,10 @@ const notesFeature = (() => {
     noteCount = count;
     const badge = $("c-library"); if (badge) badge.textContent = String(count);
   }
-  registerView("library", {render: library, count: () => noteCount, nav: "library"});
+  window.librarySince = day => { since = day; tab = "notes"; folder = ""; query = ""; keepSince = true; go("library"); };
+  registerView("library", {render: () => { if (!keepSince) since = ""; keepSince = false; library(); }, count: () => noteCount, nav: "library"});
   addEventListener("DOMContentLoaded", () => {
-    api("/api/notes/list").then(data => updateCount(data.notes.length)).catch(() => {});
+    loadNotes().then(notes => updateCount(notes.length)).catch(() => {});
   });
   return {openNote: showNote};
 })();

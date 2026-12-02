@@ -8,11 +8,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wake demo</title>
 <meta name="description" content="Wake: your ideas, projects, meetings and agent sessions in one local Markdown vault.">
-<meta name="theme-color" content="#0b2219">
+<meta name="theme-color" content="#001010">
 <script>
 (() => {
   const r = document.documentElement, m = matchMedia("(prefers-color-scheme: light)");
-  const BAR = { pine: "#0b2219", paper: "#eceae1" }, OLD = { dusk: "pine", graphite: "pine", tide: "pine", light: "paper" }, meta = document.querySelector('meta[name="theme-color"]');
+  const BAR = { pine: "#001010", paper: "#f4f0e6" }, OLD = { dusk: "pine", graphite: "pine", tide: "pine", light: "paper" }, meta = document.querySelector('meta[name="theme-color"]');
   const set = () => {
     let p = OLD[r.dataset.pref] || r.dataset.pref;
     if (p !== "system" && !BAR[p]) p = "pine";
@@ -32,6 +32,8 @@
 <script src="static/vendor/marked.min.js"></script>
 <script src="static/vendor/purify.min.js"></script>
 <script src="static/vendor/d3.min.js"></script>
+<link rel="preload" href="static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="static/app.css">
 <link rel="stylesheet" href="static/views/inbox.css">
 <link rel="stylesheet" href="static/views/review.css">
@@ -44,7 +46,7 @@
 </head>
 <body>
 <canvas class="sharp" aria-hidden="true"></canvas>
-<canvas class="thread" id="sky" aria-hidden="true"></canvas>
+<div class="mapcard" id="mapcard" aria-hidden="true" hidden></div>
 
 <header class="top">
   <div class="brand">
@@ -62,15 +64,17 @@
     <button data-view="worklog">Work log</button>
     <button data-view="settings">Settings</button>
   </nav>
-  <button class="askpill" id="askpill" type="button" aria-label="Ask your Brain or the web">
+  <button class="askpill" id="askpill" type="button" aria-label="Find a note or view, or ask your Brain or the web">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    <span class="lbl">Ask your Brain</span><kbd>⌘K</kbd>
+    <span class="lbl">Find or ask</span><kbd>⌘K</kbd>
   </button>
 </header>
 
 <div class="mapbox" aria-hidden="true"></div>
 <main class="desk"><div id="view" data-quiet></div></main>
 
+<!-- after the page, before the map tools: the map's first tab stop -->
+<canvas class="thread" id="sky" aria-hidden="true" aria-label="Map of your notes. Plus and minus zoom, arrow keys move the map, Enter opens the selected note." tabindex="-1"></canvas>
 <div class="maptools" data-quiet>
   <input id="find" type="search" placeholder="Find a note" aria-label="Find a note, person or ticket on the map" autocomplete="off">
   <div class="legend" id="legend"></div>
@@ -82,9 +86,10 @@
   <form id="form">
     <div class="pal-in">
       <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input id="q" autocomplete="off" aria-label="Question">
+      <input id="q" autocomplete="off" aria-label="Find a note or view, or ask your Brain" role="combobox" aria-expanded="true" aria-controls="hits" aria-autocomplete="list">
       <kbd>Enter</kbd>
     </div>
+    <div class="hits" id="hits" role="listbox" aria-label="Matches"></div>
     <div class="pal-body">
       <div class="where" role="group" aria-label="Where to look">Look in
         <button type="button" id="m-ask" aria-pressed="true">Your Brain</button>
@@ -104,7 +109,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MODES = {
-  ask: { ph: "Ask your Brain anything", hint: "Reads the notes that match your question, up to 40,000 characters." },
+  ask: { ph: "Find a note or view, or ask your Brain", hint: "Matches show as you type. The last row asks your Brain: it reads the notes that match your question, up to 40,000 characters." },
   research: { ph: "What should I look up on the web?", hint: "Searches and reads sources, then saves a report. Takes 1–3 minutes." },
 };
 // Feature scripts in /static register views here: registerView(id, { render, count, nav }).
@@ -173,11 +178,15 @@ function go(v) {
   history.replaceState(null, "", "#" + v);
   navState();
   document.body.classList.toggle("map", v === "map");
+  sideMap();
+  sky.tabIndex = v === "map" ? 0 : -1; sky.toggleAttribute("aria-hidden", v !== "map"); sky.setAttribute("role", v === "map" ? "application" : "presentation");
+  hoverCard(null);
   document.body.classList.toggle("today", v === "today");
   lit = null; ember.filter(); draw();
   if (v !== "map") selectNode(null);
   (EXT.views[v]?.render || BUILTIN[v])();
   placeSky(was === "map" || v === "map");
+  if (was !== v && !reduced) $("view").animate({ opacity: [0, 1] }, { duration: 150, easing: "ease-out" });
   window.scrollTo(0, 0);
 }
 
@@ -195,21 +204,114 @@ function setMode(m) {
   mode = m;
   $("m-ask").setAttribute("aria-pressed", m === "ask"); $("m-res").setAttribute("aria-pressed", m === "research");
   $("q").placeholder = MODES[m].ph; $("hint").textContent = MODES[m].hint + (m === "research" && brain?.paid_api ? " About 20¢." : "");
+  if ($("pal").open) paintHits();
 }
 
+// find first: notes, projects, topics, views and actions filtered in memory; the last row asks a model, and only Enter on it does
+const GO_KEYS = [["today", "Today", "t"], ["inbox", "Inbox", "i"], ["projects", "Projects", "p"], ["library", "Library", "l"], ["map", "Map", "m"], ["boards", "Boards", "b"], ["decisions", "Decisions", "d"], ["worklog", "Work log", "w"], ["settings", "Settings", "s"]];
+let noteCache = null, noteAt = 0, noteFetch = null, hits = [], hitAt = 0;
+const keepNotes = list => { noteCache = list; noteAt = Date.now(); titleNodes(); return list; };
+function titleNodes() {
+  if (!graph || !noteCache) return;
+  const t = new Map(noteCache.map(x => [x.id, x.title]));
+  graph.nodes.forEach(n => { if (t.has(n.id)) n.title = t.get(n.id); });
+  if (typeof ember !== "undefined") ember.redraw();
+}
+function loadNotes(maxAge = 0) {
+  if (noteCache && Date.now() - noteAt < maxAge) return Promise.resolve(noteCache);
+  return noteFetch ||= api("/api/notes/list").then(d => keepNotes(d.notes)).finally(() => { noteFetch = null; });
+}
+const actions = () => [
+  { kind: "action", title: "New idea", key: "n", run: () => window.captureIdea?.() },
+  { kind: "action", title: "Show keyboard shortcuts", key: "?", run: () => window.showKeys?.() },
+  ...(window.pickTheme ? [document.documentElement.dataset.theme === "paper" ? ["pine", "Night (dark)"] : ["paper", "Morning (light)"]].map(([t, name]) => ({ kind: "action", title: `Switch theme to ${name}`, run: () => window.pickTheme(t) })) : []),
+];
+function paletteItems() {
+  const own = new Set((brain?.projects || []).map(p => `f:projects/${p.slug}.md`));
+  const notes = (noteCache || []).map(n => ({ kind: "note", twin: own.has(n.id), title: n.title, meta: [n.folder, fmtDay(n.modified.slice(0, 10))], body: plain(n.snippet || ""), when: n.modified, run: () => openNote(n.id) }));
+  const has = new Set((noteCache || []).map(n => n.id));
+  const projects = (brain?.projects || []).map(p => ({ kind: "project", title: p.slug, meta: ["project", fmtDay(p.date)], body: plain(p.text || ""),
+    run: () => has.has(`f:projects/${p.slug}.md`) ? openNote(`f:projects/${p.slug}.md`) : go("projects") }));
+  const topics = (graph?.nodes || []).filter(n => n.id.startsWith("e:")).map(n => ({ kind: "topic", title: n.label, meta: [n.type === "ticket" ? "ticket" : "person or topic", plural(n.nb.size, "link")], run: () => openNote(n.id) }));
+  const views = GO_KEYS.filter(([v]) => viewOk(v)).map(([v, name, k]) => ({ kind: "view", title: "Go to " + name, key: "g " + k, run: () => go(v) }));
+  return { notes, projects, topics, views, actions: actions() };
+}
+function findHits(q) {
+  const { notes, projects, topics, views, actions } = paletteItems();
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [...notes.sort((a, b) => b.when.localeCompare(a.when)).slice(0, 6), ...views];
+  const all = (s, w = words) => w.every(x => s.toLowerCase().includes(x));
+  const score = it => all(it.title) ? (it.title.toLowerCase().startsWith(words[0]) ? 0 : 1) : all(`${it.title} ${(it.meta || []).join(" ")}`) ? 2 : it.body && all(`${it.title} ${it.body}`) ? 3 : 9;
+  const rank = { project: 0, view: 1, action: 2, note: 3, topic: 4 };
+  return [...projects, ...views, ...actions, ...notes.filter(n => !n.twin), ...topics].map(it => [score(it), it]).filter(([s]) => s < 9)
+    .sort((a, b) => a[0] - b[0] || rank[a[1].kind] - rank[b[1].kind] || (b[1].when || "").localeCompare(a[1].when || "")).slice(0, 11).map(([, it]) => it);
+}
+function hitTitle(text, q) {
+  const low = text.toLowerCase(), spans = [];
+  q.toLowerCase().split(/\s+/).filter(Boolean).forEach(w => { const i = low.indexOf(w); if (i >= 0) spans.push([i, i + w.length]); });
+  spans.sort((a, b) => a[0] - b[0]);
+  const out = el("span", "hit-t"); let at = 0;
+  for (const [a, b] of spans) { if (b <= at) continue; out.append(text.slice(at, Math.max(a, at)), el("b", null, text.slice(Math.max(a, at), b))); at = b; }
+  out.append(text.slice(at));
+  return out;
+}
+function paintHits(active) {
+  const q = $("q").value.trim(), box = $("hits");
+  hits = mode === "research" ? [] : findHits(q);
+  if (q) hits.push({ kind: "ask", title: (mode === "research" ? "Search the web: " : "Ask your Brain: ") + q, key: "Enter", ask: true });
+  hitAt = Math.max(0, Math.min(active ?? 0, hits.length - 1));
+  box.replaceChildren(...hits.map((h, i) => {
+    const row = el("div", "hit" + (h.ask ? " hit-ask" : "")); row.id = "hit-" + i; row.setAttribute("role", "option");
+    row.append(h.ask ? el("span", "hit-t", h.title) : hitTitle(h.title, q));
+    if (h.meta) row.append(el("span", "hit-m", h.meta.filter(Boolean).join(", ")));
+    if (h.key) row.append(el("kbd", null, h.key));
+    row.onpointermove = () => { if (hitAt !== i) markHit(i); };
+    row.onpointerdown = e => e.preventDefault();
+    row.onclick = () => runHit(i);
+    return row;
+  }));
+  box.hidden = !hits.length;
+  markHit(hitAt);
+  $("recent").hidden = !!q;
+}
+function markHit(i) {
+  hitAt = i;
+  [...$("hits").children].forEach((r, n) => r.setAttribute("aria-selected", String(n === i)));
+  const row = $("hit-" + i);
+  if (row) { $("q").setAttribute("aria-activedescendant", row.id); row.scrollIntoView({ block: "nearest" }); } else $("q").removeAttribute("aria-activedescendant");
+}
+function runHit(i) {
+  const h = hits[i];
+  if (!h) return;
+  if (h.ask) return $("form").requestSubmit();
+  $("pal").close();
+  h.run();
+}
+$("q").addEventListener("input", () => paintHits());
+$("q").addEventListener("keydown", e => {
+  const step = e.key === "ArrowDown" || (e.ctrlKey && e.key === "n") ? 1 : e.key === "ArrowUp" || (e.ctrlKey && e.key === "p") ? -1 : 0;
+  if (step && hits.length) { e.preventDefault(); markHit((hitAt + step + hits.length) % hits.length); }
+  else if (e.key === "Enter" && !e.isComposing && hits[hitAt] && !hits[hitAt].ask) { e.preventDefault(); runHit(hitAt); }
+});
+
+let palFrom = null;
 function openPalette(m, text) {
   if (PHONE) return;
   if (document.body.classList.contains("ended")) return;
   if (m) setMode(m);
   if (text != null) $("q").value = text;
+  else if (!$("pal").open) $("q").value = "";
   const rec = $("recent"); rec.replaceChildren();
   if (asks.length) {
     rec.append(el("span", null, "Recent questions"));
     asks.slice(0, 4).forEach(a => { const b = el("button", null, a.q); b.type = "button"; b.onclick = () => { $("pal").close(); openAsk(a); }; rec.append(b); });
   }
-  if (!$("pal").open) $("pal").showModal();
+  if (!$("pal").open) { palFrom = document.activeElement; $("pal").showModal(); }
+  paintHits(text != null ? Infinity : 0);
   $("q").focus();
+  if (!noteCache || Date.now() - noteAt > 60000) loadNotes().then(() => { if ($("pal").open) paintHits(text != null ? Infinity : hitAt); }).catch(() => {});
 }
+$("pal").addEventListener("close", () => { if (palFrom?.isConnected && document.activeElement === document.body) palFrom.focus(); palFrom = null; });
 const askAbout = text => openPalette("ask", text);
 
 /* ---------- Today ---------- */
@@ -266,8 +368,7 @@ function closed(s, node, names) {
     if (view !== "today") return;
     if ([...document.querySelectorAll(".closer")].some(f => !node?.contains(f))) node?.remove(); else renderToday();
   }, 700);
-  const n = closedToday().length + 1, left = s.loops.filter(l => l.who !== "agent").length;
-  toast(!left ? "That was the last one." : n === 1 ? `First one down. ${left} to go.` : `Closed. ${left} to go.`);
+  toast(leftLine(s.loops, closedToday().length ? "Closed." : "First one down."));
 }
 
 function closedToday() { return (brain?.closed || []).filter(c => c.date === localDay()); }
@@ -283,6 +384,8 @@ const unhide = ids => { ids.forEach(id => { gone.delete(id); restored.delete(id)
 let queued = [], sendTimer = 0, sending = 0, undoText = "", errText = "", noticeTimer = 0, heroLock = 0;
 const openLoops = () => (brain?.loops || []).filter(l => !gone.has(l.id));
 const mine = () => openLoops().filter(l => l.who !== "agent");
+const tally = (loops = openLoops()) => { const you = loops.filter(l => l.who !== "agent").length, agents = loops.length - you; return { you, agents, yours: agents ? `${you} for you` : plural(you, "open to-do"), theirs: agents ? `${agents} with your agents` : "" }; };
+const leftLine = (loops, lead) => { const t = tally(loops); return t.you ? `${lead} ${[t.yours, t.theirs].filter(Boolean).join(", ")}.` : `That was the last one for you.${t.agents ? ` ${t.theirs[0].toUpperCase() + t.theirs.slice(1)}.` : ""}`; };
 const rowsOf = id => document.querySelectorAll(`.loop[data-id="${CSS.escape(id)}"]`);
 
 function leave(n, t0) {
@@ -307,7 +410,7 @@ function closeLoops(loops, { rerender = false } = {}) {
   rows.forEach(n => leave(n, t0));
   next?.focus();
   counts(); recount();
-  say(mine().length ? (first ? "First one down." : `Closed${queued.length > 1 ? " " + queued.length : ""}.`) + ` ${mine().length} to go.` : "That was the last one.", true);
+  say(leftLine(openLoops(), first ? "First one down." : `Closed${queued.length > 1 ? " " + queued.length : ""}.`), true);
   if (rerender || !mine().length) keep(".hello", document.querySelector(".hello"));
   clearTimeout(sendTimer); sendTimer = setTimeout(flush, UNDO_MS);
   requestAnimationFrame(() => performance.measure("tick-to-paint", { start: t0 }));
@@ -415,9 +518,11 @@ async function setWho(l, btn) {
 }
 
 // a finished to-do and its receipt: "promised 3 Nov in website → done 5 Nov in checkout, session “Pricing”, commit 1a2b3c4"
+// done.md lines keep their vault markup and an Undo-proof suffix; a list of what you closed shows only the words
+const doneText = t => (t || "").replace(/:\s*closed in Wake\s*$/i, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b || a).replace(/\[([^\]]+)\]\((?:[^)]*\)|\S*)/g, "$1").replace(/\s{2,}/g, " ").trim();
 function doneParts(c) {
-  if (!c.to) return { what: c.text, receipt: "" };
-  const [what, by] = c.text.split(": closed by session ");
+  if (!c.to) return { what: doneText(c.text), receipt: "" };
+  const [raw, by] = c.text.split(": closed by session "), what = doneText(raw);
   const from = c.from ? `promised ${fmtDay(c.from_date)} in ${c.from} → ` : "";
   return { what, by: by === what ? "" : by, receipt: `${from}done ${fmtDay(c.date)} in ${c.to}` + (by && by !== what ? `, session “${by}”` : "") + (c.commit ? `, commit ${c.commit}` : "") };
 }
@@ -434,6 +539,7 @@ function trail(c) {
 
 function loopRow(l) {
   const li = el("li", "loop");
+  li.wakeLoop = l;
   const can = PHONE ? !!l.key : !!l.id;
   const tick = el("button", "tick" + (can ? "" : " off"));
   tick.type = "button";
@@ -489,17 +595,56 @@ function keep(selector, before) {
 
 function fillHello(p) {
   const t = localDay(), all = openLoops();
-  const loops = all.filter(l => l.who !== "agent"), agentN = all.length - loops.length;
+  const loops = all.filter(l => l.who !== "agent");
   const late = loops.filter(l => status(l).group === "late").length;
   const won = closedToday().length + gone.size;
   const fresh = brain.decisions.filter(d => d.date === t).length;
   const landed = graph ? graph.nodes.filter(n => n.heat >= 0.8 && n.id.startsWith("f:")).length : 0;
-  p.replaceChildren(el("b", null, agentN ? `${loops.length} for you` : plural(loops.length, "open to-do")));
+  const n = tally(all);
+  p.replaceChildren(el("b", null, n.yours));
   if (late) p.append(", ", el("b", "late", `${late} overdue`));
-  p.append(agentN ? `, ${agentN} with your agents. ` : ". ");
+  p.append(n.theirs ? `, ${n.theirs}. ` : ". ");
   if (won) p.append("You closed ", el("b", "won", String(won)), " today. ");
   if (landed) p.append(`${plural(landed, "note")} landed today.`);
   else if (fresh) p.append(`${plural(fresh, "new note")} since this morning.`);
+}
+
+// what changed since yesterday 00:00, from data the page already has; every part opens where its detail is
+function sinceLine() {
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const from = localDay(y), line = el("p", "since"), parts = [];
+  const sessions = (window.wakeSessions?.() || []).filter(s => s.date >= from && s.file);
+  const agentsClosed = brain.closed.filter(c => c.to && c.date >= from), decided = brain.decisions.filter(d => d.date >= from);
+  const link = (text, act) => { const b = el("button", "since-go", text); b.type = "button"; b.onclick = act; return b; };
+  if (sessions.length) parts.push(link(`${plural(sessions.length, "session")} wrote notes`, () => window.librarySince?.(from)));
+  if (agentsClosed.length) parts.push(link(`your agents closed ${plural(agentsClosed.length, "to-do")}`, () => {
+    const g = document.querySelector("#view .g-finished h3"); if (!g) return;
+    g.tabIndex = -1; g.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); g.focus({ preventScroll: true });
+  }));
+  if (decided.length) parts.push(link(`${plural(decided.length, "decision")} recorded`, () => go("decisions")));
+  line.append(el("b", null, "Since yesterday: "));
+  if (!parts.length) { line.append("nothing new from your agents. It's quiet."); return line; }
+  parts.forEach((x, i) => line.append(...(i ? [i === parts.length - 1 ? " and " : ", "] : []), x));
+  line.append(".");
+  return line;
+}
+
+const isFirstRun = () => !!brain && !!graph && !brain.loops.length && !brain.decisions.length && !brain.closed.length && !graph.nodes.some(n => n.id.startsWith("f:"));
+function firstRunPanel() {
+  const sec = el("section", "now firstrun"); sec.setAttribute("aria-labelledby", "firstrun-h");
+  const h = el("h2", null, "Wake fills this page by itself"); h.id = "firstrun-h";
+  const bf = brain.backfill;
+  sec.append(h, el("p", null, "When a Claude Code or Codex session ends, Wake writes its note, files its decisions and to-dos, and puts the note on your map. You don't have to do anything."),
+    el("p", "next", "Next: finish a Claude Code or Codex session with two or more prompts. Its note and to-dos show up here."));
+  if (bf && bf.sessions) sec.append(el("p", null, `Wake is also reading up to ${bf.sessions} sessions from the last ${bf.days} days, 5 an hour.`));
+  const acts = el("div", "acts"), cap = el("button", "btn primary", "Capture an idea "); cap.type = "button";
+  cap.append(el("kbd", null, "n")); cap.onclick = () => window.captureIdea?.(); acts.append(cap);
+  if (!window.WAKE_DEMO) {
+    const demo = el("a", "btn", "See it with invented notes"); demo.href = "https://wakebrain.github.io/demo/"; demo.target = "_blank"; demo.rel = "noopener noreferrer";
+    acts.append(demo);
+  }
+  sec.append(acts);
+  return sec;
 }
 
 function recount() {
@@ -524,11 +669,16 @@ function renderToday() {
   const p = el("p");
   fillHello(p);
   hello.append(p);
+  const first = isFirstRun();
+  if (!PHONE && !first) hello.append(sinceLine());
   const nodes = [hello];
+  if (first) nodes.push(firstRunPanel());
+  // on a narrow screen the map sits here, after the greeting and the next to-do
+  const slot = el("div", "mapslot"); slot.setAttribute("aria-hidden", "true");
 
   if (live.length) {
     const top = live[0], st = status(top);
-    const hero = el("section", "now"); hero.setAttribute("aria-label", "Next up");
+    const hero = el("section", "now"); hero.setAttribute("aria-label", "Next up"); hero.wakeLoop = top;
     const why = el("div", "why");
     const lead = el("span", "lead"); lead.append(el("i", "pulse"), "Next up"); why.append(lead);
     why.append(el("span", st.cls, st.text));
@@ -555,6 +705,7 @@ function renderToday() {
     if (tied) { hero.dataset.tether = ""; hero.wakeNode = tied; }
     nodes.push(hero);
   }
+  if (graph?.nodes.length) nodes.push(slot);
 
   const dated = el("div", "groups");
   nodes.push(dated);
@@ -624,7 +775,19 @@ function renderToday() {
     sec.append(bar);
     groups.append(sec);
   }
-  if (!loops.length) groups.append(el("p", "nothing", empty ? "Finish a Claude Code or Codex session and its note shows up here." + wait : agents.length ? "Nothing needs you right now." : "Nothing open. New to-dos land here when your agents or inbox add them." + wait));
+  const won = [...closedToday().map(c => doneParts(c).what), ...(brain.loops || []).filter(l => gone.has(l.id)).map(l => l.text)];
+  if (!loops.length && won.length) {
+    // the sheet takes the next to-do's place, so the sun rises behind it
+    const sheet = el("section", "now allclear"), sh = el("h2", null, "All clear");
+    sheet.setAttribute("aria-labelledby", "allclear-h"); sh.id = "allclear-h";
+    sheet.append(el("span", "why", "Today"), sh, el("p", null, `Nothing is waiting for you${agents.length ? "; your agents have the rest" : ""}. You closed ${plural(won.length, "to-do")} today.`));
+    nodes.splice(nodes.indexOf(nodes.includes(slot) ? slot : dated), 0, sheet);
+    const sec = el("section", "group g-clear"), h = el("h3", null, "Closed today "), ul = el("ul", "loops");
+    h.append(el("span", null, String(won.length)));
+    won.forEach(w => { const li = el("li", "loop"), body = el("div"), lt = el("div", "lt"); lt.append(inline(doneText(w))); body.append(lt); li.append(el("span", "tick yes"), body); ul.append(li); });
+    sec.append(h, ul);
+    groups.append(sec);
+  } else if (!loops.length && !first) groups.append(el("p", "nothing", empty ? "Finish a Claude Code or Codex session and its note shows up here." + wait : agents.length ? "Nothing needs you right now." : "Nothing open. New to-dos land here when your agents or inbox add them." + wait));
   nodes.push(groups);
   if (!PHONE) EXT.today.forEach(f => { try { const x = f(); if (x) nodes.push(x); } catch (err) { console.error(err); } });
 
@@ -659,8 +822,18 @@ function renderToday() {
   }
   if (items.length) nodes.push(feed);
   render(...nodes);
+  slotFit();
   if (!PHONE) { const shown = visibleIds(); [...sel].forEach(id => shown.has(id) || sel.delete(id)); dock(); }
 }
+
+const slotFit = () => {
+  const s = view === "today" && document.querySelector("#view .mapslot"), top = s ? Math.round(s.getBoundingClientRect().top + scrollY) + "px" : "0px";
+  if (document.documentElement.style.getPropertyValue("--slot-top") === top) return;
+  document.documentElement.style.setProperty("--slot-top", top);
+  if (typeof ember !== "undefined") ember.redraw();
+};
+new ResizeObserver(slotFit).observe($("view"));
+addEventListener("resize", slotFit);
 
 /* ---------- Lists ---------- */
 function listHead(title, sub, onFilter) {
@@ -735,6 +908,17 @@ async function openReport(name, info) {
 
 function openAsk(x) { screen(reader(x.q, { label: "Your questions", view: "asks" }, x.md, x.info)); }
 
+function brainError(detail) {
+  const w = el("section", "working err"); w.setAttribute("role", "alert");
+  const missing = /No such file|not found/i.test(detail);
+  w.append(el("p", "t", "Couldn't read your Brain."),
+    el("p", "s", (missing ? "Wake couldn't find NOW.md, the file in your vault that lists your to-dos and decisions." : "Wake couldn't read the file in your vault that lists your to-dos and decisions.") + " Your notes are untouched."));
+  const acts = el("div", "acts"), again = el("button", "btn primary", "Reload"); again.type = "button"; again.onclick = () => location.reload();
+  const more = el("details"); more.append(el("summary", null, "Technical detail"), el("pre", null, detail));
+  acts.append(again); w.append(acts, more);
+  return w;
+}
+
 function working(title, sub, err, retry) {
   const w = el("section", "working" + (err ? " err" : ""));
   w.setAttribute("role", "status");
@@ -776,17 +960,42 @@ const visible = n => !hiddenTypes.has(n.g);
 const RING = new Set(["memories", "briefs", "inbox"]);
 const kindDot = g => { const d = el("i", RING.has(g) ? "ring" : null); d.style.color = g === "projects" ? "var(--color-ink)" : "var(--color-dot)"; return d; };
 
-const ember = WakeMap({ draw: WAKE_DRAW, onHover: n => sky.classList.toggle("hover", view === "map" && !!n) });
+let hovered = null;
+const inMapBox = p => { const r = document.querySelector(".mapbox").getBoundingClientRect(); return p.clientX >= r.left && p.clientX <= r.right && p.clientY >= r.top && p.clientY <= r.bottom; };
+const ember = WakeMap({ draw: WAKE_DRAW, onHover: n => {
+  sky.classList.toggle("hover", view === "map" && !!n);
+  hovered = view === "map" ? n : null; draw(); hoverCard(hovered);
+} });
 ember.visible = n => view !== "map" || visible(n);
 const zoom = d3.zoom().scaleExtent([0.5, 6])
-  .filter(e => view === "map" && (!e.ctrlKey || e.type === "wheel") && !e.button)
-  .on("zoom", e => { ember.view = e.transform; ember.redraw(); });
+  .filter(e => view === "map" && (!e.ctrlKey || e.type === "wheel") && !e.button && (!e.touches || inMapBox(e.touches[0])))
+  .on("zoom", e => { ember.view = e.transform; ember.redraw(); hoverCard(null); });
 d3.select(sky).call(zoom).on("dblclick.zoom", null);
 const draw = () => {
   document.body.classList.toggle("nomatch", view === "map" && !!matches && !matches.size);
+  ember.dim = view === "map" && !!(hovered || matches?.size);
   if (view !== "map") return ember.light(lit);
-  ember.light(matches || (selected ? new Set([selected, ...selected.nb]) : null), null, matches ? 1 : 0.4);
+  ember.light(hovered ? new Set([hovered, ...hovered.nb]) : matches || (selected ? new Set([selected, ...selected.nb]) : null), null, hovered || matches ? 1 : 0.4);
 };
+
+const shortLabel = n => n.label.replace(/^\d{8}-\d{6}-/, "").replace(/-\d{8}$/, "");
+function hoverCard(n) {
+  const c = $("mapcard");
+  if (!n || view !== "map") { c.hidden = true; return; }
+  const note = noteCache?.find(x => x.id === n.id), project = [...n.nb].filter(m => m.g === "projects").sort((a, b) => b.deg - a.deg)[0];
+  const kind = (MAP_TYPES.find(([g]) => g === n.g) || [, "Note"])[1];
+  c.replaceChildren(el("b", null, note?.title || shortLabel(n)),
+    el("span", null, [n.g === "projects" ? "Project" : project ? project.label : kind, note ? fmtDay(note.modified.slice(0, 10)) : "", plural(n.nb.size, "link")].filter(Boolean).join(" · ")));
+  c.hidden = false;
+  const w = c.offsetWidth, h = c.offsetHeight;
+  c.style.left = Math.max(8, Math.min(innerWidth - w - 8, n.px - w / 2)) + "px";
+  c.style.top = (n.py - h - 18 > 64 ? n.py - h - 18 : Math.min(innerHeight - h - 8, n.py + 18)) + "px";
+}
+
+function resetMap() {
+  hiddenTypes.clear(); $("find").value = ""; matches = null; hovered = null;
+  selectNode(null); ember.filter(); placeSky(true); renderMapUI();
+}
 
 function litFor(names) {
   const s = new Set();
@@ -806,7 +1015,7 @@ async function loadGraph() {
   g.links.forEach(l => { const a = byId.get(l.source), b = byId.get(l.target); a.deg += l.w; b.deg += l.w; a.nb.add(b); b.nb.add(a); });
   g.nodes.forEach(n => n.r = (n.g === "topic" ? 1.3 : 2.4) + Math.sqrt(n.deg) * (n.g === "topic" ? 0.8 : 1.15) + (n.g === "projects" ? 1 : 0));
   g.byDeg = [...g.nodes].sort((a, b) => b.deg - a.deg);
-  g.nodes.forEach(n => { const k = n.label.toLowerCase(); if (!byLabel.has(k) || n.id.startsWith("f:")) byLabel.set(k, n); });
+  g.nodes.forEach(n => { const k = n.label.toLowerCase(); if (!byLabel.has(k) || n.id.startsWith("f:")) byLabel.set(k, n); byLabel.set(n.id.toLowerCase(), n); });
   const sim = d3.forceSimulation(g.nodes)
     .force("link", d3.forceLink(g.links).id(n => n.id).distance(l => 18 + l.source.r + l.target.r))
     .force("charge", d3.forceManyBody().strength(n => -24 - n.r * 9).distanceMax(420))
@@ -822,8 +1031,10 @@ async function loadGraph() {
     try { return [[n.label, new RegExp(`\\b(${words.join("|")})\\b`, "i")]]; } catch { return []; }
   });
   graph = g;
-  $("c-map").textContent = g.nodes.length;
+  $("c-map").textContent = g.nodes.filter(n => n.id.startsWith("f:")).length;
   ember.setGraph(g);
+  sideMap();
+  titleNodes(); loadNotes(60000).catch(() => {});
   if (view === "map") renderMapUI();
   if (view === "today") renderToday();
 }
@@ -831,16 +1042,30 @@ async function loadGraph() {
 let graphErr = null;
 function fetchGraph() {
   graphErr = null; document.body.classList.remove("nograph");
-  return loadGraph().catch(err => { graphErr = err.message; document.body.classList.add("nograph"); if (view === "map") renderMapUI(); });
+  return loadGraph().catch(err => { graphErr = err.message; document.body.classList.add("nograph"); sideMap(); if (view === "map") renderMapUI(); });
 }
+// an empty map is not shown beside the other views; the Map view says what will appear
+function sideMap() { document.querySelector(".mapbox").hidden = view !== "map" && !graph?.nodes.length; }
 
 function renderMapUI() {
   if (graphErr) return render(working("Couldn't draw the map.", graphErr, true, () => { fetchGraph(); renderMapUI(); }));
   render();
   if (!graph) { $("mapstats").textContent = "Drawing your Brain…"; return; }
+  document.body.classList.toggle("mapempty", !graph.nodes.length);
+  if (!graph.nodes.length) {
+    const sec = el("section", "now map-empty"), acts = el("div", "acts");
+    const cap = el("button", "btn primary", "Capture an idea"); cap.type = "button"; cap.onclick = () => window.captureIdea?.();
+    const lib = el("button", "btn", "Open the Library"); lib.type = "button"; lib.onclick = () => go("library");
+    acts.append(cap, lib);
+    sec.append(el("h2", null, "No notes on the map yet"), el("p", null, "Each finished Claude Code or Codex session adds its note here, linked to the projects, people and tickets it names. A bigger dot has more links."), acts);
+    return render(sec);
+  }
   const files = graph.nodes.filter(n => n.id.startsWith("f:")).length;
-  const hot = graph.nodes.filter(n => n.heat >= 0.8).length;
-  $("mapstats").replaceChildren(`${files} notes, ${graph.links.length.toLocaleString()} links, ${hot} lit today. `, el("kbd", null, "scroll"), " to zoom, ", el("kbd", null, "drag"), " to move.");
+  const hot = graph.nodes.filter(n => n.heat >= 0.8 && n.g !== "projects").length;
+  loadNotes(60000).catch(() => {});
+  const reset = el("button", "btn", "Reset view"); reset.type = "button"; reset.onclick = resetMap;
+  $("mapstats").replaceChildren(el("span", "maplegend", `${plural(files, "note")}, ${plural(graph.links.length, "link")}. A bigger dot has more links, a fainter one is older, and an amber dot was touched today (${hot}). `),
+    reset, el("span", "maphint", " Scroll or + − to zoom, drag or arrow keys to move."));
   const legend = $("legend"); legend.replaceChildren();
   MAP_TYPES.forEach(([g, name]) => {
     const n = graph.nodes.filter(x => x.g === g).length; if (!n) return;
@@ -871,7 +1096,7 @@ async function selectNode(n) {
   const ask = el("button", "btn primary", "Ask Brain about it"); ask.type = "button";
   ask.onclick = () => askAbout(n.g === "projects" ? `Where does ${n.label} stand, and what's the next step?` : `What does my Brain say about ${n.label}?`);
   acts.append(ask);
-  if (typeof openNote === "function") { const o = el("button", "btn", "Open"); o.type = "button"; o.onclick = () => openNote(n.id); acts.prepend(o); }
+  if (typeof openNote === "function") { const o = el("button", "btn", "Open"); o.type = "button"; o.title = "Open the whole note (Enter)"; o.onclick = () => openNote(n.id); acts.prepend(o); }
   panel.append(x, kind, el("h2", "as-is", n.label), acts);
   const nbs = [...n.nb].filter(visible).sort((a, b) => b.deg - a.deg);
   if (nbs.length) {
@@ -896,10 +1121,14 @@ async function selectNode(n) {
 }
 
 sky.addEventListener("click", ev => { if (view !== "map" || !graph) return; const [x, y] = d3.pointer(ev, sky), n = ember.pick(x, y); selectNode(n); if (n) focusOn(n); });
+let findTimer = 0;
 $("find").addEventListener("input", () => {
   const q = $("find").value.trim().toLowerCase();
-  matches = q && graph ? new Set(graph.nodes.filter(n => n.label.toLowerCase().includes(q))) : null;
+  matches = q && graph ? new Set(graph.nodes.filter(n => n.label.toLowerCase().includes(q) || noteCache?.find(x => x.id === n.id)?.title.toLowerCase().includes(q))) : null;
   draw();
+  clearTimeout(findTimer);
+  const best = matches && [...matches].filter(visible).sort((a, b) => b.deg - a.deg)[0];
+  if (best) findTimer = setTimeout(() => focusOn(best), 150);
 });
 $("find").addEventListener("keydown", e => {
   if (e.key !== "Enter" || !matches?.size) return;
@@ -915,7 +1144,7 @@ async function loadAll() {
   counts();
   if (view === "reader") return;
   if (b.status === "rejected") screen(PHONE && window.phoneGone && /isn't connected/.test(b.reason.message) ? phoneGone()
-    : working("Couldn't read your Brain.", b.reason.message + (PHONE ? "" : " Check that ~/Brain/NOW.md exists, then reload."), true));
+    : PHONE ? working("Couldn't read your Brain.", b.reason.message, true) : brainError(b.reason.message));
   else go(view);
 }
 
@@ -969,6 +1198,7 @@ document.addEventListener("keydown", e => {
 addEventListener("hashchange", () => { if ($("pal").open) $("pal").close(); const h = location.hash.slice(1); if (viewOk(h) && h !== view) go(h); });
 addEventListener("focus", () => {
   if (busy || view !== "today" || document.querySelector(".closer")) return;
+  if (document.querySelector(".firstrun")) fetchGraph();
   api("/api/brain").then(b => { brain = b; counts(); if (view === "today" && !busy && !document.querySelector(".closer")) renderToday(); }).catch(() => {});
 });
 
@@ -994,5 +1224,6 @@ addEventListener("DOMContentLoaded", () => {
 <script src="static/worklog.js"></script>
 <script src="static/privacy.js"></script>
 <script src="static/licence.js"></script>
+<script src="static/keys.js"></script>
 </body>
 </html>

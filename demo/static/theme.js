@@ -1,6 +1,6 @@
 // Appearance: the theme picker in Settings. Each card is drawn with that theme's own tokens.
 (() => {
-  const THEMES = [["system", "Match system", "Light or dark, following macOS"], ["pine", "Pine", "Dark. Paper notes on deep green"], ["paper", "Paper", "Light. Green ink, the map on a dark slab"]];
+  const THEMES = [["system", "Match system", "Light or dark, following macOS"], ["pine", "Night", "Dark. Paper notes on deep green"], ["paper", "Morning", "Light. Green ink, the map on a dark slab"]];
   const root = document.documentElement;
   const mock = theme => {
     const m = el("span", "th-mock"); m.dataset.theme = theme;
@@ -9,17 +9,21 @@
   };
   addEventListener("wake-theme", () => { if (typeof ember !== "undefined") ember.redraw(); });
 
+  window.pickTheme = async t => {
+    const was = root.dataset.pref;
+    if (t === was) return;
+    wakeTheme(t);
+    try { await api("/api/theme", { method: "POST", body: JSON.stringify({ theme: t }) }); }
+    catch (err) { wakeTheme(was); toast(err.message); }
+  };
+
   window.themeSection = () => {
     const host = el("section", "group th"), grid = el("div", "th-grid");
     grid.setAttribute("role", "radiogroup"); grid.setAttribute("aria-label", "Theme");
     const paint = () => grid.querySelectorAll("button").forEach(b => { const on = b.dataset.t === root.dataset.pref; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
-    async function choose(t, b) {
-      const was = root.dataset.pref;
-      if (t === was) return;
-      wakeTheme(t); paint(); b.focus();
-      try { await api("/api/theme", { method: "POST", body: JSON.stringify({ theme: t }) }); }
-      catch (err) { wakeTheme(was); paint(); toast(err.message); }
-    }
+    const repaint = () => grid.isConnected ? paint() : removeEventListener("wake-theme", repaint);
+    addEventListener("wake-theme", repaint);
+    function choose(t, b) { if (t !== root.dataset.pref) { pickTheme(t); b.focus(); } }
     THEMES.forEach(([t, name, line]) => {
       const b = el("button", "th-opt"), pre = el("span", "th-pre"), txt = el("span", "th-txt");
       b.type = "button"; b.dataset.t = t; b.setAttribute("role", "radio");

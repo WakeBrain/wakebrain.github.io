@@ -1,8 +1,8 @@
 /* feature: idea inbox, areas, projects (inbox.js) */
 .ib-stack { display: flex; flex-direction: column; gap: var(--space-lg); }
-.ib-card .prose { white-space: pre-wrap; }
-.ib-card .prose > p:first-child { font: var(--weight-strong) var(--text-xl)/1.35 var(--sans); color: var(--color-ink); }
-.ib-card h3 { font-size: var(--text-lg); margin: var(--space-lg) 0 var(--space-sm); }
+.ib-card .prose > * { white-space: pre-wrap; }
+.ib-card .prose > p:first-child { margin: 0; font: var(--weight-strong) var(--text-xl)/1.35 var(--sans); color: var(--color-ink); }
+.ib-card h3 { font-size: var(--text-md); margin: var(--space-md) 0 var(--space-sm); }
 .ib-card .acts { margin-top: var(--space-md); }
 .ib-choices { display: flex; flex-wrap: wrap; gap: var(--space-xs); max-height: 240px; overflow: auto; margin-top: var(--space-sm); padding: var(--space-2xs); }
 .ib-choices .btn { height: auto; min-height: var(--ctl); padding-block: var(--space-2xs); white-space: normal; overflow-wrap: anywhere; text-transform: none; }
@@ -12,14 +12,15 @@
 .ib-form input { display: block; margin-top: var(--space-2xs); }
 .ib-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs); }
 /* the shared .rows li > button rule also matches this button, so reset it to a ghost action */
-.rows .ib-row > .btn { width: auto; display: block; min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid transparent; border-radius: var(--radius-ctl); background: none; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.rows .ib-row > .btn { width: auto; display: block; min-height: 32px; padding: var(--space-2xs) var(--space-sm); border: 1px solid transparent; border-radius: var(--radius-key); background: none; box-shadow: none; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: var(--weight-strong); }
 .rows .ib-row > .btn::before { content: none; }
-.rows .ib-row > .btn:hover, .rows .ib-row > .btn:focus-visible { border-color: var(--color-rule-2); background: none; color: var(--color-ink); }
+.rows .ib-row > .btn:hover, .rows .ib-row > .btn:focus-visible { border-color: var(--color-rule); background: var(--key-bg); box-shadow: var(--key-hi); color: var(--color-ink); }
 .ib-archived summary { color: var(--color-ink-2); font-weight: var(--weight-strong); cursor: pointer; margin-bottom: var(--space-sm); }
 .ib-capture { width: min(560px, calc(100% - 32px)); }
 .ib-capture form { padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
 .ib-capture h2 { font-size: var(--text-2xl); }
-.ib-capture textarea { width: 100%; resize: vertical; min-height: 150px; padding: var(--space-sm); border: 1px solid var(--color-rule-2); border-radius: var(--radius-ctl); background: var(--color-paper); color: var(--ink); font: var(--text-md)/1.5 var(--sans); }
+.ib-capture textarea { width: 100%; resize: vertical; min-height: 150px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-key); background: var(--sheet-paper); color: var(--sheet-ink); box-shadow: var(--lit-edge); font: var(--text-md)/1.5 var(--sans); }
 .ib-capture p { color: var(--color-ink-2); font-size: var(--text-sm); }
-.ib-undo button { position: relative; height: 32px; border: 1px solid var(--color-rule-2); border-radius: var(--radius-ctl); padding: 0 var(--space-sm); background: none; color: var(--color-ink); font-weight: var(--weight-strong); }
+.ib-undo button { position: relative; height: 32px; border: 1px solid var(--color-rule); border-radius: var(--radius-key); padding: 0 var(--space-sm); background: var(--key-bg); box-shadow: var(--key-hi); color: var(--color-ink); font-weight: var(--weight-strong); }
 
+.ib-capture textarea::placeholder { color: var(--sheet-muted); }

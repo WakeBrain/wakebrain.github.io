@@ -105,7 +105,7 @@
       li.append(cell); strip.append(li);
     });
 
-    if (!data.days.length && !data.finished.length) note.append(el("p", "nothing", `Nothing recorded for ${data.project === "all" ? "any project" : data.project} in this week.`));
+    if (!data.days.length && !data.finished.length) note.append(el("p", "nothing", `Nothing recorded for ${data.project === "all" ? "any project" : data.project} in this week. Each finished agent session adds its work here; pick another week above to look back.`));
     else if (PHONE) hints.splice(0, hints.length, el("p", "wl-hint", [...hints.map(h => h.textContent), "Tap a tick to leave an entry out of the note."].join(" ")));
     data.days.forEach(day => {
       const sec = el("section", "wl-day"), ul = el("ul", "lg-list"), h = el("h2", "lg-day", day.label);

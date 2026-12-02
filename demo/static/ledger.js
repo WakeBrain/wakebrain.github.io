@@ -4,6 +4,7 @@
   // where a to-do was born: the project of the session or note that opened it, for rows whose text carries no [[project]]
   const homes = new Map(), bare = t => String(t).replace(/\[\[[^\]]*\]\]/g, "").replace(/\s*\{[^}]*\}\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
   window.loopHome = key => homes.get(bare(key)) || "";
+  window.wakeSessions = () => ledger?.sessions || null;
   const load = () => loading ||= api("/api/ledger").then(d => {
     ledger = d; homes.clear();
     d.sessions.forEach(s => s.loops.forEach(t => { if (s.project) homes.set(bare(t), s.project); }));

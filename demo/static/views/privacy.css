@@ -1,7 +1,7 @@
 .pv { margin-top: var(--space-sm); padding-top: var(--space-xl); border-top: 1px solid var(--color-rule); }
 .th { margin-top: var(--space-sm); }
 .pv-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); max-width: none; font-size: var(--text-xl); line-height: 1.2; }
-.pv-count b { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--tracking-display); font-size: 3.5rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.pv-count b { font-family: var(--font-display); font-weight: var(--display-weight); font-variation-settings: var(--display-opsz); letter-spacing: var(--tracking-display); font-size: 3.5rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .pv-lead { margin: var(--space-md) 0 0; max-width: 56ch; color: var(--color-ink-2); }
 .pv-foot { margin: var(--space-2xs) 0 0; max-width: 64ch; font-size: var(--text-sm); color: var(--color-ink-2); }
 .pv-list { margin-top: var(--space-md); }

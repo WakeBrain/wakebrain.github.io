@@ -307,6 +307,7 @@
     if (target?.closest?.("input, textarea, select") || target?.isContentEditable || document.querySelector("dialog[open]")) return;
     e.preventDefault(); capture();
   });
+  window.captureIdea = () => { if (!PHONE) capture(); };
   registerView("inbox", { render: inboxView, count: () => pending().length, nav: "inbox" });
   registerView("projects", { render: () => viewHost(paintProjects), count: () => active().length, nav: "projects" });
   addEventListener("DOMContentLoaded", () => { load().catch(err => toast(err.message)); });

@@ -1,14 +1,15 @@
 /* feature: boards (boards.js) */
-.bd-editor { display: none; background: var(--color-paper-lo); border: 1px solid var(--color-rule); color: var(--color-ink); }
-body[data-view="boards"] .bd-editor:not([hidden]) { display: block; position: fixed; inset: calc(var(--bar) + var(--space-sm)) var(--space-sm) var(--space-sm); z-index: var(--z-sticky); border-radius: var(--radius-card); overflow: hidden; }
+.bd-editor { display: none; background: radial-gradient(circle, var(--color-rule) 1px, transparent 1.5px) 0 0 / 24px 24px, radial-gradient(90% 70% at 50% 40%, var(--color-paper-hi), var(--color-paper) 70%, var(--color-paper-lo)); border: 1px solid var(--color-rule); box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.06), var(--shadow-sheet); color: var(--color-ink); }
+body[data-view="boards"] .bd-editor:not([hidden]) { display: block; position: fixed; inset: calc(var(--bar) + var(--space-sm)) var(--space-sm) var(--space-sm); z-index: var(--z-sticky); border-radius: var(--radius-window); overflow: hidden; }
 .bd-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
 .bd-layer { position: absolute; transform-origin: 0 0; }
 .bd-toolbar { position: absolute; top: var(--space-sm); left: var(--space-sm); right: var(--space-sm); z-index: 3; display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-2xs);
-  padding: var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-ctl); background: var(--color-paper); }
-.bd-toolbar .btn { flex-shrink: 0; height: 32px; padding: 0 var(--space-sm); font-size: var(--text-sm); border-color: transparent; }
-.bd-toolbar .btn:hover { border-color: var(--color-rule-2); background: var(--color-surface); }
+  padding: var(--space-2xs); border: 1px solid var(--glass-edge); border-radius: var(--radius-sheet); background: var(--glass-solid); box-shadow: var(--glass-hi), var(--shadow-pop); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { .bd-toolbar { background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); } }
+.bd-toolbar .btn { flex-shrink: 0; height: 32px; min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-sm); border-color: transparent; background: none; box-shadow: none; }
+.bd-toolbar .btn:hover { border-color: var(--color-rule); background: var(--key-hover); box-shadow: var(--key-hi); }
 .bd-name { flex: 1 1 120px; min-width: 0; padding-left: var(--space-sm); font: var(--weight-strong) var(--text-md) var(--sans); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bd-status { flex-shrink: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
+.bd-status { flex-shrink: 0; font: 500 var(--text-xs) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
 .bd-more { position: relative; flex-shrink: 0; }
 .bd-more summary { display: flex; align-items: center; list-style: none; cursor: pointer; }
 .bd-more summary::-webkit-details-marker { display: none; }
@@ -27,7 +28,7 @@ body[data-view="boards"] .bd-editor:not([hidden]) { display: block; position: fi
 .bd-content textarea { width: 100%; height: 100%; resize: none; border: 0; background: none; color: var(--color-ink); font: var(--text-sm)/1.5 var(--sans); }
 .bd-content textarea:focus-visible { outline: none; }
 .bd-port { position: absolute; right: -8px; top: calc(50% - 8px); width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink); border: 2px solid var(--color-paper); cursor: crosshair; }
-.bd-resize { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border: 0; border-right: 2px solid var(--color-muted); border-bottom: 2px solid var(--color-rule-2); border-radius: 0 0 var(--radius-sheet) 0; background: none; cursor: nwse-resize; }
+.bd-resize { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; border: 0; border-right: 2px solid var(--color-rule-2); border-bottom: 2px solid var(--color-rule-2); border-radius: 0 0 8px 0; background: none; cursor: nwse-resize; }
 .bd-edges { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .bd-edge { fill: none; stroke: var(--color-ink-2); stroke-width: 1.5; }
 .bd-edge.bd-selected { stroke: var(--color-ink); stroke-width: 2.5; }
@@ -38,7 +39,7 @@ body[data-view="boards"] .bd-editor:not([hidden]) { display: block; position: fi
 .bd-picker { position: absolute; z-index: 5; top: 72px; left: var(--space-md); width: min(460px, calc(100% - 32px)); max-height: 70%; overflow: auto; padding: var(--space-md); box-shadow: var(--shadow-pop); }
 .bd-picker input { width: 100%; margin: var(--space-xs) 0; }
 .bd-picker .rows button { width: 100%; text-align: left; }
-.bd-colour { min-height: var(--ctl); padding: 0 var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); background: var(--color-paper); border: 1px solid var(--color-rule-2); border-radius: var(--radius-ctl); }
+.bd-colour { min-height: var(--ctl); padding: 0 var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); background: var(--key-bg); border: 1px solid var(--color-rule-2); border-radius: var(--radius-key); }
 .bd-card[data-colour] { border-color: var(--color-ink); }
 .bd-card[data-colour="1"] { border: 2px solid var(--color-ink); }
 .bd-card[data-colour="2"] { border: 2px dashed var(--color-ink); }
