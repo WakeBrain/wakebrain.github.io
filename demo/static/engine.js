@@ -37,10 +37,15 @@
       nodes.forEach((n, i) => Object.assign(n, { i, seed: ((i * 2654435761) >>> 0) / 4294967296, px: 0, py: 0, lit: 0, flareAt: -9, flareK: 0, born: -9, heat: n.heat ?? 0.06 }));
       // a note that lands while you watch fades in and blooms once
       if (before.size && !still) nodes.forEach((n) => { if (!before.has(n.id)) { n.born = t; n.flareAt = t + ARRIVE; n.flareK = 1; } });
+      // the first map fades in whole
+      if (!before.size && !still) nodes.forEach((n) => (n.born = t));
       S.fit(nodes);
       const near = new Map(nodes.map((n) => [n, []]));
       links.forEach((l) => { near.get(l.a).push(l.b); near.get(l.b).push(l.a); });
       nodes.forEach((n) => { n.near = near.get(n); n.today = n.near.filter((m) => m.heat >= 0.8).length; });
+      // a cluster drifts as one, out of step with its neighbours, so the map breathes rather than slides
+      nodes.forEach((n) => { const hub = n.kind === "projects" ? n : n.near.reduce((a, m) => (m.near.length > (a ? a.near.length : 0) ? m : a), null) || n; n.phase = hub.seed * 6.283; });
+      window.__mapAt ??= performance.now();
       S.all = nodes; S.allLinks = links;
       if (!before.size && document.body.classList.contains("today")) S.revealAt = still ? -9 : t;
       if (!running) { running = true; size(); document.fonts.ready.then(() => S.redraw()); }
@@ -65,9 +70,12 @@
 
     function size() {
       const dpr = Math.min(devicePixelRatio || 1, 2), r = sharp.getBoundingClientRect();
+      if (sharp.width === Math.round(r.width * dpr) && sharp.height === Math.round(r.height * dpr)) return;
       S.w = r.width; S.h = r.height;
       for (const c of [sharp, top]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); }
     }
+    // a layout change redraws before the next paint, so the map is never shown blank
+    const drawNow = () => { if (!running) return; size(); if (pending) cancelAnimationFrame(pending); frame(); };
     function place(dt) {
       const box = sharp.getBoundingClientRect(), m = home.getBoundingClientRect(), V = S.view;
       S.narrow = getComputedStyle(home).position !== "fixed";
@@ -76,13 +84,14 @@
       if (slab == null) slab = S.token("--display-paper") !== S.token("--color-paper");
       S.clip = slab ? [0, parseFloat(getComputedStyle(home).borderTopLeftRadius) || 0] : [12, 0];
       S.barBottom = bar ? bar.getBoundingClientRect().bottom - box.top : 0;
-      const cx = S.box.left + m.width / 2, cy = S.box.top + m.height / 2, W = Math.max(m.width / 2 - 30, 20), H = Math.max(m.height / 2 - 26, 20), [ex, ey] = S.ext || [1, 1];
+      const cx = S.box.left + m.width / 2, cy = S.box.top + m.height / 2, W = Math.max(m.width / 2 - (m.width < 500 ? 28 : 44), 20), H = Math.max(m.height / 2 - (m.height < 320 ? 22 : 40), 20), [ex, ey] = S.ext || [1, 1];
       // a wide layout in a tall box turns a quarter so it still fills it
       const swap = (ex > ey * 1.15 && H > W * 1.15) || (ey > ex * 1.15 && W > H * 1.15), s = Math.min(W / (swap ? ey : ex), H / (swap ? ex : ey));
       S.zoom = clamp(s / 300, 0.45, 1.15) * clamp(V.k, 0.5, 3); S.fitK = clamp(s / 240, 0.5, 1); boxes.length = 0; S.labels = [];
       const drift = S.drifting();
       if (drift) S.driftT += dt;
-      const amp = still ? 0 : clamp((S.t - S.revealAt - 1.2) / 2, 0, 1) * (document.body.classList.contains("today") ? 2.5 : 0), dT = S.driftT;
+      const amp = still ? 0 : clamp((S.t - S.revealAt - 1.2) / 2, 0, 1) * (document.body.classList.contains("today") ? 6 : 0), dT = S.driftT;
+      S.ambient = amp > 0 && drift;
       // text on the page claims its space first, so no map label is ever drawn under it
       // a column that holds the map's slot (Today on a narrow screen) claims only its other blocks
       const quiet = [...document.querySelectorAll("[data-quiet]")].flatMap((el) => { const slot = el.querySelector(":scope > .mapslot"); return slot && slot.offsetHeight ? [...el.children].filter((c) => c !== slot) : [el]; });
@@ -90,9 +99,9 @@
       const ease = still ? 1 : 1 - Math.exp(-dt / 0.07);
       let moving = false;
       for (const n of S.nodes) {
-        const a = n.seed * 6.283;
-        n.px = V.x + V.k * (cx + (swap ? n.ny : n.nx) * s) + amp * Math.sin(dT * 0.31 + a);
-        n.py = V.y + V.k * (cy + (swap ? n.nx : n.ny) * s) + amp * Math.cos(dT * 0.23 + a * 1.7);
+        const a = n.seed * 6.283, p = n.phase || 0;
+        n.px = V.x + V.k * (cx + (swap ? n.ny : n.nx) * s) + amp * (Math.sin(dT * 0.42 + p) * 0.8 + Math.sin(dT * 0.9 + a) * 0.2);
+        n.py = V.y + V.k * (cy + (swap ? n.nx : n.ny) * s) + amp * (Math.cos(dT * 0.33 + p * 1.7) * 0.8 + Math.cos(dT * 0.7 + a) * 0.2);
         const want = S.hover === n || S.selected === n ? 1 : S.lights && S.lights.has(n) ? S.level : 0;
         n.lit += (want - n.lit) * ease;
         if (Math.abs(want - n.lit) > 0.004) moving = true; else n.lit = want;
@@ -138,13 +147,13 @@
     S.driftT = 0; S.revealAt = -9;
     S.drifting = () => !still && running && seen && !inBox && !document.hidden && document.body.classList.contains("today") && !document.body.classList.contains("map");
     new IntersectionObserver((e) => { seen = e.at(-1).isIntersecting; S.redraw(); }).observe(home);
-    new MutationObserver(() => { const on = document.body.classList.contains("today"); if (on && !S.wasToday && S.all.length) S.revealAt = still ? -9 : now(); S.wasToday = on; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => { const on = document.body.classList.contains("today"); if (on && !S.wasToday && S.all.length) S.revealAt = still ? -9 : now(); S.wasToday = on; drawNow(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     // one frame per change, coalesced; a hidden tab gets none
     S.redraw = () => { if (running && !pending) pending = requestAnimationFrame(frame); };
 
-    addEventListener("resize", () => { if (running) { size(); S.redraw(); } });
+    addEventListener("resize", drawNow);
     // a layout that settles later (the demo bar, late fonts, the Today column) must draw again
-    const again = new ResizeObserver(() => { if (running) { size(); S.redraw(); } }); again.observe(home); again.observe(document.body);
+    const again = new ResizeObserver(drawNow); again.observe(home); again.observe(document.body);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) S.redraw(); });
     addEventListener("scroll", S.redraw, { passive: true });
     // for stills, clips and the contrast check: jump to a moment and hold it

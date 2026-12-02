@@ -68,8 +68,13 @@ window.WAKE_DRAW = (function () {
     const step = Math.min(0.06, 1 / Math.max(many, 1)), rank = new Map(suns.map((n, i) => [n, i]));
     const shown = (n) => (S.still || !page.contains("today") ? 1 : S.ease((S.t - S.revealAt - rank.get(n) * step) / 0.2));
     const litK = Math.max(0.6, Math.min(1, 1 - (many - 24) / 200)) * (S.box.h < 320 ? 0.75 : 1);
+    // on a small panel the points step back so the cluster is not the brightest thing on the page
+    const small = 0.5 + 0.5 * (S.fitK || 1);
+    // today's notes twinkle out of step while Today breathes; the clock stops when the drift does
+    const live = page.contains("today") && !onMap && !S.still, tw = (n) => (live ? 0.74 + 0.26 * Math.sin(S.driftT * 1.7 + n.seed * 40) : 1);
     ctx.globalCompositeOperation = "lighter";
-    if (many) warmth(S, ctx, suns.map((n) => [n, shown(n)]), (onMap ? 34 : 24) * Math.sqrt(Math.min(Math.max(k, 0.6), 2)), (onMap ? 0.55 : 0.46) * (dim ? 0.35 : 1));
+    // the wash follows the lit notes' own spread and gets fainter per note as more are lit, so a big cluster is a soft glow, not a disc
+    if (many) warmth(S, ctx, suns.map((n) => [n, shown(n) * Math.min(1, 2.5 / Math.sqrt(many))]), (onMap ? 30 : 22) * Math.max(0.7, 1.1 - many / 300) * Math.sqrt(Math.min(Math.max(k, 0.6), 2)) * (S.fitK || 1), (onMap ? 0.5 : 0.42) * small * (dim ? 0.35 : 1));
 
     // 2. links: faint, warmer next to today's notes, brighter around what you point at
     ctx.globalCompositeOperation = "source-over"; ctx.lineWidth = 1;
@@ -91,9 +96,9 @@ window.WAKE_DRAW = (function () {
     const order = [[], [], [], []];
     for (const n of S.nodes) if (!off(n)) order[today(n) ? 3 : depth(n)].push(n);
     for (const [d, list] of order.entries()) for (const n of list) {
-      const sun = today(n) && shown(n) > 0.5, r = radius(n) * (0.4 + 0.6 * born(n)) * (sun ? 0.8 + 0.2 * litK : 1), a = fade(n) * born(n), big = n.kind === "projects";
+      const sun = today(n) && shown(n) > 0.5, r = radius(n) * (0.4 + 0.6 * born(n)) * (sun ? 0.8 + 0.2 * litK : 1), a = fade(n) * born(n) * (hi(n) ? 1 : small), big = n.kind === "projects";
       // a lit note is a point with a tight halo; halos lay over each other instead of adding up
-      if (sun) { ctx.globalCompositeOperation = "source-over"; blit(ctx, T.halo2, n.px, n.py, (10 + 2 * r) * litK * grow, 0.55 * a * shown(n)); }
+      if (sun) { ctx.globalCompositeOperation = "source-over"; blit(ctx, T.halo2, n.px, n.py, (10 + 2 * r) * litK * grow * (0.85 + 0.3 * tw(n)), 0.55 * a * shown(n) * tw(n)); }
       else { ctx.globalCompositeOperation = "lighter"; blit(ctx, T.halo, n.px, n.py, big ? 40 : r * (d ? 7 : 9), (big ? 0.5 : [0.3, 0.36, 0.5][d]) * a * (hi(n) ? 1.5 : 1)); }
       ctx.globalCompositeOperation = "lighter";
       const p = blooming(n);
@@ -112,8 +117,8 @@ window.WAKE_DRAW = (function () {
 
     // labels: project names claim their space first, then threads reserve their path, then the small labels fit around both
     over.lineJoin = "round";
-    const label = (n) => {
-      if (off(n)) return;
+    const label = (n, must) => {
+      if (off(n) || S.labels.some((b) => b.n === n)) return;
       const big = n.kind === "projects", r = radius(n), title = n.title || n.label.replace(/^\d{8}-\d{6}-/, "").replace(/-\d{8}$/, ""), text = title.length > 34 ? title.slice(0, 32) + "…" : title, quiet = big && muted(n), note = quiet ? "never sent" : (big && n.today >= 2 && onMap ? `${n.today} lit today` : "");
       over.font = big ? `600 ${S.narrow ? 13 : 14}px ${T.font}` : `450 12.5px ${T.font}`; over.textAlign = "center"; over.textBaseline = "top";
       const tw = Math.max(over.measureText(text).width, note ? 72 : 0), h = (big ? 18 : 16) + (note ? 16 : 0), fit = (x) => Math.max(S.box.left + tw / 2 + 24, Math.min(S.box.right - tw / 2 - 24, x));
@@ -122,12 +127,12 @@ window.WAKE_DRAW = (function () {
       // every label sits on a dark pill at least 16px inside the box
       const inside = ([, y]) => y - 3 > S.box.top + 17 && y + h < S.box.bottom - 17, take = (soft) => ([x, y]) => inside([x, y]) && S.claim(x - tw / 2 - 9, y - 5, tw + 18, h + 6, soft);
       // a project is always named: if every spot crosses a dot, it takes the first that crosses no other text
-      const spot = spots.find(take(false)) || (big ? spots.find(take(true)) : null);
+      const spot = spots.find(take(false)) || (big ? spots.find(take(true)) : null) || (must ? spots.find(inside) : null);
       if (!spot) return;
       const [x, y] = spot;
       over.globalAlpha = dim && !hi(n) ? 0.6 : 1;
       const pill = [x - tw / 2 - 7, y - 3, tw + 14, h + 2];
-      S.labels.push(pill);
+      pill.n = n; S.labels.push(pill); S.reserve(x - tw / 2 - 9, y - 5, tw + 18, h + 6);
       over.fillStyle = S.alpha(T.paper, 0.9); over.beginPath(); over.roundRect(...pill, 9); over.fill();
       over.fillStyle = today(n) ? T.gold : big && !quiet ? T.ink : T.ink2; over.fillText(text, x, y);
       if (note) { over.font = `450 12px ${T.font}`; over.fillStyle = T.gold; over.fillText(note, x, y + 17); }
@@ -136,7 +141,10 @@ window.WAKE_DRAW = (function () {
     for (const n of S.nodes) if (!off(n)) { const r = radius(n) + 1; S.reserve(n.px - r, n.py - r, 2 * r, 2 * r, n.kind !== "projects"); }
     // a dense map names fewer notes
     const dense = S.nodes.length > 250;
-    if (S.box.h >= 160) S.byHeat.filter((n) => n.kind === "projects").slice(0, dense && !onMap ? 14 : 99).forEach(label);
+    // the project holding most of today's notes is always named, even on a phone
+    const top = S.nodes.filter((n) => n.kind === "projects" && n.today && !muted(n)).sort((a, b) => b.today - a.today)[0];
+    if (top) label(top, true);
+    if (S.box.h >= 160) S.byHeat.filter((n) => n.kind === "projects").slice(0, dense && !onMap ? 14 : 99).forEach((n) => label(n));
     for (const t of S.tethers) if (t.node.px > t.x + 50) for (let i = 1; i < 14; i++) { const [x, y] = bezier(t, i / 14); S.reserve(x - 9, y - 9, 18, 18); }
     const named = new Set(S.nodes.filter((n) => today(n) && !off(n)).sort((a, b) => b.deg - a.deg).slice(0, (onMap ? 12 : 6) / (dense ? 2 : 1)));
     for (const n of S.byHeat) {
@@ -155,6 +163,9 @@ window.WAKE_DRAW = (function () {
       over.globalAlpha = 1;
       over.lineWidth = 6; over.strokeStyle = S.alpha(T.amber, 0.12 * g); over.stroke();
       over.lineWidth = 1.5; over.strokeStyle = S.alpha(T.amber, 0.85 * g); over.stroke();
+      // every few seconds a faint glint runs from the next to-do to its note
+      const ph = (S.driftT % 5) / 1.8;
+      if (t.fixed && live && ph < 1) { const [x, y] = bezier(t, inOut(ph)); blit(over, T.bloom, x, y, 26, 0.55 * Math.sin(Math.PI * ph) * g); }
       if (t.spark != null && t.spark < 1) {
         const u = inOut(t.spark);
         for (let i = 9; i >= 1; i--) { const v = u - i * 0.022; if (v <= 0) continue; const [x, y] = bezier(t, v); blit(over, T.bloom, x, y, 34 - i * 2.4, 0.7 * (1 - i / 10)); }

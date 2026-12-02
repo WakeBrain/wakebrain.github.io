@@ -4,7 +4,9 @@
 #view.enter { animation: view-in 200ms var(--ease-out); }
 .in { animation: rise-in 240ms var(--ease-out) var(--in, 0ms) backwards; }
 .hit.in { animation-duration: 180ms; }
-@keyframes view-in { from { opacity: 0; transform: translateX(var(--dx, 0px)); } }
+.sheet-in { animation: sheet-in 140ms var(--ease-out) var(--in, 0ms) backwards; }
+@keyframes sheet-in { from { opacity: 0; } }
+@keyframes view-in { from { transform: translateX(var(--dx, 0px)); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
 /* a count that changed rolls in from the side it moved to; the next-up title that left fades up */
 .roll-down { animation: roll-down 200ms var(--ease-out); }
@@ -17,14 +19,19 @@
 /* a count that ticks up paints a copy over the real number, which stays for screen readers */
 .ct { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
 .ct.run { color: transparent; }
-.ct.run::after { content: attr(data-v); content: attr(data-v) / ""; position: absolute; top: 0; right: 0; color: var(--ct-color); }
+.ct.run::after { content: attr(data-v); content: attr(data-v) / ""; position: absolute; top: 0; right: 0; color: var(--ct-color); opacity: var(--ct-o, 1); }
 
 /* the sun behind the next to-do: rises once, then breathes about every 8s, on its own layer */
-body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before { will-change: transform, opacity; animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate; }
-body.today .hello + .now.rise::before, body.today .groups.rise:has(> .nothing:only-child)::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-rise 900ms var(--ease-out) var(--rise-at, 0s) backwards; }
-body.today .hello + .now.flare::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-flare 800ms var(--ease-out); }
-body.today .hello + .now.sun-off::before, body.asleep.today #view ::before { animation-play-state: paused; }
-@keyframes sun-breathe { to { opacity: 0.84; transform: scale(1.05); } }
+/* breath: strength and size swell together (opacity, scale); the core drifts sideways on a slower, unrelated period (transform) */
+body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before { will-change: transform, opacity, scale; animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-drift 23s ease-in-out var(--sun-at, 0s) infinite; }
+body.today .hello + .now.rise::before, body.today .groups.rise:has(> .nothing:only-child)::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-drift 23s ease-in-out var(--sun-at, 0s) infinite, sun-rise 900ms var(--ease-out) var(--rise-at, 0s) backwards; }
+body.today .hello + .now.flare::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-drift 23s ease-in-out var(--sun-at, 0s) infinite, sun-flare 800ms var(--ease-out); }
+body.today .hello + .now.sun-off::before, body.asleep.today #view ::before, body.asleep .desk::before, body.scrolled .desk::before { animation-play-state: paused; }
+@keyframes sun-breathe { from { opacity: 0.8; scale: 1; } to { opacity: 1; scale: 1.1; } }
+@keyframes sun-drift { 25% { transform: translateX(-3%); } 75% { transform: translateX(3%); } }
+/* elsewhere the faint trace behind the page title breathes too, slower */
+body:not(.today):not(.map) .desk::before { animation: trace-breathe 9s ease-in-out infinite alternate; }
+@keyframes trace-breathe { from { opacity: 0.65; scale: 1; } to { opacity: 1; scale: 1.08; } }
 @keyframes sun-rise { from { opacity: 0; transform: translateY(90px) scale(0.8); } }
 @keyframes sun-flare { 30% { opacity: 1; transform: scale(1.16); } }
 .now h2.was { position: absolute; margin: 0; pointer-events: none; }
@@ -56,7 +63,7 @@ nav button:active { transform: scale(0.96); }
 body.today .hello + .now:hover { box-shadow: var(--lit-edge), 0 -1px 0 oklch(92% 0.1 85 / 0.8), 0 -22px 60px -22px oklch(85% 0.16 84 / 0.7), var(--shadow-sheet); }
 
 @media (prefers-reduced-motion: reduce) {
-  body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before, .loop.gone .tick.yes, .loop.gone .tick.yes::before { animation: none; }
+  body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before, body .desk::before, .loop.gone .tick.yes, .loop.gone .tick.yes::before { animation: none; }
   .loop.gone .tick.yes::before { box-shadow: none; }
   :is(.btn, .ghost, .legend button, .nbrs button, .where button, .dock-act, .askpill, nav button, .rows li > button, .hit):is(:hover, :active) { transform: none; }
 }

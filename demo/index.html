@@ -1032,20 +1032,23 @@ async function loadGraph() {
     .force("collide", d3.forceCollide(n => n.r + 1.5))
     .stop();
   // the last layout draws at once and seeds this one, so the map is there on open and holds its shape between loads
-  if (warm) { sim.alpha(0.06); showGraph(g); }
-  await settle(sim, warm ? 40 : 320, warm ? -1 : 220, g.nodes);
+  // with no saved layout (first launch, or storage unavailable) the notes show at once and are seen settling into place
+  if (warm) sim.alpha(0.06); else for (let i = 0; i < 12; i++) sim.tick();
+  showGraph(g);
+  await settle(sim, warm ? 40 : 320, warm ? -1 : 220, g.nodes, () => { if (!warm && graph === g) ember.fit(); });
   try { localStorage.setItem(LAYOUT, JSON.stringify(Object.fromEntries(g.nodes.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])))); } catch {}
-  if (!warm) showGraph(g); else if (graph === g) ember.fit();
+  if (graph === g) ember.fit();
 }
 
 const LAYOUT = "wake-map-layout";
 const layoutCache = () => { try { return JSON.parse(localStorage.getItem(LAYOUT)) || {}; } catch { return {}; } };
 const seedOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
 // ticks run in slices so the page never waits on them; far islands are pulled in once so nothing is flung to the edge
-async function settle(sim, ticks, pullAt, nodes) {
+async function settle(sim, ticks, pullAt, nodes, each) {
   for (let i = 0; i < ticks;) {
     const until = performance.now() + 8;
     while (i < ticks && performance.now() < until) { if (i++ === pullAt) pullIn(nodes); sim.tick(); }
+    each();
     if (i < ticks) await new Promise(r => setTimeout(r));
   }
 }

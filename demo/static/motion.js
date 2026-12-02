@@ -5,6 +5,7 @@
   const VIEW = $("view"), EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
   const UNIT = "li, p, h1, h2, h3, .now:not(.hello + .now), .why, .acts, .head > input, .reader, .working, .ib-card, .rv-card, .bf-card, .lg-card, .keycard, table, pre, details";
   const SUN = ".hello + .now, .groups:has(> .nothing:only-child)";
+  const SHEET = ".group:has(> .rows > li), .rows:has(> li):not(.group > .rows), #view > div:has(> .lg-list), .wl-note:has(.wl-day), .feed";
   const NAVS = [...document.querySelectorAll("nav button")].map(b => b.dataset.view);
   const navOf = v => EXT.views[v]?.nav || NAV_OF[v] || v;
   let until = 0, queued = 0, starts = new Map(), seen = new WeakSet();
@@ -25,15 +26,17 @@
   }
 
   // the real number stays in the DOM for screen readers; a painted copy counts up over it
-  function countUp(el, at) {
+  // it fades in while it counts, so a figure on the way is never read as the answer
+  function countUp(el, at, from = 0) {
     const s = num(el), to = s ? +s.textContent : 0;
     if (!s || to < 2 || s.classList.contains("run")) return;
     s.style.setProperty("--ct-color", getComputedStyle(s).color);
-    s.dataset.v = 0; s.classList.add("run");
+    s.dataset.v = from; s.style.setProperty("--ct-o", 0); s.classList.add("run");
     const step = t => {
-      const p = Math.max(0, Math.min(1, (t - at) / 520));
+      const p = Math.max(0, Math.min(1, (t - at) / 450));
       if (p >= 1 || !s.isConnected) { s.classList.remove("run"); delete s.dataset.v; return; }
-      s.dataset.v = Math.round(to * (1 - (1 - p) ** 3));
+      s.dataset.v = Math.round(from + (to - from) * (1 - (1 - p) ** 3));
+      s.style.setProperty("--ct-o", (p * p).toFixed(3));
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -62,11 +65,11 @@
   function settle(arriving) {
     const now = performance.now();
     for (const [k, el] of slots()) {
-      const v = parseInt(el.textContent, 10);
+      const v = parseInt(el.textContent, 10), from = k.startsWith("hello") ? Math.round(v * 2 / 3) : 0;
       if (Number.isNaN(v)) continue;
-      if (!last.has(k)) { if (arriving) { if (!starts.has(k)) starts.set(k, now); countUp(el, starts.get(k)); } }
+      if (!last.has(k)) { if (arriving) { if (!starts.has(k)) starts.set(k, now); countUp(el, starts.get(k), from); } }
       else if (last.get(k) !== v && !arriving) roll(el, v < last.get(k));
-      else if (arriving && starts.has(k) && now - starts.get(k) < 520) countUp(el, starts.get(k));
+      else if (arriving && starts.has(k) && now - starts.get(k) < 450) countUp(el, starts.get(k), from);
       last.set(k, v);
     }
   }
@@ -83,10 +86,20 @@
         const r = n.getBoundingClientRect();
         return r.height && r.top < innerHeight && r.bottom > 0;
       });
+      // a sheet is one step of the stagger and its text follows it within 60ms; the sunlit sheet comes with the view
+      const groups = new Map();
       for (const n of on) {
-        const key = n.tagName + n.className + n.textContent.slice(0, 30);
-        if (!starts.has(key)) starts.set(key, now + Math.min(i++ * 32, 240));
+        const key = n.tagName + n.className + n.textContent.slice(0, 30), g = n.parentElement.closest(SHEET + ", .hello + .now"), lit = g?.matches(".hello + .now");
+        if (!starts.has(key)) {
+          if (!g) starts.set(key, now + Math.min(i++ * 32, 240));
+          else {
+            if (!groups.has(g)) groups.set(g, { at: lit ? now : now + Math.min(i++ * 32, 240), j: 0 });
+            const b = groups.get(g);
+            starts.set(key, b.at + Math.min(b.j++ * 20, 60));
+          }
+        }
         play(n, "in", starts.get(key) - now);
+        if (g && !lit && !seen.has(g)) { seen.add(g); play(g, "sheet-in", starts.get(key) - now); }
       }
     }
     settle(arriving);
@@ -142,7 +155,7 @@
     };
   };
 
-  const stop = () => { until = 0; VIEW.querySelectorAll(".in").forEach(n => n.classList.remove("in")); };
+  const stop = () => { until = 0; VIEW.querySelectorAll(".in, .sheet-in").forEach(n => n.classList.remove("in", "sheet-in")); };
   addEventListener("pointerdown", stop, true);
   addEventListener("keydown", stop, true);
   const obs = new MutationObserver(later), navObs = new MutationObserver(later);
@@ -150,6 +163,7 @@
   navObs.observe(document.querySelector("nav"), { childList: true, subtree: true, characterData: true });
   navObs.observe($("legend"), { childList: true });
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("asleep", document.hidden));
+  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 400), { passive: true });
 
   new MutationObserver(() => {
     if (!$("pal").open) return;
