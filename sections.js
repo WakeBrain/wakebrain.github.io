@@ -119,7 +119,7 @@
         io.disconnect();
         const t0 = performance.now();
         const step = (t) => {
-          const k = Math.min(1, (t - t0) / 900);
+          const k = Math.min(1, (t - t0) / 600);
           el.textContent = fmt(end * (1 - Math.pow(1 - k, 3)));
           if (k < 1) requestAnimationFrame(step);
         };
@@ -127,6 +127,16 @@
       }, { threshold: 0.6 });
     });
   }
+
+  if (!wide.matches) {
+    $$("[data-fold]").forEach((d) => { d.open = false; });
+    const fq = $("#faq-privacy");
+    if (fq && location.hash !== "#faq-privacy") fq.open = false;
+  } else {
+    $$(".soon-list").forEach((d) => { d.open = false; });
+  }
+  const more = $(".w-more");
+  $$("[data-plan]").forEach((a) => a.addEventListener("click", () => { if (more) more.open = true; }));
 
   const first = $("#first-open");
   const openFirst = () => { if (first && location.hash === "#first-open") first.open = true; };

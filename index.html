@@ -143,7 +143,6 @@
 
 <!-- sections:start -->
 <section class="sec try" id="try" aria-labelledby="try-h">
-  <div class="try-sun" aria-hidden="true"></div>
   <header class="sec-head reveal">
     <h2 id="try-h">Try it. <span class="tone">This is the real app.</span></h2>
     <p>The real app in your browser, on invented notes. Nothing you do here is saved.</p>
@@ -174,141 +173,6 @@
   </div>
 </section>
 
-<section class="sec owe" aria-labelledby="owe-h">
-  <div class="owe-sun" aria-hidden="true"></div>
-  <header class="sec-head reveal">
-    <h2 id="owe-h">One place <span class="tone">for what you owe</span></h2>
-    <p>Each card below works. The notes in them are invented. Wake comes in light and dark.</p>
-  </header>
-  <div class="bento">
-    <article class="card glass c-today" aria-labelledby="c-today-h">
-      <div class="card-text">
-        <h3 id="c-today-h">Today</h3>
-        <p>What your agents finished, with the receipt. What needs you. What is with your agents.</p>
-      </div>
-      <div class="sheet todos" data-todos>
-        <div class="td" data-owner="you">
-          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Send Priya the import format</span></button>
-          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
-          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
-        </div>
-        <div class="td" data-owner="agents">
-          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add a CI check for the PDF font</span></button>
-          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
-          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
-        </div>
-        <div class="td is-done" data-owner="agents" data-receipt>
-          <button type="button" class="td-tick" aria-pressed="true"><span class="tick on" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add the pricing page</span></button>
-          <p class="td-meta"><span class="open-line">With your agents, promised Mon in website</span><span class="done-line">Done Wed in checkout, session “Pricing page”, commit <code class="mono">4f2a91c</code></span></p>
-        </div>
-      </div>
-      <div class="card-text agents-do">
-        <h4>Agents do, you do</h4>
-        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to&#8209;do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
-      </div>
-    </article>
-
-    <article class="card glass c-map" aria-labelledby="c-map-h">
-      <div class="card-text">
-        <h3 id="c-map-h">Map</h3>
-        <p>Every note, person and ticket, and how they link. The notes touched today are lit.</p>
-      </div>
-      <div class="mini-map" data-map>
-        <svg viewBox="0 0 360 230" aria-hidden="true">
-          <g class="mm-links">
-            <path d="M70 70 30 40M70 70 40 112M70 70 118 42M70 70 112 104M112 104 176 150M180 60 214 30M180 60 238 82M180 60 150 96M176 150 136 186M176 150 220 196M176 150 250 160M250 160 300 120M300 120 330 84M300 120 334 150M300 120 270 92"/>
-          </g>
-          <g data-p="website"><circle cx="30" cy="40" r="3"/><circle cx="40" cy="112" r="3"/><circle cx="118" cy="42" r="3.5"/><circle cx="112" cy="104" r="3" class="lit"/></g>
-          <g data-p="invoicer"><circle cx="214" cy="30" r="3"/><circle cx="238" cy="82" r="3"/><circle cx="150" cy="96" r="3"/></g>
-          <g data-p="checkout"><circle cx="136" cy="186" r="3"/><circle cx="220" cy="196" r="3"/><circle cx="250" cy="160" r="3.5" class="lit"/></g>
-          <g data-p="field-notes"><circle cx="330" cy="84" r="3"/><circle cx="334" cy="150" r="3"/><circle cx="270" cy="92" r="3"/></g>
-          <g class="mm-proj"><circle cx="70" cy="70" r="6" data-p="website"/><circle cx="180" cy="60" r="6" data-p="invoicer"/><circle cx="176" cy="150" r="6" data-p="checkout"/><circle cx="300" cy="120" r="6" data-p="field-notes"/></g>
-        </svg>
-        <div class="mm-keys" role="group" aria-label="Light up a project's notes">
-          <button type="button" class="chip" data-p="website">website</button>
-          <button type="button" class="chip" data-p="invoicer">invoicer</button>
-          <button type="button" class="chip" data-p="checkout">checkout</button>
-          <button type="button" class="chip" data-p="field-notes">field-notes</button>
-        </div>
-        <p class="mm-legend mono"><i aria-hidden="true"></i>Lit = touched today · size = links</p>
-      </div>
-    </article>
-
-    <article class="card glass c-inbox" aria-labelledby="c-inbox-h">
-      <div class="card-text">
-        <h3 id="c-inbox-h">Inbox</h3>
-        <p>Catch an idea now. File it to a project later.</p>
-      </div>
-      <div class="inbox" data-inbox>
-        <div class="sheet idea">
-          <p class="idea-k mono" data-count-left>2 ideas waiting</p>
-          <p class="idea-t" data-idea>A changelog page that reads from done.md</p>
-          <p class="idea-filed mono" role="status" data-filed></p>
-        </div>
-        <div class="idea-to" role="group" aria-label="File it to a project">
-          <button type="button" class="chip" data-to="website">website</button>
-          <button type="button" class="chip" data-to="checkout">checkout</button>
-          <button type="button" class="chip" data-to="field-notes">field-notes</button>
-        </div>
-      </div>
-    </article>
-
-    <article class="card glass c-dec" aria-labelledby="c-dec-h">
-      <div class="card-text">
-        <h3 id="c-dec-h">Decisions</h3>
-        <p>What was decided, where, and why.</p>
-      </div>
-      <ol class="decs">
-        <li><time class="mono" datetime="2026-11-25">25 Nov</time><span class="chip">checkout</span><p>Show prices with tax included, so the number on the page is the number at checkout</p></li>
-        <li><time class="mono" datetime="2026-11-24">24 Nov</time><span class="chip">invoicer</span><p>Send invoices as PDF only, so the client sees the same file you do</p></li>
-        <li><time class="mono" datetime="2026-11-20">20 Nov</time><span class="chip">website</span><p>Ship the docs as plain HTML, so there is no build step to break</p></li>
-      </ol>
-    </article>
-
-    <article class="card glass c-log" aria-labelledby="c-log-h">
-      <div class="card-text">
-        <p class="kicker">Made for people who bill for their time</p>
-        <h3 id="c-log-h">A work log your client can read</h3>
-        <p>Pick a client and a week. Wake writes what was done, as a note you can copy into an email. Leave anything out first.</p>
-      </div>
-      <div class="log" data-log>
-        <fieldset class="log-pick">
-          <legend class="mono">checkout · week of 23 Nov</legend>
-          <label><input type="checkbox" checked data-line="Mon 23 Nov: planned the pricing page with the website team"><span><time class="mono">Mon</time>Planned the pricing page</span></label>
-          <label><input type="checkbox" checked data-line="Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)"><span><time class="mono">Wed</time>Built the pricing page, linked it from the nav and the checkout</span></label>
-          <label><input type="checkbox" checked data-line="Wed 25 Nov: decided to show prices with tax included"><span><time class="mono">Wed</time>Decided to show prices with tax included</span></label>
-          <label><input type="checkbox" data-line="Thu 26 Nov: tried a new invoice font, reverted"><span><time class="mono">Thu</time>Tried a new invoice font, reverted</span></label>
-        </fieldset>
-        <div class="sheet log-note">
-          <pre class="mono" data-note>Work on checkout, week of 23 Nov
-- Mon 23 Nov: planned the pricing page with the website team
-- Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)
-- Wed 25 Nov: decided to show prices with tax included</pre>
-          <button type="button" class="btn log-copy" data-copy hidden>Copy note</button>
-          <span class="log-ok mono" role="status" data-copied></span>
-        </div>
-        <p class="log-cap">One client, one week, as a note. Tick off what stays private, then copy.</p>
-      </div>
-    </article>
-
-    <article class="card glass c-boards" aria-labelledby="c-boards-h">
-      <div class="mini-board" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 200 90"><path d="M60 30 C 90 30, 90 60, 120 60M60 30 C 100 10, 130 14, 150 22"/></svg></div>
-      <h3 id="c-boards-h">Boards</h3>
-      <p>Lay notes and ideas out on a canvas, then ask about it.</p>
-    </article>
-
-    <article class="card glass c-lib" aria-labelledby="c-lib-h">
-      <ul class="mini-lib" aria-hidden="true">
-        <li><span>Pricing page</span><em class="mono">3 links</em></li>
-        <li><span>Invoice PDF font</span><em class="mono">1 link</em></li>
-        <li><span>Staging certificate</span><em class="mono">2 links</em></li>
-      </ul>
-      <h3 id="c-lib-h">Library</h3>
-      <p>Every note, with what points to it.</p>
-    </article>
-  </div>
-</section>
-
 <section class="sec how" id="how" aria-labelledby="how-h">
   <header class="sec-head reveal">
     <h2 id="how-h">It fills <span class="tone">itself</span></h2>
@@ -317,7 +181,7 @@
   <div class="how-grid">
     <figure class="flowmap glass" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
       <svg viewBox="0 0 640 360" aria-hidden="true" data-beams>
-        <defs><radialGradient id="core"><stop offset="0" stop-color="oklch(90% 0.13 86)"/><stop offset=".18" stop-color="oklch(80% 0.165 78)"/><stop offset=".4" stop-color="oklch(66% 0.18 55)" stop-opacity=".7"/><stop offset=".66" stop-color="oklch(44% 0.13 44)" stop-opacity=".3"/><stop offset="1" stop-color="oklch(20% 0.045 120)" stop-opacity="0"/></radialGradient></defs>
+        <defs><radialGradient id="core"><stop offset="0" stop-color="oklch(84% 0.15 82)" stop-opacity=".95"/><stop offset=".22" stop-color="oklch(80% 0.165 78)" stop-opacity=".7"/><stop offset=".5" stop-color="oklch(80% 0.165 78)" stop-opacity=".3"/><stop offset=".78" stop-color="oklch(80% 0.165 78)" stop-opacity=".08"/><stop offset="1" stop-color="oklch(80% 0.165 78)" stop-opacity="0"/></radialGradient></defs>
         <circle class="vcore" cx="330" cy="180" r="170" fill="url(#core)"/>
         <path id="b1" class="beam warm" d="M166 79 C 230 79, 236 170, 282 174"/>
         <path id="b2" class="beam cool" d="M166 123 C 222 123, 240 178, 282 180"/>
@@ -344,7 +208,8 @@
         <li><span>Meetings, calendar</span><span><code>~/Brain</code></span><span>Morning brief</span></li>
       </ol>
     </figure>
-    <div class="nums">
+    <div class="nums" aria-labelledby="cost-h">
+      <h3 id="cost-h">What it costs to run</h3>
       <p class="num"><b data-count="12">12</b><span>open to-dos, at most, that a new session in that repo starts with</span></p>
       <p class="num"><b data-count="5">5</b><span>last decisions it starts with. Finished to-dos leave the list, so it stays short. The list <a href="guides/claude-code-handoff/#wake-limits">has limits</a>.</span></p>
       <p class="num"><b><span data-count="12000">12,000</span><small> / </small><span data-count="2000">2,000</span></b><span>Haiku tokens in and out for a typical session, and up to about 30,000 in for a long one, on your own Claude plan.</span></p>
@@ -395,48 +260,168 @@
   </div>
 </section>
 
+<section class="sec owe" aria-labelledby="owe-h">
+  <header class="sec-head reveal">
+    <h2 id="owe-h">One place <span class="tone">for what you owe</span></h2>
+    <p>Each card below works. The notes in them are invented. Wake comes in light and dark.</p>
+  </header>
+  <div class="bento">
+    <article class="card glass c-today" aria-labelledby="c-today-h">
+      <div class="card-text">
+        <h3 id="c-today-h">Today</h3>
+        <p>What your agents finished, with the receipt. What needs you. What is with your agents.</p>
+      </div>
+      <div class="sheet todos" data-todos>
+        <div class="td" data-owner="you">
+          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Send Priya the import format</span></button>
+          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
+          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
+        </div>
+        <div class="td" data-owner="agents">
+          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add a CI check for the PDF font</span></button>
+          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
+          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
+        </div>
+        <div class="td is-done" data-owner="agents" data-receipt>
+          <button type="button" class="td-tick" aria-pressed="true"><span class="tick on" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add the pricing page</span></button>
+          <p class="td-meta"><span class="open-line">With your agents, promised Mon in website</span><span class="done-line">Done Wed in checkout, session “Pricing page”, commit <code class="mono">4f2a91c</code></span></p>
+        </div>
+      </div>
+      <details class="card-text agents-do fold-head" data-fold open>
+        <summary><h4>Agents do, you do</h4></summary>
+        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to&#8209;do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
+      </details>
+    </article>
+
+    <article class="card glass c-map" aria-labelledby="c-map-h">
+      <div class="card-text">
+        <h3 id="c-map-h">Map</h3>
+        <p>Every note, person and ticket, and how they link. The notes touched today are lit.</p>
+      </div>
+      <div class="mini-map" data-map>
+        <svg viewBox="0 0 360 230" aria-hidden="true">
+          <g class="mm-links">
+            <path d="M70 70 30 40M70 70 40 112M70 70 118 42M70 70 112 104M112 104 176 150M180 60 214 30M180 60 238 82M180 60 150 96M176 150 136 186M176 150 220 196M176 150 250 160M250 160 300 120M300 120 330 84M300 120 334 150M300 120 270 92"/>
+          </g>
+          <g data-p="website"><circle cx="30" cy="40" r="3"/><circle cx="40" cy="112" r="3"/><circle cx="118" cy="42" r="3.5"/><circle cx="112" cy="104" r="3" class="lit"/></g>
+          <g data-p="invoicer"><circle cx="214" cy="30" r="3"/><circle cx="238" cy="82" r="3"/><circle cx="150" cy="96" r="3"/></g>
+          <g data-p="checkout"><circle cx="136" cy="186" r="3"/><circle cx="220" cy="196" r="3"/><circle cx="250" cy="160" r="3.5" class="lit"/></g>
+          <g data-p="field-notes"><circle cx="330" cy="84" r="3"/><circle cx="334" cy="150" r="3"/><circle cx="270" cy="92" r="3"/></g>
+          <g class="mm-proj"><circle cx="70" cy="70" r="6" data-p="website"/><circle cx="180" cy="60" r="6" data-p="invoicer"/><circle cx="176" cy="150" r="6" data-p="checkout"/><circle cx="300" cy="120" r="6" data-p="field-notes"/></g>
+        </svg>
+        <div class="mm-keys" role="group" aria-label="Light up a project's notes">
+          <button type="button" class="chip" data-p="website">website</button>
+          <button type="button" class="chip" data-p="invoicer">invoicer</button>
+          <button type="button" class="chip" data-p="checkout">checkout</button>
+          <button type="button" class="chip" data-p="field-notes">field-notes</button>
+        </div>
+        <p class="mm-legend mono"><i aria-hidden="true"></i>Lit = touched today · size = links</p>
+      </div>
+    </article>
+
+    <article class="card glass c-inbox" aria-labelledby="c-inbox-h">
+      <div class="card-text">
+        <h3 id="c-inbox-h">Inbox</h3>
+        <p>Catch an idea now. File it to a project later.</p>
+      </div>
+      <div class="inbox" data-inbox>
+        <div class="sheet idea">
+          <p class="idea-k mono" data-count-left>2 ideas waiting</p>
+          <p class="idea-t" data-idea>A changelog page that reads from done.md</p>
+          <p class="idea-filed mono" role="status" data-filed></p>
+        </div>
+        <div class="idea-to" role="group" aria-label="File it to a project">
+          <button type="button" class="chip" data-to="website">website</button>
+          <button type="button" class="chip" data-to="checkout">checkout</button>
+          <button type="button" class="chip" data-to="field-notes">field-notes</button>
+        </div>
+      </div>
+    </article>
+
+
+    <article class="card glass c-log" aria-labelledby="c-log-h">
+      <div class="card-text">
+        <p class="kicker">Made for people who bill for their time</p>
+        <h3 id="c-log-h">A work log your client can read</h3>
+        <p>Pick a client and a week. Wake writes what was done, as a note you can copy into an email. Leave anything out first.</p>
+      </div>
+      <div class="log" data-log>
+        <fieldset class="log-pick">
+          <legend class="mono">checkout · week of 23 Nov</legend>
+          <label><input type="checkbox" checked data-line="Mon 23 Nov: planned the pricing page with the website team"><span><time class="mono">Mon</time>Planned the pricing page</span></label>
+          <label><input type="checkbox" checked data-line="Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)"><span><time class="mono">Wed</time>Built the pricing page, linked it from the nav and the checkout</span></label>
+          <label><input type="checkbox" checked data-line="Wed 25 Nov: decided to show prices with tax included"><span><time class="mono">Wed</time>Decided to show prices with tax included</span></label>
+          <label><input type="checkbox" data-line="Thu 26 Nov: tried a new invoice font, reverted"><span><time class="mono">Thu</time>Tried a new invoice font, reverted</span></label>
+        </fieldset>
+        <div class="sheet log-note">
+          <pre class="mono" data-note>Work on checkout, week of 23 Nov
+- Mon 23 Nov: planned the pricing page with the website team
+- Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)
+- Wed 25 Nov: decided to show prices with tax included</pre>
+          <button type="button" class="btn log-copy" data-copy hidden>Copy note</button>
+          <span class="log-ok mono" role="status" data-copied></span>
+        </div>
+        <p class="log-cap">One client, one week, as a note. Tick off what stays private, then copy.</p>
+      </div>
+    </article>
+  </div>
+  <p class="owe-more">Also in the app: Decisions, Boards and the Library. <a href="demo/">Open the demo</a> to use them.</p>
+</section>
+
 <section class="sec works" id="works" aria-labelledby="works-h">
   <header class="sec-head reveal">
     <h2 id="works-h">Works with <span class="tone">what you already use</span></h2>
     <p>Every connector is off until you turn it on. Wake reads them through the connectors you already added to Claude, so there is no new sign-in.</p>
   </header>
-  <div class="wk glass">
-    <div class="wk-g">
+  <div class="wk">
+    <div class="wk-row">
       <h3 class="mono">Your agents</h3>
+      <details class="wk-more" data-fold open>
+        <summary>Claude Code, OpenAI Codex</summary>
       <dl>
         <div><dt><i class="adot warm" aria-hidden="true"></i>Claude Code</dt><dd>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</dd></div>
         <div><dt><i class="adot cool" aria-hidden="true"></i>OpenAI Codex</dt><dd>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</dd></div>
       </dl>
+      </details>
     </div>
-    <div class="wk-g">
+    <div class="wk-row">
       <h3 class="mono">Meetings and calendar</h3>
+      <details class="wk-more" data-fold open>
+        <summary>Granola, Wispr Flow, Google Calendar</summary>
       <dl>
         <div><dt>Granola</dt><dd>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</dd></div>
         <div><dt>Wispr Flow</dt><dd>Meeting notes the same way, each evening, from Wispr.</dd></div>
         <div><dt>Google Calendar</dt><dd>Today's meetings at the top of the morning brief.</dd></div>
       </dl>
+      </details>
     </div>
-    <div class="wk-g wk-tools">
+    <div class="wk-row wk-tools">
       <h3 class="mono">Work tools</h3>
+      <details class="wk-more" data-fold open>
+        <summary>Slack, Jira, Confluence</summary>
       <dl>
         <div><dt>Slack</dt><dd>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</dd></div>
         <div><dt>Jira</dt><dd>Tickets that need you land in the inbox.</dd></div>
         <div><dt>Confluence</dt><dd>Pages that need you land in the inbox.</dd></div>
       </dl>
       <p class="wk-note">When Slack, Jira or Confluence show you delivered a meeting action item, Wake closes it.</p>
+      </details>
     </div>
-    <div class="wk-g wk-files">
+    <div class="wk-row wk-files">
       <h3 class="mono">Your files</h3>
+      <details class="wk-more" data-fold open>
+        <summary>Obsidian</summary>
       <dl>
         <div><dt>Obsidian</dt><dd>The vault is plain Markdown. Open it in Obsidian.</dd></div>
       </dl>
+      </details>
     </div>
   </div>
   <p class="fine">With Codex alone you get session notes, the morning brief and Slack to-dos; meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. Product names belong to their owners; Wake is independent and not affiliated with or endorsed by them.</p>
 </section>
 
 <section class="sec pricing" id="pricing" aria-labelledby="price-h">
-  <div class="price-sun" aria-hidden="true"></div>
+  <div class="glow price-sun" aria-hidden="true"></div>
   <header class="sec-head reveal">
     <h2 id="price-h">$59 <span class="tone">once</span></h2>
     <p>Pay once, download right away.</p>
@@ -463,12 +448,14 @@
       </ul>
       <p class="fine">Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex. Wake is closed source and not notarized. Not sure yet? <a href="demo/">Try the demo</a>.</p>
       <div class="needs">
-        <h4>What it needs</h4>
+        <details class="fold-head" data-fold open>
+        <summary><h4>What it needs</h4></summary>
         <dl>
           <div><dt>A Mac</dt><dd>macOS 12 or newer, with Python 3.9 or newer.</dd></div>
           <div><dt>Claude Code or Codex</dt><dd>Notes are written through your own Claude Code sign-in, or through Codex. No API key. Both agents read the same to-dos and decisions.</dd></div>
           <div><dt>Connectors</dt><dd>Optional, and off until you turn them on. See <a href="#works">integrations</a>.</dd></div>
         </dl>
+        </details>
         <details id="first-open">
           <summary>Opening it the first time takes one extra step</summary>
           <p>Wake is a direct download and is not notarized by Apple, so macOS asks before it opens it. You do this once. Open Wake and press Done on the warning. Then open System Settings, Privacy &amp; Security, scroll down to Security and press Open Anyway. On macOS 14 and earlier, right-click Wake and choose Open. One line in Terminal does the same:</p>
@@ -480,16 +467,21 @@
     <div class="plan-soon glass">
       <h3>Wake + sync <span class="chip">Coming</span></h3>
       <p class="price">$59 <span>+ about $5 a month</span></p>
+      <details class="soon-list" data-fold open>
+        <summary>What it includes</summary>
       <ul>
         <li>Everything in Wake</li>
         <li>The same vault on every Mac you use</li>
         <li>Encrypted the whole way. No one can read your notes</li>
       </ul>
-      <a class="btn quiet" href="#waitlist" data-plan="sync">Join the waitlist</a>
+      </details>
+      <a class="soon-link" href="#waitlist" data-plan="sync">Join the waitlist</a>
     </div>
     <div class="plan-soon glass">
       <h3>Super Brain <span class="chip">Coming</span></h3>
       <p class="price">$5 <span>a month, on top of Wake</span></p>
+      <details class="soon-list" data-fold open>
+        <summary>What it includes</summary>
       <ul>
         <li>Sync puts your vault on every Mac. Super Brain puts it on your phone, and lets you share one project with a client</li>
         <li>Your brain on your phone: scan a code in Settings, add it to your home screen. Nothing else to install</li>
@@ -497,13 +489,13 @@
         <li>Every Mac you use, and every project shared with you, in one view. A Mac that is asleep shows its last copy</li>
         <li>Your notes stay on your own devices. Your phone reads them straight from your Mac, encrypted the whole way. No one can read your notes</li>
       </ul>
-      <a class="btn quiet" href="#waitlist" data-plan="super">Join the waitlist</a>
+      </details>
+      <a class="soon-link" href="#waitlist" data-plan="super">Join the waitlist</a>
       <p class="fine">Not for sale yet. One email when it is.</p>
     </div>
   </div>
 </section>
 
-<div class="qa">
 <section class="sec faq" aria-labelledby="faq-h">
   <header class="sec-head reveal"><h2 id="faq-h">Questions</h2></header>
   <div class="qs">
@@ -535,19 +527,22 @@
 </section>
 
 <section class="sec waitlist" id="waitlist" aria-labelledby="wait-h">
-  <div class="wait-card glass">
+  <div class="wait-row">
     <div class="wait-text">
       <h2 id="wait-h">Sync and Super Brain</h2>
       <p>Not out yet. Leave your email and you get one email when they are.</p>
     </div>
     <p class="thanks" id="w-thanks" role="status" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><strong>You’re on the list.</strong> One email when it ships, nothing else.</span></p>
-    <form class="wait" id="w-form" novalidate>
+    <form class="wait" id="w-form" method="dialog" novalidate>
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
       <div class="w-field">
         <label for="w-email">Email</label>
         <input id="w-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="w-err">
         <p class="err" id="w-err" role="alert" hidden>Enter an email address, like you@example.com.</p>
       </div>
+      <button class="btn quiet" type="submit">Join the waitlist</button>
+      <details class="w-more">
+        <summary>Tell us which plan</summary>
       <fieldset class="opts-set">
         <legend>Which plan</legend>
         <div class="opts">
@@ -565,17 +560,17 @@
           <label><input type="radio" name="agents" value="something else"><span>Something else</span></label>
         </div>
       </fieldset>
+      </details>
       <input type="hidden" name="ref" id="w-ref" value="direct">
-      <button class="btn quiet" type="submit">Join the waitlist</button>
     </form>
+    <noscript><p class="fine">The form needs JavaScript. Email <a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a> instead and say which plan you want.</p></noscript>
   </div>
 </section>
-</div>
 </main>
 
 <footer class="foot">
   <div class="foot-cta">
-    <div class="foot-sun" aria-hidden="true"></div>
+    <div class="glow foot-sun" aria-hidden="true"></div>
     <p class="foot-h">Wake up <span class="tone">to the handoff.</span></p>
     <div class="ctas">
       <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
