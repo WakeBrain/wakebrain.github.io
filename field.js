@@ -324,7 +324,7 @@
       const s = clamp((scrollY - pinStart) / Math.max(1, pinEnd - pinStart)), step = s < 0.34 ? "1" : s < 0.68 ? "2" : "3";
       if (step !== lastStep) { stage.dataset.step = step; lastStep = step; }
     }
-    if (mode === "pin") { mapEl.style.opacity = String(1 - smooth(pinEnd, pinEnd + H * 0.7, scrollY)); headEl.style.opacity = String(1 - smooth(pinEnd + H * 0.25, pinEnd + H * 0.5, scrollY)); }
+    if (mode === "pin") { mapEl.style.opacity = String(1 - smooth(pinEnd, pinEnd + H * 0.7, scrollY)); headEl.style.opacity = String(1 - smooth(pinEnd - 20, pinEnd + 80, scrollY)); }
     draw(now);
     if (!drawn) { drawn = true; document.documentElement.classList.add("field-on"); }
     if (!calm.matches && visible && !document.hidden) raf = requestAnimationFrame(frame);

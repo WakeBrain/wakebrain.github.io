@@ -160,7 +160,7 @@ html:not(.js) .replay { display: none; }
 /* desktop with motion: one fixed field under the hero and a pinned story */
 @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
   .js .field { position: fixed; height: 100vh; -webkit-mask-image: none; mask-image: none; }
-  .js .story { background: none; padding: 0; height: 400vh; }
+  .js .story { background: none; padding: 0; height: 300vh; }
   .js .story-head { position: sticky; top: 76px; z-index: 1; max-width: none; padding: 24px var(--gutter) 0; }
   .js .story-head > * { max-width: var(--container); margin-inline: auto; }
   .js .stage { position: sticky; top: 0; height: 100vh; max-width: none; margin: 0; }
