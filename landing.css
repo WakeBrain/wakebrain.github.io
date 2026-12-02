@@ -23,10 +23,10 @@
 /* hero: comp A's frame. Copy centred, the window rises from the lower third and the fold crops it, the sun sits behind its top edge. */
 .hero { position: relative; z-index: 1; overflow: clip; height: max(760px, 100svh); padding: clamp(100px, 13vh, 120px) var(--gutter) 0; display: flex; flex-direction: column; }
 .hero-copy { position: relative; z-index: 3; max-width: 1000px; margin: 0 auto; text-align: center; }
-h1 { font-size: clamp(3rem, min(5vw, 8.8vh) + 0.5rem, 6rem); line-height: 1; font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0; }
+h1 { font-size: clamp(3rem, min(5vw, 8.8vh) + 0.5rem, 6rem); line-height: 1; }
 .h-lead { display: block; color: var(--color-ink); }
 .h-rest { color: var(--warm-light); }
-.kern { letter-spacing: 0.1em; }
+.kern { letter-spacing: 0.06em; }
 .lede { margin: 22px auto 0; max-width: 36em; font-size: clamp(1.0625rem, 0.4vw + 0.95rem, 1.25rem); line-height: 1.5; color: var(--color-ink-2); }
 .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
 .who { margin: 16px auto 0; max-width: 60em; font-size: 0.9375rem; line-height: 1.55; color: var(--color-ink-2); }
@@ -203,7 +203,7 @@ html:not(.js) .replay { display: none; }
     background: oklch(15.5% 0.032 195); border: 1px solid var(--color-rule); box-shadow: var(--hi), var(--shadow-sheet); }
   .nav nav.open { display: flex; }
   .nav nav a { border-radius: var(--radius-key); font-size: 1rem; }
-  .nav .btn.small { margin-left: auto; }
+  .nav .btn.small { margin-left: auto; min-height: 44px; }
   .menu-btn { display: grid; }
   .hero { padding-top: 100px; }
   .hero-copy { text-align: left; }

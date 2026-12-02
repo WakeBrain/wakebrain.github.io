@@ -357,7 +357,9 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 0 .3
   .td-meta { grid-column: 1 / -1; }
   .td-hand { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin: 6px 0 2px 34px; }
   .mm-keys .chip, .try-bar .btn, .log-copy { min-height: 44px; }
-  :is(.pm-list, .wk-row dd, .num, .fine, .qs, .owe-more, .cost, .foot-contact) a { padding-block: 12px; }
+  :is(.pm-list, .wk-row dd, .num, .fine, .qs, .owe-more, .cost, .foot-contact, .needs dd) a { padding-block: 13px; }
+  .w-field { gap: 0; }
+  .w-field label { display: flex; align-items: center; min-height: 44px; }
   .flowmap svg { display: none; }
   .flowmap { padding: 14px; }
   .flow { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }

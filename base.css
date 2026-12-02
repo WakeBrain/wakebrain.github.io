@@ -7,6 +7,7 @@ body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 b, strong { font-weight: var(--weight-strong); }
 h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-variation-settings: var(--display-vary); font-synthesis: none; letter-spacing: var(--tracking-display); word-spacing: var(--word-display); line-height: 1.02; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+html :is(h1, h2, h3, .foot-h, .price, .num b, .today-h b) { font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
 h3 { font-family: var(--font-body); font-weight: 600; font-variation-settings: normal; letter-spacing: -0.01em; word-spacing: normal; line-height: 1.25; }
 code, pre, kbd { font-family: var(--font-mono); font-stretch: var(--mono-stretch); }
 p, figure, pre, ol, ul, dl, dd { margin: 0; }
