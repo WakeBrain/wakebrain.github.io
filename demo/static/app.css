@@ -62,6 +62,8 @@ a:hover { text-decoration-thickness: 2px; }
 b, strong { font-weight: var(--weight-strong); }
 h3 { letter-spacing: -0.005em; line-height: 1.3; }
 :is(.hello h1, .head h1, .notes-page h1, .rv-reset h1, main.ended h1, .reader h1:not(.prose *), body.today .hello + .now h2, .pv-count b) { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); word-spacing: var(--display-words); font-optical-sizing: auto; font-variation-settings: var(--display-opsz); line-height: 1.02; }
+@media (min-width: 1100px) { :is(.hello h1, .head h1, .notes-page h1, .rv-reset h1, main.ended h1, .reader h1:not(.prose *)) { --display-weight: 445; } }
+.pv-count b { --display-weight: 445; }
 .as-is, .prose :is(h1, h2, h3, h4) { text-transform: none; }
 [tabindex="-1"]:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

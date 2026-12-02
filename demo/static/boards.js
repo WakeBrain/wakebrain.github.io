@@ -103,9 +103,16 @@
   function start() {
     const cards = session.canvas.nodes.filter(n => n.type !== 'group').sort((a, b) => a.y - b.y || a.x - b.x);
     if (!cards.length) return fit();
-    const top = editor.querySelector('.bd-toolbar').offsetHeight + 24;
-    camera = {z: 1, x: 12 - cards[0].x, y: top - cards[0].y};
+    const c = cards[0], bar = editor.querySelector('.bd-toolbar'), top = bar.offsetTop + bar.offsetHeight + 16;
+    const around = session.canvas.nodes.filter(g => g.type === 'group' && g.x <= c.x && g.y <= c.y && g.x + g.width >= c.x + c.width && g.y + g.height >= c.y + c.height);
+    camera = {z: 1, x: 12 - Math.min(c.x, ...around.map(g => g.x)), y: top - Math.min(c.y, ...around.map(g => g.y))};
     transform();
+  }
+  function dropHelp(help = editor.querySelector('.bd-help')) {
+    if (!help?.isConnected || help.leaving) return;
+    help.leaving = true;
+    if (reduced) { help.remove(); return; }
+    help.animate([{opacity: 1}, {opacity: 0}], {duration: 400, easing: 'ease-out', fill: 'forwards'}).finished.then(() => help.remove());
   }
   function transform() {
     layer.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.z})`;
@@ -182,6 +189,7 @@
         await flush(); await post('delete', {slug: session.slug}); session = null; go('boards');
       }));
     editor.append(stage, bar, el('div', 'bd-help', narrow() ? 'Drag with one finger to move around. Double-tap a card to edit it. Fit shows the whole board.' : 'Double-click to add or edit. Drag to move, scroll to pan, Ctrl+scroll to zoom. Delete removes the selection.'));
+    if (narrow()) { const help = editor.lastElementChild; setTimeout(() => dropHelp(help), 4000); }
     stage.addEventListener('wheel', e => {
       if (editable(e.target) || e.target.closest('.bd-content') && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
@@ -319,7 +327,6 @@
     if (card && e.pointerType === 'touch' && !e.target.closest('.bd-port, .bd-resize')) {
       select(card.dataset.node);
       gesture = {type: 'pan', x: e.clientX, y: e.clientY, nx: camera.x, ny: camera.y, capture: stage};
-      editor.querySelector('.bd-help')?.remove();
       stage.setPointerCapture(e.pointerId);
       return;
     }
@@ -339,7 +346,7 @@
     const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
     if (!gesture.moved && Math.hypot(dx, dy) < 3) return;
     gesture.moved = true;
-    if (gesture.type === 'pan') { camera.x = gesture.nx + dx; camera.y = gesture.ny + dy; transform(); return; }
+    if (gesture.type === 'pan') { camera.x = gesture.nx + dx; camera.y = gesture.ny + dy; transform(); if (narrow()) dropHelp(); return; }
     if (gesture.type === 'connect') { gesture.end = point(e.clientX, e.clientY); drawEdges(); return; }
     const node = session.canvas.nodes.find(n => n.id === gesture.id);
     if (gesture.type === 'move') { node.x = gesture.nx + dx / camera.z; node.y = gesture.ny + dy / camera.z; }

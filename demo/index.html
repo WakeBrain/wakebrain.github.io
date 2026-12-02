@@ -384,7 +384,8 @@ const unhide = ids => { ids.forEach(id => { gone.delete(id); restored.delete(id)
 let queued = [], sendTimer = 0, sending = 0, undoText = "", errText = "", noticeTimer = 0, heroLock = 0;
 const openLoops = () => (brain?.loops || []).filter(l => !gone.has(l.id));
 const mine = () => openLoops().filter(l => l.who !== "agent");
-const tally = (loops = openLoops()) => { const you = loops.filter(l => l.who !== "agent").length, agents = loops.length - you; return { you, agents, yours: agents ? `${you} for you` : plural(you, "open to-do"), theirs: agents ? `${agents} with your agents` : "" }; };
+// once the vault hands work to agents, the words stay "for you, with your agents" even when their lane empties
+const tally = (loops = openLoops()) => { const you = loops.filter(l => l.who !== "agent").length, agents = loops.length - you, lane = agents || (brain?.loops || []).some(l => l.who === "agent"); return { you, agents, yours: lane ? `${you} for you` : plural(you, "open to-do"), theirs: agents ? `${agents} with your agents` : lane ? "none with your agents" : "" }; };
 const leftLine = (loops, lead) => { const t = tally(loops); return t.you ? `${lead} ${[t.yours, t.theirs].filter(Boolean).join(", ")}.` : `That was the last one for you.${t.agents ? ` ${t.theirs[0].toUpperCase() + t.theirs.slice(1)}.` : ""}`; };
 const rowsOf = id => document.querySelectorAll(`.loop[data-id="${CSS.escape(id)}"]`);
 
@@ -410,7 +411,7 @@ function closeLoops(loops, { rerender = false } = {}) {
   rows.forEach(n => leave(n, t0));
   next?.focus();
   counts(); recount();
-  say(leftLine(openLoops(), first ? "First one down." : `Closed${queued.length > 1 ? " " + queued.length : ""}.`), true);
+  say(leftLine(openLoops(), first && ids.length === 1 ? "First one down." : `Closed${queued.length > 1 ? " " + queued.length : ""}.`), true);
   if (rerender || !mine().length) keep(".hello", document.querySelector(".hello"));
   clearTimeout(sendTimer); sendTimer = setTimeout(flush, UNDO_MS);
   requestAnimationFrame(() => performance.measure("tick-to-paint", { start: t0 }));
@@ -1063,7 +1064,7 @@ function renderMapUI() {
   const files = graph.nodes.filter(n => n.id.startsWith("f:")).length;
   const hot = graph.nodes.filter(n => n.heat >= 0.8 && n.g !== "projects").length;
   loadNotes(60000).catch(() => {});
-  const reset = el("button", "btn", "Reset view"); reset.type = "button"; reset.onclick = resetMap;
+  const reset = el("button", "btn", "Reset view"); reset.type = "button"; reset.onclick = () => { resetMap(); $("sky").focus({ preventScroll: true }); };
   $("mapstats").replaceChildren(el("span", "maplegend", `${plural(files, "note")}, ${plural(graph.links.length, "link")}. A bigger dot has more links, a fainter one is older, and an amber dot was touched today (${hot}). `),
     reset, el("span", "maphint", " Scroll or + − to zoom, drag or arrow keys to move."));
   const legend = $("legend"); legend.replaceChildren();
