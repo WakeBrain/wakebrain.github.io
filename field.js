@@ -1,0 +1,310 @@
+// The map field: one canvas behind the hero and the story. Notes in five projects; what changed today is lit.
+(() => {
+  const canvas = document.getElementById("field");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 900px)");
+  const $ = (s) => document.querySelector(s);
+  const mapEl = canvas.parentElement, hero = $(".hero"), anchor = $("#anchor"), story = $("#story") || $("#app"), stage = $("#stage"), steps = $(".stage .steps");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const ease = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const T = { s1: 600, beam: 700, bloom: 1650, cbeam: 4650, cbloom: 5350 };
+
+  // world: the "Pricing page" note in checkout is at 0,0
+  let seed = 11;
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const projects = [
+    { name: "checkout", x: -10, y: 0, r: 120, n: 58, lit: 4, lab: [-60, -92] },
+    { name: "invoicer", x: -330, y: 20, r: 100, n: 46, lit: 1 },
+    { name: "website", x: 380, y: -480, r: 115, n: 50, lit: 0, lab: [-30, 95] },
+    { name: "dotfiles", x: 330, y: 40, r: 85, n: 34, lit: 1 },
+    { name: "field-notes", x: 300, y: -210, r: 95, n: 40, lit: 1 },
+  ];
+  const P = Object.fromEntries(projects.map((p) => [p.name, p]));
+  const notes = [];
+  for (const p of projects) {
+    for (let i = 0; i < p.n; i++) {
+      const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 0.7) * p.r, roll = rnd();
+      notes.push({ p, x: p.x + Math.cos(a) * d * 1.3, y: p.y + Math.sin(a) * d * 0.85, layer: roll < 0.2 ? 0 : roll < 0.9 ? 1 : 2, size: 1 + rnd() * 1.6, lit: 0, ph: rnd() * 6.28 });
+    }
+    const mids = notes.filter((n) => n.p === p && n.layer === 1);
+    for (let i = 0; i < p.lit; i++) mids[(i * 7 + 3) % mids.length].lit = 0.6 + rnd() * 0.4;
+  }
+  for (let i = 0; i < 48; i++) notes.push({ p: null, x: -900 + rnd() * 1700, y: -800 + rnd() * 1200, layer: 0, size: 0.7 + rnd(), lit: 0, ph: rnd() * 6.28 });
+  const add = (id, p, x, y) => { const n = { id, p, x, y, layer: 1, size: 2.6, lit: 0, ph: 0 }; notes.push(n); return n; };
+  const pricing = add("pricing", P.checkout, 0, 0);
+  const promise = add("promise", P.website, 350, -500);
+  const inv = add("inv", P.invoicer, -300, 0);
+  const agent = { x: -250, y: -180 };
+
+  const links = [];
+  for (const p of projects) {
+    const mids = notes.filter((n) => n.p === p && n.layer === 1);
+    for (const a of mids) {
+      const near = mids.filter((b) => b !== a).sort((b, c) => Math.hypot(b.x - a.x, b.y - a.y) - Math.hypot(c.x - a.x, c.y - a.y)).slice(0, 2);
+      for (const b of near) if (!links.some((l) => l[0] === b && l[1] === a)) links.push([a, b]);
+    }
+  }
+  const nbrs = new Set(links.filter((l) => l[0] === pricing || l[1] === pricing).flat());
+  nbrs.delete(pricing);
+  const cross = [[P.checkout, P["field-notes"]], [P.checkout, P.invoicer], [P["field-notes"], P.website], [P.checkout, P.dotfiles]];
+
+  const sprite = (rgb, stops, size = 128) => {
+    const c = document.createElement("canvas"); c.width = c.height = size;
+    const g = c.getContext("2d"), h = size / 2, gr = g.createRadialGradient(h, h, 0, h, h, h);
+    for (const [o, a] of stops) gr.addColorStop(o, typeof a === "string" ? a : `rgba(${rgb},${a})`);
+    g.fillStyle = gr; g.fillRect(0, 0, size, size); return c;
+  };
+  const soft = [[0, 1], [0.2, 0.55], [0.5, 0.14], [1, 0]];
+  const S = {
+    warm: sprite("255,178,69", soft), cool: sprite("107,235,209", soft), pale: sprite("190,223,225", soft),
+    core: sprite("255,236,200", [[0, 1], [0.3, 0.6], [1, 0]]),
+    disc: sprite("170,215,220", [[0, 0.55], [0.6, 0.42], [0.8, 0.12], [1, 0]]),
+    sun: sprite("", [[0, "rgba(255,216,128,0.95)"], [0.1, "rgba(250,182,72,0.85)"], [0.24, "rgba(236,140,52,0.6)"], [0.4, "rgba(196,96,42,0.36)"], [0.56, "rgba(140,66,38,0.2)"], [0.74, "rgba(60,40,32,0.08)"], [1, "rgba(20,40,40,0)"]], 512),
+    mass: sprite("", [[0, "rgba(255,190,110,0.5)"], [0.18, "rgba(225,170,100,0.3)"], [0.45, "rgba(40,165,160,0.16)"], [0.75, "rgba(25,120,125,0.05)"], [1, "rgba(20,90,100,0)"]], 256),
+  };
+  const blit = (img, x, y, s, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(img, x - s / 2, y - s / 2, s, s); };
+
+  let sun = null, W = 0, H = 0, dpr = 1, mode = "", heroCam = null, pinStart = 0, pinEnd = 1, col = null, t0 = -1;
+  const pinned = () => !calm.matches && wide.matches && document.documentElement.classList.contains("js");
+  function measure() {
+    mode = pinned() ? "pin" : "flow";
+    mapEl.style.height = mode === "flow" ? hero.offsetHeight + "px" : "";
+    W = mapEl.clientWidth; H = mapEl.clientHeight;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const r = anchor.getBoundingClientRect();
+    heroCam = { x: 0, y: 0, z: 1, ax: r.left, ay: r.top + scrollY, gx: P.checkout.x, gy: P.checkout.y, gs: 0.55 };
+    const wr = $(".win").getBoundingClientRect();
+    sun = { x: wr.left + wr.width * (wide.matches ? 0.56 : 0.5), y: wr.top + scrollY + (wide.matches ? 30 : wr.height * 0.72), w: Math.min(1100, W * 0.95) };
+    const head = story.querySelector(".story-head");
+    pinStart = story.offsetTop + head.offsetHeight;
+    pinEnd = story.offsetTop + story.offsetHeight - innerHeight;
+    if (steps && mode === "pin") { const sr = steps.getBoundingClientRect(); col = { l: sr.left - 8, r: sr.right + 8, t: H / 2 - sr.height * 0.44 - 8, b: H / 2 + sr.height * 0.56 + 8 }; } else col = null;
+    layoutBeams();
+  }
+  const cams = () => [
+    { x: promise.x - 40, y: promise.y + 40, z: 1.05, ax: W * 0.64, ay: H * 0.44, gx: P.website.x, gy: P.website.y, gs: 1 },
+    { x: pricing.x - 70, y: pricing.y + 30, z: 1.05, ax: W * 0.64, ay: H * 0.42, gx: P.checkout.x, gy: P.checkout.y, gs: 1 },
+    { x: (promise.x + pricing.x) / 2, y: (promise.y + pricing.y) / 2, z: 0.62, ax: W * 0.66, ay: H * 0.44, gx: promise.x - 60, gy: promise.y + 80, gs: 1 },
+  ];
+  const mix = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
+  const camAt = (sy) => ({ ...heroCam, ay: heroCam.ay - sy });
+  const project = (n, cam, f = 1) => ({ x: cam.ax + (n.x - cam.x) * cam.z * f, y: cam.ay + (n.y - cam.y) * cam.z * f });
+  const F = [0.8, 1, 1.22];
+  const jobT = () => (t0 < 0 ? Infinity : performance.now() - t0);
+
+  // svg beams from the agent chips into the map
+  const svgNS = "http://www.w3.org/2000/svg", beams = {};
+  function buildBeam(g, d) {
+    g.innerHTML = "";
+    const mk = (cls, attrs, tag = "path") => { const e = document.createElementNS(svgNS, tag); e.setAttribute("class", cls); for (const k in attrs) e.setAttribute(k, attrs[k]); g.appendChild(e); return e; };
+    const base = mk("base", { d });
+    const segs = [[260, 0.1, 3], [170, 0.16, 2.4], [100, 0.26, 2], [50, 0.5, 1.8], [18, 1, 1.8]].map(([len, op, w]) => { const e = mk("seg", { d, "stroke-opacity": op, "stroke-width": w }); e._len = len; return e; });
+    const halo = mk("halo", { r: 14, cx: -99, cy: -99 }, "circle"), head = mk("head", { r: 3.2, cx: -99, cy: -99 }, "circle");
+    return { g, base, segs, halo, head, L: base.getTotalLength() };
+  }
+  const curve = (x1, y1, x2, y2, bend) => `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(x1 + bend).toFixed(1)} ${(y2 - 20).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  function layoutBeams() {
+    const box = $("#beams"); if (!box || getComputedStyle(box).display === "none") { beams.claude = beams.codex = null; return; }
+    const jr = box.getBoundingClientRect(), c1 = $(".term.claude").getBoundingClientRect(), c2 = $(".term.codex").getBoundingClientRect(), a = anchor.getBoundingClientRect();
+    const ip = project(inv, camAt(scrollY));
+    beams.claude = buildBeam($("#beam-claude"), curve((c1.left + c1.right) / 2 - jr.left, c1.bottom - jr.top - 2, a.left - jr.left, a.top - jr.top, -30));
+    beams.codex = buildBeam($("#beam-codex"), curve(c2.left - jr.left + 2, c2.top + 22 - jr.top, ip.x - jr.left, ip.y - jr.top, -40));
+  }
+  function drawBeam(b, p, fade) {
+    if (!b) return;
+    b.g.style.opacity = p <= 0 ? 0 : 1 - fade;
+    if (p <= 0 || fade >= 1) return;
+    const h = ease(p) * b.L;
+    for (const s of b.segs) { s.setAttribute("stroke-dasharray", `${s._len} ${b.L * 2}`); s.setAttribute("stroke-dashoffset", (s._len - h).toFixed(1)); }
+    const pt = b.base.getPointAtLength(h);
+    for (const c of [b.head, b.halo]) { c.setAttribute("cx", pt.x.toFixed(1)); c.setAttribute("cy", pt.y.toFixed(1)); }
+  }
+
+  function state() {
+    const sy = mode === "pin" ? scrollY : 0, t = jobT();
+    const st = { cam: camAt(sy), s: -1, pricingAlpha: 1, pricingLit: smooth(T.bloom, T.bloom + 400, t), invLit: smooth(T.cbloom, T.cbloom + 400, t), story: 0 };
+    st.boost = t === Infinity ? 0 : smooth(T.bloom, T.bloom + 300, t) * (1 - smooth(T.bloom + 700, T.bloom + 2400, t));
+    if (mode !== "pin") return st;
+    const [c1, c2, c3] = cams();
+    if (sy < pinStart) {
+      const u = sy / pinStart, b = smooth(0.3, 1, u);
+      st.cam = mix(camAt(sy), c1, b);
+      st.pricingAlpha = 1 - smooth(0.55, 0.9, u);
+      st.story = smooth(0.5, 1, u);
+      return st;
+    }
+    const s = clamp((sy - pinStart) / Math.max(1, pinEnd - pinStart));
+    st.s = s; st.story = 1;
+    st.cam = s < 0.28 ? c1 : s < 0.4 ? mix(c1, c2, smooth(0.28, 0.4, s)) : s < 0.6 ? c2 : s < 0.74 ? mix(c2, c3, smooth(0.6, 0.74, s)) : c3;
+    st.pricingAlpha = smooth(0.47, 0.5, s);
+    st.pricingLit = smooth(0.48, 0.52, s);
+    st.boost = smooth(0.48, 0.51, s) * (1 - smooth(0.54, 0.6, s));
+    st.ring = smooth(0.02, 0.09, s);
+    st.ringFill = smooth(0.84, 0.88, s);
+    st.beam = clamp((s - 0.41) / 0.07);
+    st.beamFade = smooth(0.5, 0.56, s);
+    st.commit = smooth(0.48, 0.51, s);
+    st.thread = smooth(0.75, 0.85, s);
+    return st;
+  }
+
+  const inCol = (x, y, w, h) => col && x + w > col.l && x < col.r && y + h > col.t && y < col.b;
+  function label(text, x, y, font, color, st) {
+    ctx.font = font; const w = ctx.measureText(text).width;
+    if (x < 8 || x + w > W - 8 || y < 84 || y > H - 8) return;
+    if (st.story > 0.5 && inCol(x, y - 8, w, 16)) return;
+    ctx.shadowColor = "rgba(4,18,20,0.95)"; ctx.shadowBlur = 8; ctx.fillStyle = color;
+    ctx.fillText(text, x, y); ctx.fillText(text, x, y); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+  }
+
+  function draw(now) {
+    const st = state(), cam = st.cam, time = calm.matches ? 0 : now / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const sy = mode === "pin" ? scrollY : 0, sunA = 1 - st.story;
+    if (sun && sunA > 0.01) { ctx.globalAlpha = sunA; ctx.drawImage(S.sun, sun.x - sun.w / 2, sun.y - sy - sun.w * 0.3, sun.w, sun.w * 0.6); }
+    ctx.globalCompositeOperation = "lighter";
+    const g = project({ x: cam.gx, y: cam.gy }, cam);
+    blit(S.mass, g.x, g.y, lerp(460, Math.max(760, 1300 * cam.z), st.story), cam.gs * (0.8 + 0.25 * st.pricingLit));
+
+    const drift = (layer, ph) => (layer === 1 ? [0, 0] : [Math.sin(time * 0.05 + ph) * (layer ? 9 : 5), Math.cos(time * 0.04 + ph) * (layer ? 7 : 4)]);
+    const pos = new Map();
+    for (const n of notes) { const p = project(n, cam, F[n.layer]), d = drift(n.layer, n.ph); p.x += d[0]; p.y += d[1]; pos.set(n, p); }
+    const on = (p, m = 80) => p.x > -m && p.x < W + m && p.y > -m && p.y < H + m;
+
+    for (const n of notes) if (n.layer === 0) { const p = pos.get(n); if (on(p)) blit(S.pale, p.x, p.y, (5 + n.size * 3) * cam.z, 0.24); }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.lineWidth = 1;
+    for (const [a, b] of links) {
+      const pa = pos.get(a), pb = pos.get(b); if (!on(pa) && !on(pb)) continue;
+      const hot = a === pricing || b === pricing ? st.pricingAlpha : 0, nb = nbrs.has(a) || nbrs.has(b) ? st.boost : 0;
+      ctx.strokeStyle = hot ? `rgba(255,190,100,${(0.14 + 0.4 * st.pricingLit) * hot})` : `rgba(160,215,215,${0.16 + nb * 0.3})`;
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+    }
+    ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(160,215,215,0.1)";
+    for (const [a, b] of cross) { const pa = project(a, cam), pb = project(b, cam); ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
+    ctx.setLineDash([]);
+
+    ctx.globalCompositeOperation = "lighter";
+    for (const n of notes) {
+      if (n.layer !== 1) continue;
+      const p = pos.get(n); if (!on(p)) continue;
+      let alpha = 1, lit = n.lit;
+      const boost = nbrs.has(n) ? st.boost : 0;
+      if (n === pricing) { alpha = st.pricingAlpha; lit = st.pricingLit; }
+      if (n === inv) lit = Math.max(n.lit, st.invLit);
+      if (n === promise) { lit = 0; alpha = 0.9; }
+      const z = Math.max(0.7, cam.z);
+      if (lit > 0) { blit(S.warm, p.x, p.y, (n === pricing ? 80 + 40 * st.boost : 22 + lit * 30) * z, lit * alpha * 0.95); blit(S.core, p.x, p.y, 12 * z, lit * alpha); }
+      if (boost > 0) blit(S.warm, p.x, p.y, 30, boost * 0.7);
+      ctx.globalAlpha = alpha * (0.62 + 0.38 * Math.max(lit, boost));
+      ctx.fillStyle = lit > 0.3 ? "rgb(255,226,170)" : "rgb(200,230,230)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.9, n.size * cam.z), 0, 6.283); ctx.fill();
+    }
+    for (const n of notes) if (n.layer === 2) { const p = pos.get(n); if (on(p, 120)) blit(S.disc, p.x, p.y, (24 + n.size * 20) * cam.z, n.lit ? 0.2 : 0.1); }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.textBaseline = "middle";
+    for (const p of projects) {
+      const c = project(p, cam);
+      if (!on(c, 20)) continue;
+      ctx.globalAlpha = 1; ctx.fillStyle = "rgb(240,246,242)";
+      ctx.beginPath(); ctx.arc(c.x, c.y, 4.5 * Math.max(0.75, cam.z), 0, 6.283); ctx.fill();
+      ctx.strokeStyle = "rgba(15,40,42,0.9)"; ctx.lineWidth = 2; ctx.stroke();
+      const lx = p.lab ? c.x + p.lab[0] * cam.z : c.x + 10, ly = p.lab ? c.y + p.lab[1] * cam.z : c.y - 14;
+      label(p.name, lx, ly, '600 13px Geist, system-ui, sans-serif', "rgba(232,242,238,0.95)", st);
+    }
+    if (st.s < 0 && st.pricingLit > 0.2) {
+      const pp = pos.get(pricing); ctx.globalAlpha = st.pricingLit * st.pricingAlpha;
+      label("Pricing page", pp.x + 14, pp.y - 14, '500 12px "Geist Mono", monospace', "rgb(255,214,150)", st);
+    }
+    if (st.s >= 0) marks(st, pos, cam);
+    ctx.globalAlpha = 1;
+    beamsFrame();
+  }
+
+  function marks(st, pos, cam) {
+    const pr = pos.get(promise), pp = pos.get(pricing), mono = '500 12px "Geist Mono", monospace';
+    if (st.thread > 0) {
+      const mx = (pr.x + pp.x) / 2 - 80, my = (pr.y + pp.y) / 2 - 40, N = 60, upto = Math.round(N * st.thread);
+      const at = (i) => { const t = i / N, a = 1 - t; return [a * a * pr.x + 2 * a * t * mx + t * t * pp.x, a * a * pr.y + 2 * a * t * my + t * t * pp.y]; };
+      ctx.globalCompositeOperation = "lighter";
+      for (const [w, al] of [[6, 0.14], [1.8, 0.95]]) {
+        ctx.lineWidth = w; ctx.strokeStyle = `rgba(255,186,90,${al})`; ctx.globalAlpha = 1;
+        ctx.beginPath(); for (let i = 0; i <= upto; i++) { const [x, y] = at(i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      }
+      if (st.thread < 1) { const [x, y] = at(upto); blit(S.warm, x, y, 46, 1); blit(S.core, x, y, 12, 1); }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (st.ring > 0) {
+      const R = 11 * st.ring;
+      if (st.ringFill > 0) { ctx.globalCompositeOperation = "lighter"; blit(S.warm, pr.x, pr.y, 80 * st.ringFill, st.ringFill); ctx.globalCompositeOperation = "source-over"; }
+      ctx.globalAlpha = st.ring; ctx.lineWidth = 2; ctx.strokeStyle = "rgb(255,186,90)";
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, R, 0, 6.283); ctx.stroke();
+      if (st.ringFill > 0) { ctx.globalAlpha = st.ringFill; ctx.fillStyle = "rgb(255,196,110)"; ctx.beginPath(); ctx.arc(pr.x, pr.y, R - 1, 0, 6.283); ctx.fill(); }
+      ctx.globalAlpha = st.ring;
+      label("to-do · Add the pricing page", pr.x + 20, pr.y, mono, "rgb(240,248,246)", st);
+    }
+    const ag = project(agent, cam), agA = smooth(0.32, 0.4, st.s) * (1 - smooth(0.68, 0.74, st.s));
+    if (agA > 0) {
+      ctx.globalAlpha = agA; ctx.fillStyle = "rgb(255,178,69)";
+      ctx.beginPath(); ctx.moveTo(ag.x, ag.y - 7); ctx.lineTo(ag.x + 7, ag.y); ctx.lineTo(ag.x, ag.y + 7); ctx.lineTo(ag.x - 7, ag.y); ctx.fill();
+      label("claude · checkout · session ended", ag.x - 60, ag.y - 22, mono, "rgb(240,248,246)", st);
+    }
+    if (st.beam > 0 && st.beamFade < 1) {
+      ctx.globalCompositeOperation = "lighter";
+      const mx = (ag.x + pp.x) / 2, my = Math.min(ag.y, pp.y) - 70;
+      const at = (t) => { const a = 1 - t; return [a * a * ag.x + 2 * a * t * mx + t * t * pp.x, a * a * ag.y + 2 * a * t * my + t * t * pp.y]; };
+      const head = ease(st.beam), k = 1 - st.beamFade;
+      for (let i = 0; i < 26; i++) { const t = head - i * 0.014; if (t < 0) break; const [x, y] = at(t); blit(S.warm, x, y, 18 - i * 0.5, k * (1 - i / 26) * 0.8); }
+      const [hx, hy] = at(head); blit(S.core, hx, hy, 16, k);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (st.commit > 0) {
+      const cx = pp.x + 26, cy = pp.y + 22;
+      ctx.globalAlpha = st.commit; ctx.strokeStyle = "rgba(255,186,90,0.55)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.fillStyle = "rgb(255,220,160)"; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 6.283); ctx.fill();
+      label("commit 4f2a91c", cx + 10, cy + 1, mono, "rgb(240,248,246)", st);
+      ctx.font = mono;
+      label("Pricing page", pp.x - 14 - ctx.measureText("Pricing page").width, pp.y - 16, mono, "rgb(255,214,150)", st);
+    }
+  }
+
+  function beamsFrame() {
+    const t = jobT();
+    if (t === Infinity) { for (const b of [beams.claude, beams.codex]) if (b) b.g.style.opacity = 0; return; }
+    drawBeam(beams.claude, (t - T.beam) / (T.bloom - T.beam), smooth(T.bloom + 100, T.bloom + 900, t));
+    drawBeam(beams.codex, (t - T.cbeam) / (T.cbloom - T.cbeam), smooth(T.cbloom + 100, T.cbloom + 900, t));
+  }
+
+  let raf = 0, visible = true, lastStep = "";
+  function frame(now) {
+    raf = 0;
+    if (!heroCam) return;
+    if (mode === "pin" && stage) {
+      const s = clamp((scrollY - pinStart) / Math.max(1, pinEnd - pinStart)), step = s < 0.34 ? "1" : s < 0.68 ? "2" : "3";
+      if (step !== lastStep) { stage.dataset.step = step; lastStep = step; }
+    }
+    if (mode === "pin") mapEl.style.opacity = String(1 - smooth(pinEnd, pinEnd + H * 0.7, scrollY));
+    draw(now);
+    if (!calm.matches && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+  const io = new IntersectionObserver((es) => { for (const e of es) e.target._in = e.isIntersecting; visible = !!(hero._in || story._in); if (mode === "pin" && !visible) mapEl.style.opacity = "0"; if (visible) wake(); });
+  io.observe(hero); io.observe(story);
+  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("wake:play", (e) => { t0 = calm.matches ? -1 : e.detail; wake(); });
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { measure(); wake(); }, 120); });
+  for (const m of [calm, wide]) m.addEventListener("change", () => { measure(); wake(); });
+  const start = () => requestAnimationFrame(() => { measure(); wake(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  window.wakeField = { measure };
+})();

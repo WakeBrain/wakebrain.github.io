@@ -36,70 +36,116 @@
 </head>
 <body class="landing">
 <a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><canvas id="field"></canvas></div>
+
 <header class="nav">
   <div class="nav-in">
-    <a class="mark" href="./">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="m-line" d="M5 17 12 5l7 10Z"/><circle class="m-cold" cx="5" cy="17" r="2.4"/><circle class="m-hot" cx="12" cy="5" r="2.4"/><circle class="m-cold" cx="19" cy="15" r="2.4"/></svg>
-      Wake
+    <a class="mark" href="./" aria-label="Wake, home">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="oklch(24% 0.04 190)"/><path d="M5 17 12 5l7 10Z" fill="none" stroke="oklch(95.5% 0.012 92)" stroke-width="1.2"/><circle cx="5" cy="17" r="2.4" fill="oklch(95.5% 0.012 92)"/><circle cx="12" cy="5" r="2.4" fill="oklch(80% 0.165 78)"/><circle cx="19" cy="15" r="2.4" fill="oklch(95.5% 0.012 92)"/></svg>
+      <span>Wake</span>
     </a>
-    <nav aria-label="Page">
-      <a href="demo/">Demo</a>
-      <a href="guides/">Guides</a>
-      <a href="#works">Integrations</a>
+    <nav aria-label="Page" id="nav-links">
+      <a href="demo/" data-demo>Demo</a>
+      <a href="#app">How it works</a>
+      <a href="#privacy">Privacy</a>
       <a href="#pricing">Pricing</a>
+      <a href="guides/">Guides</a>
     </nav>
-    <a class="btn small" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+    <a class="btn small quiet" id="nav-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links"><span class="visually-hidden">Menu</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-h">
-    <div class="hero-text">
-      <h1 id="hero-h">The handoff you forget to write</h1>
-      <p class="hero-lede">Wake writes it when a Claude Code or Codex session ends. The next session in that repo starts with it. When a session's note closes an agent's to&#8209;do, it needs a commit from that session.</p>
-      <div class="acts" id="hero-acts"><a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a><a class="btn" href="demo/">Try the demo</a></div>
-      <p class="hero-note">$59 once. Needs a Mac and Claude Code or Codex. The demo runs in your browser on invented notes.</p>
-    </div>
-    <div class="hero-work">
-      <figure class="work">
-        <article class="sheet on-sheet hnote" aria-label="The handoff note and the closed to-do, in the vault files">
-          <p class="path"><code>~/Brain/projects/checkout.md</code></p>
-          <pre class="md"><span class="k">###</span> 2026-11-25 16:40 · claude · Pricing page [[checkout]]
-Added the pricing page and linked it from the nav and the checkout.
-<span class="k">- decision:</span> Show prices with tax included, so the number on the page is the number at checkout
-<span class="k">- open:</span> Add the VAT number to the page footer</pre>
-          <p class="path"><code>~/Brain/done.md</code></p>
-          <pre class="md">- 2026-11-25 Add the pricing page: closed by session Pricing page (promised 2026-11-23 in website, done in checkout, session s-3c1f, commit <code class="hash">4f2a91c</code>)</pre>
-        </article>
-        <div class="sheet on-sheet closed" aria-label="The agent's to-do it closed">
-          <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span>
-          <p class="t">Add the pricing page</p>
-          <p class="who">With your agents, promised Mon in website</p>
-          <p class="rc">Done Wed in checkout, session “Pricing page”, commit <code class="hash">4f2a91c</code></p>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="hero-in">
+      <div class="hero-copy">
+        <h1 id="hero-h"><span class="h-lead">Handoff notes</span> <span class="h-rest">that write themselves.</span></h1>
+        <p class="lede">When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it.</p>
+        <div class="acts" id="hero-acts">
+          <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+          <a class="btn quiet" href="demo/" data-demo>Try the demo</a>
         </div>
-        <figcaption>An invented example: the note Wake wrote, and the to-do it closed.</figcaption>
-      </figure>
-      <div class="hero-map on-display" aria-hidden="true" hidden><svg id="hero-map"></svg></div>
-      <svg class="thread" aria-hidden="true"><path id="hero-thread"/></svg>
+        <p class="who">A Mac app for developers who work with Claude Code or Codex. $59 once. Your notes stay plain Markdown on your disk.</p>
+      </div>
+
+      <div class="job" id="job" aria-label="An invented example: a session ends, Wake writes the note, ticks the to-do and lights the note on the map">
+        <svg class="beams" id="beams" aria-hidden="true"><g id="beam-claude" class="beam warm"></g><g id="beam-codex" class="beam cool"></g></svg>
+        <div class="chips">
+          <div class="term glass codex">
+            <p class="term-h"><i></i>codex · invoicer</p>
+            <p class="term-b"><span>✓ 41 tests passed</span><span class="t2">session ended</span></p>
+          </div>
+          <div class="term glass claude">
+            <p class="term-h"><i></i>claude · checkout</p>
+            <p class="term-b"><span>✓ committed 4f2a91c</span><span class="t2">session ended</span></p>
+          </div>
+        </div>
+        <article class="note sheet" aria-label="The handoff note Wake wrote">
+          <header class="note-h"><span class="path"><span>~/Brain/projects/</span>checkout.md</span><span class="chip lit">written by Wake</span></header>
+          <div class="vault"><p class="ln" data-i="1"><b>### 2026-11-25 16:40 · claude · Pricing page [[checkout]]</b></p><p class="ln" data-i="2">Added the pricing page and linked it from the nav and the checkout.</p><p class="ln" data-i="3">- decision: Show prices with tax included, so the number on the page is the number at checkout</p><p class="ln" data-i="4">- open: Add the VAT number to the page footer</p></div>
+        </article>
+        <p class="cap"><span>An invented example</span><button type="button" class="replay" id="replay">Play it again</button></p>
+      </div>
+
+      <div class="win-crop">
+        <div class="win" aria-label="The Wake app, Today and the map">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Wake</span></div>
+          <div class="win-body">
+            <div class="today">
+              <p class="today-h"><b>Today</b><span class="mono">Wed 25 Nov</span></p>
+              <p class="group">With your agents</p>
+              <div class="todo sheet">
+                <span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span>
+                <div>
+                  <p class="todo-t">Add the pricing page</p>
+                  <p class="todo-m"><span class="m-before">With your agents, promised Mon in website</span><span class="m-after">Done Wed in checkout, session “Pricing page”, commit <span class="mono">4f2a91c</span></span></p>
+                </div>
+              </div>
+              <p class="slip sheet"><span class="slip-f mono">~/Brain/done.md</span><code>- 2026-11-25 Add the pricing page: closed by session Pricing page (promised 2026-11-23 in website, done in checkout, session s-3c1f, commit 4f2a91c)</code></p>
+            </div>
+            <div class="mappane">
+              <p class="map-key"><span class="dot-lit" aria-hidden="true"></span>Lit = touched today<span class="sep">·</span>size = links</p>
+              <div class="anchor" id="anchor" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="story alt" id="app" aria-labelledby="story-h">
-    <h2 id="story-h">One promise, two repos</h2>
-    <ol class="demo" id="demo">
-      <li><div><h3>Monday, in website</h3><p>You promise your agent the pricing page. Wake writes a to-do.</p></div><p class="todo sheet on-sheet"><span class="tick" aria-hidden="true"></span><span><b>Add the pricing page</b><small>Waiting for a session</small></span></p></li>
-      <li><div><h3>Wednesday, in checkout</h3><p>A session in another repo builds the page and commits it.</p></div><p class="todo sheet on-sheet"><span class="tick" aria-hidden="true"></span><span><b>Add the pricing page</b><small>Committed in checkout, <code class="hash">4f2a91c</code></small></span></p></li>
-      <li><div><h3>Done</h3><p>When that session ends, Wake matches the work to the to-do, ticks it off and writes a receipt.</p></div><p class="todo sheet on-sheet ticked" id="todo"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><b>Add the pricing page</b><small>Done Wed in checkout, by a session</small></span></p></li>
-    </ol>
-    <div class="story-proof">
-      <div>
-        <p class="receipt sheet on-sheet"><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><b>Done: add the pricing page</b> <span>promised Mon in website → done Wed in checkout, session “Pricing page”, commit <code class="hash">4f2a91c</code></span></p>
-        <button type="button" class="replay" id="replay" hidden>Play it again</button>
+  <section class="story" id="app" aria-labelledby="story-h">
+    <header class="story-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="story-h">One promise, two repos</h2>
+    </header>
+    <div class="stage" id="stage" data-step="1">
+      <ol class="steps">
+        <li class="step" data-n="1">
+          <h3>Monday, in website</h3>
+          <p class="say">You promise your agent the pricing page. Wake writes a to-do.</p>
+          <div class="vis"><div class="todo sheet"><span class="tick" aria-hidden="true"></span><div><p class="todo-t">Add the pricing page</p><p class="todo-m">Waiting for a session</p></div></div></div>
+        </li>
+        <li class="step" data-n="2">
+          <h3>Wednesday, in checkout</h3>
+          <p class="say">A session in another repo builds the page and commits it.</p>
+          <div class="vis"><div class="todo sheet"><span class="tick" aria-hidden="true"></span><div><p class="todo-t">Add the pricing page</p><p class="todo-m">Committed in checkout, <span class="mono">4f2a91c</span></p></div></div></div>
+        </li>
+        <li class="step" data-n="3">
+          <h3>Done</h3>
+          <p class="say">When that session ends, Wake matches the work to the to-do, ticks it off and writes a receipt.</p>
+          <p class="rule">When a session’s note closes an agent’s to-do, it needs a commit from that session. You can still close it yourself.</p>
+          <div class="vis"><p class="receipt sheet"><span class="tick on" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span><b>Done: add the pricing page.</b> Promised Mon in website, done Wed in checkout, session “Pricing page”, commit <span class="mono">4f2a91c</span></span></p></div>
+        </li>
+      </ol>
+      <div class="stage-cards" aria-hidden="true">
+        <div class="todo sheet s-todo">
+          <span class="tick"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span>
+          <div><p class="todo-t">Add the pricing page</p><p class="todo-m"><span class="w1">Waiting for a session</span><span class="w2">Committed in checkout, <span class="mono">4f2a91c</span></span><span class="w3">Done Wed in checkout, session “Pricing page”, commit <span class="mono">4f2a91c</span></span></p></div>
+        </div>
+        <p class="receipt sheet s-receipt"><span class="tick on"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span><b>Done: add the pricing page.</b> Promised Mon in website, done Wed in checkout, session “Pricing page”, commit <span class="mono">4f2a91c</span></span></p>
       </div>
-      <figure class="proof">
-        <div class="crop wide"><img data-shot="receipt" src="img/app/pine/receipt.webp" width="1176" height="368" loading="lazy" decoding="async" alt="In the app: two to-dos your agents finished. One was promised in lakeside-portal on 28 Nov and done in tidepool on 1 Dec, with the session that did it. The other was done 30 Nov in tidepool."></div>
-        <figcaption>The same thing in the app. A to-do promised in one project, done in another, with the session that did it.</figcaption>
-      </figure>
     </div>
   </section>
 
