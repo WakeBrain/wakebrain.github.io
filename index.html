@@ -104,128 +104,241 @@ Added the pricing page and linked it from the nav and the checkout.
   </section>
 
 <!-- sections:start -->
-  <section class="tour" aria-labelledby="tour-h">
-    <div class="tour-head">
-      <h2 id="tour-h">One place for what you owe</h2>
-      <div class="theme-pick">
-        <span id="themes-label">Wake comes in light and dark. Try one on the app screens.</span>
-        <span class="themes" role="radiogroup" aria-labelledby="themes-label">
-          <button type="button" role="radio" aria-checked="true" data-set-theme="pine"><i data-theme="pine"></i>Pine</button>
-          <button type="button" role="radio" aria-checked="false" data-set-theme="paper"><i data-theme="paper"></i>Paper</button>
-        </span>
-      </div>
+<section class="sec try" id="try" aria-labelledby="try-h">
+  <header class="sec-head reveal">
+    <h2 id="try-h">Try it. This is the real app.</h2>
+    <p>The real app in your browser, on invented notes. Nothing you do here is saved.</p>
+  </header>
+  <div class="try-win glass">
+    <div class="try-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="mono try-url">Wake demo · invented notes</span>
+      <a class="btn quiet" href="demo/">Open full screen</a>
     </div>
-    <div class="tour-list" role="tablist" aria-label="Screens">
-        <button type="button" role="tab" aria-selected="true" aria-controls="tour-shot" data-shot="today" data-alt="Today: the next to-do, what is coming up and what is with your agents, beside the map of your notes"><b>Today</b><span>What your agents finished, with the receipt. What needs you. What is with your agents.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="map" data-alt="Map: five projects and the notes, people and topics linked to them, with the notes touched today lit" tabindex="-1"><b>Map</b><span>Every note, person and ticket, and how they link.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="inbox" data-alt="Inbox: one idea at a time, with the projects it could go to, and the next ideas under it" tabindex="-1"><b>Inbox</b><span>Catch an idea now. File it to a project later.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="board" data-alt="A board: notes and ideas laid out as cards in a group, joined by arrows" tabindex="-1"><b>Boards</b><span>Lay notes and ideas out on a canvas, then ask about it.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="library" data-alt="Library: every note in the vault, newest first, with a filter for each folder" tabindex="-1"><b>Library</b><span>Every note, with what points to it.</span></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tour-shot" data-shot="decisions" data-alt="Decisions: what was decided, by day, each with its project and the session or meeting it came from" tabindex="-1"><b>Decisions</b><span>What was decided, where, and why.</span></button>
+    <div class="try-view" data-demo="demo/">
+      <a class="try-still" href="demo/">
+        <img src="img/demo-today.jpg" width="1280" height="800" alt="The Wake demo: Today, with the next to-do, what is coming up and the map of notes" loading="lazy" decoding="async">
+        <span class="btn primary">Open the demo</span>
+      </a>
     </div>
-    <figure class="tour-shot" id="tour-shot" role="tabpanel">
-      <div class="crop wide"><img id="tour-img" data-shot="today" src="img/app/pine/today.webp" width="2160" height="1350" loading="lazy" decoding="async" alt="Today: the next to-do, what is coming up and what is with your agents, beside the map of your notes"></div>
-    </figure>
-  </section>
+  </div>
+  <ol class="try-hints">
+    <li><b>Tick a to-do</b></li>
+    <li><b>Press <kbd>⌘K</kbd> and find “Postmark”</b></li>
+    <li><b>Open the map</b></li>
+  </ol>
+  <div class="ctas">
+    <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+    <a class="btn quiet" href="demo/">Open the demo full screen</a>
+  </div>
+</section>
 
-  <section class="bill alt" aria-labelledby="bill-h">
-    <h2 id="bill-h">Made for people who bill for their time</h2>
-    <div class="split">
-      <div class="split-text">
-        <h3>Agents do, you do</h3>
-        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to-do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
+<section class="sec owe" aria-labelledby="owe-h">
+  <header class="sec-head reveal">
+    <h2 id="owe-h">One place for what you owe</h2>
+    <p>Each card below works. The notes in them are invented. Wake comes in light and dark.</p>
+  </header>
+  <div class="bento">
+    <article class="card glass c-today" aria-labelledby="c-today-h">
+      <div class="card-text">
+        <h3 id="c-today-h">Today</h3>
+        <p>What your agents finished, with the receipt. What needs you. What is with your agents.</p>
       </div>
-      <div class="handoff sheet on-sheet" aria-hidden="true">
-        <p class="row"><i class="tick"></i><span><b>Send Priya the import format</b><small>Due 3 Dec, for you</small></span><em>Hand to agents</em></p>
-        <p class="row agent"><i class="tick"></i><span><b>Add a CI check for the PDF font</b><small>Waiting for a session</small></span><em>Take it back</em></p>
-        <p class="row done"><i class="tick"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></i><span><b>Add the pricing page</b><small>Done Wed in checkout, by a session</small></span></p>
+      <div class="sheet todos" data-todos>
+        <div class="td" data-owner="you">
+          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Send Priya the import format</span></button>
+          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
+          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
+        </div>
+        <div class="td" data-owner="agents">
+          <button type="button" class="td-tick" aria-pressed="false"><span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add a CI check for the PDF font</span></button>
+          <p class="td-meta"><span class="for-you">Due 3 Dec, for you</span><span class="for-agents">Waiting for a session</span></p>
+          <button type="button" class="td-hand"><span class="for-you">Hand to agents</span><span class="for-agents">Take it back</span></button>
+        </div>
+        <div class="td is-done" data-owner="agents" data-receipt>
+          <button type="button" class="td-tick" aria-pressed="true"><span class="tick on" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4 6.8 11 12 5.4"/></svg></span><span class="visually-hidden">Close: </span><span class="td-t">Add the pricing page</span></button>
+          <p class="td-meta"><span class="open-line">With your agents, promised Mon in website</span><span class="done-line">Done Wed in checkout, session “Pricing page”, commit <code class="mono">4f2a91c</code></span></p>
+        </div>
       </div>
-    </div>
-    <div class="split flip">
-      <div class="split-text">
-        <h3>A work log your client can read</h3>
+      <div class="card-text agents-do">
+        <h4>Agents do, you do</h4>
+        <p>Every to-do says who does it. Hand one to your agents, or take it back, with one click. When a session's note closes an agent's to&#8209;do, it needs a commit from that session, and the receipt keeps the hash. You can still close it yourself.</p>
+      </div>
+    </article>
+
+    <article class="card glass c-map" aria-labelledby="c-map-h">
+      <div class="card-text">
+        <h3 id="c-map-h">Map</h3>
+        <p>Every note, person and ticket, and how they link. The notes touched today are lit.</p>
+      </div>
+      <div class="mini-map" data-map>
+        <svg viewBox="0 0 360 230" aria-hidden="true">
+          <g class="mm-links">
+            <path d="M70 70 30 40M70 70 40 112M70 70 118 42M70 70 112 104M112 104 176 150M180 60 214 30M180 60 238 82M180 60 150 96M176 150 136 186M176 150 220 196M176 150 250 160M250 160 300 120M300 120 330 84M300 120 334 150M300 120 270 92"/>
+          </g>
+          <g data-p="website"><circle cx="30" cy="40" r="3"/><circle cx="40" cy="112" r="3"/><circle cx="118" cy="42" r="3.5"/><circle cx="112" cy="104" r="3" class="lit"/></g>
+          <g data-p="invoicer"><circle cx="214" cy="30" r="3"/><circle cx="238" cy="82" r="3"/><circle cx="150" cy="96" r="3"/></g>
+          <g data-p="checkout"><circle cx="136" cy="186" r="3"/><circle cx="220" cy="196" r="3"/><circle cx="250" cy="160" r="3.5" class="lit"/></g>
+          <g data-p="field-notes"><circle cx="330" cy="84" r="3"/><circle cx="334" cy="150" r="3"/><circle cx="270" cy="92" r="3"/></g>
+          <g class="mm-proj"><circle cx="70" cy="70" r="6" data-p="website"/><circle cx="180" cy="60" r="6" data-p="invoicer"/><circle cx="176" cy="150" r="6" data-p="checkout"/><circle cx="300" cy="120" r="6" data-p="field-notes"/></g>
+        </svg>
+        <div class="mm-keys" role="group" aria-label="Light up a project's notes">
+          <button type="button" class="chip" data-p="website">website</button>
+          <button type="button" class="chip" data-p="invoicer">invoicer</button>
+          <button type="button" class="chip" data-p="checkout">checkout</button>
+          <button type="button" class="chip" data-p="field-notes">field-notes</button>
+        </div>
+        <p class="mm-legend mono"><i aria-hidden="true"></i>Lit = touched today · size = links</p>
+      </div>
+    </article>
+
+    <article class="card glass c-inbox" aria-labelledby="c-inbox-h">
+      <div class="card-text">
+        <h3 id="c-inbox-h">Inbox</h3>
+        <p>Catch an idea now. File it to a project later.</p>
+      </div>
+      <div class="inbox" data-inbox>
+        <div class="sheet idea">
+          <p class="idea-k mono" data-count-left>2 ideas waiting</p>
+          <p class="idea-t" data-idea>A changelog page that reads from done.md</p>
+          <p class="idea-filed mono" role="status" data-filed></p>
+        </div>
+        <div class="idea-to" role="group" aria-label="File it to a project">
+          <button type="button" class="chip" data-to="website">website</button>
+          <button type="button" class="chip" data-to="checkout">checkout</button>
+          <button type="button" class="chip" data-to="field-notes">field-notes</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card glass c-dec" aria-labelledby="c-dec-h">
+      <div class="card-text">
+        <h3 id="c-dec-h">Decisions</h3>
+        <p>What was decided, where, and why.</p>
+      </div>
+      <ol class="decs">
+        <li><time class="mono" datetime="2026-11-25">25 Nov</time><span class="chip">checkout</span><p>Show prices with tax included, so the number on the page is the number at checkout</p></li>
+        <li><time class="mono" datetime="2026-11-24">24 Nov</time><span class="chip">invoicer</span><p>Send invoices as PDF only, so the client sees the same file you do</p></li>
+        <li><time class="mono" datetime="2026-11-20">20 Nov</time><span class="chip">website</span><p>Ship the docs as plain HTML, so there is no build step to break</p></li>
+      </ol>
+    </article>
+
+    <article class="card glass c-log" aria-labelledby="c-log-h">
+      <div class="card-text">
+        <p class="kicker">Made for people who bill for their time</p>
+        <h3 id="c-log-h">A work log your client can read</h3>
         <p>Pick a client and a week. Wake writes what was done, as a note you can copy into an email. Leave anything out first.</p>
-        <p class="cap">One client, one week, as a note. Tick off what stays private, then copy.</p>
       </div>
-      <figure class="crop" style="--h: 1192px"><img data-shot="worklog" src="img/app/pine/worklog.webp" width="2160" height="1350" alt="Work log: one week of your agents' work as a note, each entry with its decision and a tick to leave it out, and a Copy note key" loading="lazy" decoding="async"></figure>
-    </div>
-    <div class="split">
-      <div class="split-text">
-        <h3>What leaves your Mac</h3>
-        <p>Settings lists every path out, read from your real setup, with the exact prompt. Put a client on the never-send list and its new sessions stay on your Mac; its light goes out on the map.</p>
-        <p class="cap">The full list, the exact prompt, and a never-send list per project. It covers new sessions; older notes stay in the vault.</p>
+      <div class="log" data-log>
+        <fieldset class="log-pick">
+          <legend class="mono">checkout · week of 23 Nov</legend>
+          <label><input type="checkbox" checked data-line="Mon 23 Nov: planned the pricing page with the website team"><span><time class="mono">Mon</time>Planned the pricing page</span></label>
+          <label><input type="checkbox" checked data-line="Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)"><span><time class="mono">Wed</time>Built the pricing page, linked it from the nav and the checkout</span></label>
+          <label><input type="checkbox" checked data-line="Wed 25 Nov: decided to show prices with tax included"><span><time class="mono">Wed</time>Decided to show prices with tax included</span></label>
+          <label><input type="checkbox" data-line="Thu 26 Nov: tried a new invoice font, reverted"><span><time class="mono">Thu</time>Tried a new invoice font, reverted</span></label>
+        </fieldset>
+        <div class="sheet log-note">
+          <pre class="mono" data-note>Work on checkout, week of 23 Nov
+- Mon 23 Nov: planned the pricing page with the website team
+- Wed 25 Nov: built the pricing page and linked it from the nav and the checkout (commit 4f2a91c)
+- Wed 25 Nov: decided to show prices with tax included</pre>
+          <button type="button" class="btn log-copy" data-copy hidden>Copy note</button>
+          <span class="log-ok mono" role="status" data-copied></span>
+        </div>
+        <p class="log-cap">One client, one week, as a note. Tick off what stays private, then copy.</p>
       </div>
-      <figure class="crop" style="--h: 1158px"><img data-shot="privacy" src="img/app/pine/privacy.webp" width="2160" height="1350" alt="Settings: two things leave this Mac on their own, each with what is sent, when and where to, then the two that leave only when you ask" loading="lazy" decoding="async"></figure>
-    </div>
-  </section>
+    </article>
 
-  <section class="how" aria-labelledby="how-h">
-    <div class="how-text">
-      <h2 id="how-h">It fills itself</h2>
-      <p>A hook writes the note when a session ends. You don't have to remember to ask for it. A new session starts with that repo's open to-dos, up to 12, and its last 5 decisions. Finished to-dos leave the list, so it stays short. The list <a href="guides/claude-code-handoff/#wake-limits">has limits</a>.</p>
-      <p class="note">A note costs about 12,000 Haiku tokens in and 2,000 out for a typical session, and up to about 30,000 in for a long one, on your own Claude plan.</p>
-    </div>
-    <div class="diagram" role="img" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
-      <p class="path-name">Your agents</p>
-      <ol class="path hot">
-        <li>Session ends</li><li>One Haiku note</li><li><code>~/Brain</code></li><li>To-dos and decisions, read by every agent</li>
+    <article class="card glass c-boards" aria-labelledby="c-boards-h">
+      <div class="mini-board" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 200 90"><path d="M60 30 C 90 30, 90 60, 120 60M60 30 C 100 10, 130 14, 150 22"/></svg></div>
+      <h3 id="c-boards-h">Boards</h3>
+      <p>Lay notes and ideas out on a canvas, then ask about it.</p>
+    </article>
+
+    <article class="card glass c-lib" aria-labelledby="c-lib-h">
+      <ul class="mini-lib" aria-hidden="true">
+        <li><span>Pricing page</span><em class="mono">3 links</em></li>
+        <li><span>Invoice PDF font</span><em class="mono">1 link</em></li>
+        <li><span>Staging certificate</span><em class="mono">2 links</em></li>
+      </ul>
+      <h3 id="c-lib-h">Library</h3>
+      <p>Every note, with what points to it.</p>
+    </article>
+  </div>
+</section>
+
+<section class="sec how" id="how" aria-labelledby="how-h">
+  <header class="sec-head reveal">
+    <h2 id="how-h">It fills itself</h2>
+    <p>A hook writes the note when a session ends. You don't have to remember to ask for it.</p>
+  </header>
+  <div class="how-grid">
+    <figure class="flowmap glass" aria-label="A finished Claude Code or Codex session becomes one Haiku note in your vault, which updates the to-dos and decisions every agent reads. Meetings and your calendar feed the same vault and a morning brief.">
+      <svg viewBox="0 0 640 360" aria-hidden="true" data-beams>
+        <path id="b1" class="beam warm" d="M166 79 C 230 79, 236 170, 282 174"/>
+        <path id="b2" class="beam cool" d="M166 123 C 222 123, 240 178, 282 180"/>
+        <path id="b3" class="beam day" d="M166 277 C 230 277, 240 192, 282 186"/>
+        <path id="b4" class="beam warm" d="M378 172 C 420 168, 426 100, 470 100"/>
+        <path id="b5" class="beam day" d="M378 190 C 420 194, 426 272, 470 272"/>
+        <circle class="pulse warm" r="3.5"><animateMotion begin="indefinite" dur="3.2s" repeatCount="indefinite"><mpath href="#b1"/></animateMotion></circle>
+        <circle class="pulse cool" r="3.5"><animateMotion begin="indefinite" dur="3.8s" repeatCount="indefinite"><mpath href="#b2"/></animateMotion></circle>
+        <circle class="pulse day" r="3"><animateMotion begin="indefinite" dur="4.6s" repeatCount="indefinite"><mpath href="#b3"/></animateMotion></circle>
+        <circle class="pulse warm" r="3.5"><animateMotion begin="indefinite" dur="3.2s" repeatCount="indefinite"><mpath href="#b4"/></animateMotion></circle>
+        <circle class="pulse day" r="3"><animateMotion begin="indefinite" dur="4.6s" repeatCount="indefinite"><mpath href="#b5"/></animateMotion></circle>
+        <text class="k" x="18" y="50">Your agents</text>
+        <rect class="chipr" x="16" y="62" width="150" height="34" rx="17"/><circle class="dw" cx="36" cy="79" r="4.5"/><text class="t" x="50" y="84">Claude Code</text>
+        <rect class="chipr" x="16" y="106" width="150" height="34" rx="17"/><circle class="dc" cx="36" cy="123" r="4.5"/><text class="t" x="50" y="128">Codex</text>
+        <text class="s" x="18" y="166">session ends → one Haiku note</text>
+        <text class="k" x="18" y="248">Your day</text>
+        <rect class="chipr" x="16" y="260" width="150" height="34" rx="17"/><text class="t" x="32" y="282">Meetings, calendar</text>
+        <circle class="vglow" cx="330" cy="180" r="56"/>
+        <rect class="vault" x="282" y="152" width="96" height="56" rx="14"/><text class="v" x="330" y="186" text-anchor="middle">~/Brain</text>
+        <rect class="orect" x="470" y="70" width="156" height="60" rx="10"/><text class="o" x="484" y="96">To-dos and decisions,</text><text class="o" x="484" y="114">read by every agent</text>
+        <rect class="orect" x="470" y="250" width="156" height="44" rx="10"/><text class="o" x="484" y="277">Morning brief</text>
+      </svg>
+      <ol class="flow">
+        <li><span>Claude Code or Codex session ends</span><span>One Haiku note</span><span><code>~/Brain</code></span><span>To-dos and decisions, read by every agent</span></li>
+        <li><span>Meetings, calendar</span><span><code>~/Brain</code></span><span>Morning brief</span></li>
       </ol>
-      <p class="path-name">Your day</p>
-      <ol class="path">
-        <li>Meetings, calendar</li><li><code>~/Brain</code></li><li>Morning brief</li>
-      </ol>
+    </figure>
+    <div class="nums">
+      <p class="num"><b data-count="12">12</b><span>open to-dos, at most, that a new session in that repo starts with</span></p>
+      <p class="num"><b data-count="5">5</b><span>last decisions it starts with. Finished to-dos leave the list, so it stays short. The list <a href="guides/claude-code-handoff/#wake-limits">has limits</a>.</span></p>
+      <p class="num"><b><span data-count="12000">12,000</span><small> / </small><span data-count="2000">2,000</span></b><span>Haiku tokens in and out for a typical session, and up to about 30,000 in for a long one, on your own Claude plan.</span></p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="works alt" id="works" aria-labelledby="works-h">
-    <div class="works-head">
-      <h2 id="works-h">Works with what you already use</h2>
-      <p>Every connector is off until you turn it on. Wake reads them through the connectors you already added to Claude, so there is no new sign-in.</p>
-    </div>
-    <div class="works-group">
-      <h3>Your agents</h3>
-      <ul>
-        <li><b>Claude Code</b><p>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</p></li>
-        <li><b>OpenAI Codex</b><p>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</p></li>
-      </ul>
-    </div>
-    <div class="works-group">
-      <h3>Meetings and calendar</h3>
-      <ul>
-        <li><b>Granola</b><p>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</p></li>
-        <li><b>Wispr Flow</b><p>Meeting notes the same way, each evening, from Wispr.</p></li>
-        <li><b>Google Calendar</b><p>Today's meetings at the top of the morning brief.</p></li>
-      </ul>
-    </div>
-    <div class="works-group">
-      <h3>Work tools</h3>
-      <ul>
-        <li class="wide"><b>Slack</b><p>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</p></li>
-        <li><b>Jira</b><p>Tickets that need you land in the inbox.</p></li>
-        <li><b>Confluence</b><p>Pages that need you land in the inbox.</p></li>
-      </ul>
-      <p class="works-note">When Slack, Jira or Confluence show you delivered a meeting action item, Wake closes it.</p>
-    </div>
-    <div class="works-group">
-      <h3>Your files</h3>
-      <ul>
-        <li><b>Obsidian</b><p>The vault is plain Markdown. Open it in Obsidian.</p></li>
-      </ul>
-    </div>
-    <p class="fine">With Codex alone you get session notes, the morning brief and Slack to-dos; meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. Product names belong to their owners; Wake is independent and not affiliated with or endorsed by them.</p>
-  </section>
-
-  <section class="files" aria-labelledby="files-h">
-    <div class="files-text">
-      <h2 id="files-h">Plain files you own</h2>
-      <p>Markdown in a folder on your disk. It opens in Obsidian too. Stop using Wake and you keep every note.</p>
-      <div class="switch" role="group" aria-label="Show the vault">
-        <button type="button" aria-pressed="true" data-show="tree">As files</button>
-        <button type="button" aria-pressed="false" data-show="shot">In the app</button>
+<section class="sec own" id="privacy" aria-labelledby="priv-h">
+  <div class="own-grid">
+    <div class="priv">
+      <header class="sec-head reveal">
+        <h2 id="priv-h">What leaves your Mac</h2>
+        <p>There is no Wake server. Settings lists every path out, read from your real setup, with the exact prompt.</p>
+      </header>
+      <div class="mac">
+        <div class="mac-box glass">
+          <p class="mac-k mono">Your Mac</p>
+          <p class="mac-vault"><code>~/Brain</code></p>
+          <p class="mac-never"><b>Never sent:</b> your notes, your computer's name, your user name.</p>
+          <p class="mac-never"><b>Never-send list:</b> put a client on it and its new sessions stay on your Mac; its light goes out on the map. It covers new sessions; older notes stay in the vault.</p>
+        </div>
+        <ol class="outs">
+          <li class="pout on"><p class="pout-k mono">On its own · when a session ends</p><p>A trimmed transcript goes to the model through your own Claude Code or Codex sign-in.</p></li>
+          <li class="pout on"><p class="pout-k mono">On its own · every morning</p><p>The titles of yesterday's sessions and your open to-dos go out for the brief.</p></li>
+          <li class="pout on"><p class="pout-k mono">On its own · licence check</p><p>When you enter your key, and about once a week after, Wake checks it with Polar: the key, Wake's Polar organisation ID and the ID Polar gave this Mac. The first time, also a label with the date.</p></li>
+          <li class="pout ask"><p class="pout-k mono">Only when you use them</p><p>Ask and Research send what they read.</p></li>
+          <li class="pout off"><p class="pout-k mono">Off until you connect them</p><p>Slack, Jira, meetings and calendar.</p></li>
+        </ol>
       </div>
+      <p class="fine">The full answer is in the <a href="#faq-privacy">questions below</a>.</p>
     </div>
-    <div class="files-view">
-      <div class="tree sheet on-sheet" data-pane="tree">
+    <div class="files">
+      <header class="sec-head reveal">
+        <h2 id="files-h">Plain files you own</h2>
+        <p>Markdown in a folder on your disk. It opens in Obsidian too. Stop using Wake and you keep every note.</p>
+      </header>
+      <div class="sheet tree" aria-labelledby="files-h">
         <p class="root"><code>~/Brain</code></p>
         <p><code>projects/</code><span>one note per repo or client</span></p>
         <p><code>log/</code><span>sessions, decisions, to-dos by day</span></p>
@@ -235,132 +348,198 @@ Added the pricing page and linked it from the nav and the checkout.
         <p><code>boards/</code><span>canvases, Obsidian format</span></p>
         <p><code>briefs/</code><span>morning pages</span></p>
       </div>
-      <figure class="crop" data-pane="shot" hidden style="--h: 1192px"><img data-shot="library" src="img/app/pine/library.webp" width="2160" height="1350" alt="The same notes in the Wake library, newest first, with a filter for each folder" loading="lazy" decoding="async"></figure>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="needs alt" aria-labelledby="needs-h">
-    <h2 id="needs-h">What it needs</h2>
-    <dl>
-      <div><dt>A Mac</dt><dd>macOS 12 or newer, with Python 3.9 or newer.</dd></div>
-      <div><dt>Claude Code or Codex</dt><dd>Notes are written through your own Claude Code sign-in, or through Codex. No API key. Both agents read the same to-dos and decisions.</dd></div>
-      <div><dt>Connectors</dt><dd>Optional, and off until you turn them on. See <a href="#works">integrations</a>.</dd></div>
-      <div id="first-open"><dt>First open</dt><dd>Wake is a direct download and is not notarized by Apple, so macOS asks before it opens it. You do this once. Open Wake and press Done on the warning. Then open System Settings, Privacy &amp; Security, scroll down to Security and press Open Anyway. On macOS 14 and earlier, right-click Wake and choose Open. One line in Terminal does the same: <code>xattr -dr com.apple.quarantine /Applications/Wake.app</code>. The steps are also in the download and in your receipt.</dd></div>
-    </dl>
-  </section>
+<section class="sec works" id="works" aria-labelledby="works-h">
+  <header class="sec-head reveal">
+    <h2 id="works-h">Works with what you already use</h2>
+    <p>Every connector is off until you turn it on. Wake reads them through the connectors you already added to Claude, so there is no new sign-in.</p>
+  </header>
+  <div class="wk">
+    <div class="wk-g glass">
+      <h3 class="mono">Your agents</h3>
+      <dl>
+        <div><dt><i class="adot warm" aria-hidden="true"></i>Claude Code</dt><dd>Each finished session with two or more prompts becomes a note, unless its project is on your never-send list. Every new session starts with up to 12 of that repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>).</dd></div>
+        <div><dt><i class="adot cool" aria-hidden="true"></i>OpenAI Codex</dt><dd>The same notes, to-dos and decisions, from and for your Codex sessions. Use one agent or both.</dd></div>
+      </dl>
+    </div>
+    <div class="wk-g glass">
+      <h3 class="mono">Meetings and calendar</h3>
+      <dl>
+        <div><dt>Granola</dt><dd>Each evening your meetings become notes: what was decided, what you owe, who you are waiting on.</dd></div>
+        <div><dt>Wispr Flow</dt><dd>Meeting notes the same way, each evening, from Wispr.</dd></div>
+        <div><dt>Google Calendar</dt><dd>Today's meetings at the top of the morning brief.</dd></div>
+      </dl>
+    </div>
+    <div class="wk-g glass wk-tools">
+      <h3 class="mono">Work tools</h3>
+      <dl>
+        <div><dt>Slack</dt><dd>Your to-dos as a Slack list, both ways: tick one in Slack and it is done in Wake within a few hours. You make the list once. Messages that need you land in the inbox, and the morning brief can come to Slack.</dd></div>
+        <div><dt>Jira</dt><dd>Tickets that need you land in the inbox.</dd></div>
+        <div><dt>Confluence</dt><dd>Pages that need you land in the inbox.</dd></div>
+      </dl>
+      <p class="wk-note">When Slack, Jira or Confluence show you delivered a meeting action item, Wake closes it.</p>
+    </div>
+    <div class="wk-g glass wk-files">
+      <h3 class="mono">Your files</h3>
+      <dl>
+        <div><dt>Obsidian</dt><dd>The vault is plain Markdown. Open it in Obsidian.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="fine">With Codex alone you get session notes, the morning brief and Slack to-dos; meetings, calendar, Jira, Confluence and the Slack inbox need Claude Code. Product names belong to their owners; Wake is independent and not affiliated with or endorsed by them.</p>
+</section>
 
-  <section class="pricing" id="pricing" aria-labelledby="price-h">
+<section class="sec pricing" id="pricing" aria-labelledby="price-h">
+  <div class="price-sun" aria-hidden="true"></div>
+  <header class="sec-head reveal">
     <h2 id="price-h">$59 once</h2>
-    <div class="plans">
-      <div class="plan main sheet on-sheet">
-        <h3>Wake</h3>
-        <p class="price">$59 <span>once, a year of updates</span></p>
-        <ul>
-          <li>The whole app: today, inbox, projects, library, map, boards, decisions</li>
-          <li>A note for each session with two or more prompts, written when it ends. Projects on your never-send list get none</li>
-          <li>Each new session starts with up to 12 of its repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>)</li>
-          <li>Meetings and calendar in your vault, and a morning brief</li>
-          <li>When a session's note closes an agent's to-do, it needs a commit from that session, and you get a receipt. You can still close it yourself</li>
-          <li>Ask your brain, and web research</li>
-        </ul>
-        <a class="btn primary" id="price-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
-        <p class="fine">Pay once, download right away. Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex. Wake is closed source and not notarized.</p>
-        <p class="fine"><a href="#first-open">Opening it the first time</a> takes one extra step. Not sure yet? <a href="demo/">Try the demo</a>.</p>
+    <p>Pay once, download right away.</p>
+  </header>
+  <div class="plans">
+    <div class="plan-main sheet">
+      <div class="pm-top">
+        <div>
+          <h3>Wake</h3>
+          <p class="price">$59 <span>once, a year of updates</span></p>
+        </div>
+        <div class="pm-buy">
+          <a class="btn primary" id="price-buy" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+          <p class="refund">Refund within 14 days of buying</p>
+        </div>
       </div>
-      <div class="plan">
-        <h3>Wake + sync <span class="coming">Coming</span></h3>
-        <p class="price">$59 <span>+ about $5 a month</span></p>
-        <ul>
-          <li>Everything in Wake</li>
-          <li>The same vault on every Mac you use</li>
-          <li>Encrypted the whole way. No one can read your notes</li>
-        </ul>
-        <a class="btn" href="#waitlist" data-plan="sync">Join the waitlist</a>
-      </div>
-      <div class="plan">
-        <h3>Super Brain <span class="coming">Coming</span></h3>
-        <p class="price">$5 <span>a month, on top of Wake</span></p>
-        <ul>
-          <li>Sync puts your vault on every Mac. Super Brain puts it on your phone, and lets you share one project with a client</li>
-          <li>Your brain on your phone: scan a code in Settings, add it to your home screen. Nothing else to install</li>
-          <li>Give a teammate one project, as viewer or editor. Never your inbox, your other projects or the map</li>
-          <li>Every Mac you use, and every project shared with you, in one view. A Mac that is asleep shows its last copy</li>
-          <li>Your notes stay on your own devices. Your phone reads them straight from your Mac, encrypted the whole way. No one can read your notes</li>
-        </ul>
-        <a class="btn" href="#waitlist" data-plan="super">Join the waitlist</a>
-        <p class="fine">Not for sale yet. One email when it is.</p>
+      <ul class="pm-list">
+        <li>The whole app: today, inbox, projects, library, map, boards, decisions</li>
+        <li>A note for each session with two or more prompts, written when it ends. Projects on your never-send list get none</li>
+        <li>Each new session starts with up to 12 of its repo's open to-dos and its last 5 decisions (<a href="guides/claude-code-handoff/#wake-limits">limits</a>)</li>
+        <li>Meetings and calendar in your vault, and a morning brief</li>
+        <li>When a session's note closes an agent's to-do, it needs a commit from that session, and you get a receipt. You can still close it yourself</li>
+        <li>Ask your brain, and web research</li>
+      </ul>
+      <p class="fine">Your licence key comes by email and works on 2 Macs. Needs macOS and Claude Code or Codex. Wake is closed source and not notarized. Not sure yet? <a href="demo/">Try the demo</a>.</p>
+      <div class="needs">
+        <h4>What it needs</h4>
+        <dl>
+          <div><dt>A Mac</dt><dd>macOS 12 or newer, with Python 3.9 or newer.</dd></div>
+          <div><dt>Claude Code or Codex</dt><dd>Notes are written through your own Claude Code sign-in, or through Codex. No API key. Both agents read the same to-dos and decisions.</dd></div>
+          <div><dt>Connectors</dt><dd>Optional, and off until you turn them on. See <a href="#works">integrations</a>.</dd></div>
+        </dl>
+        <details id="first-open">
+          <summary>Opening it the first time takes one extra step</summary>
+          <p>Wake is a direct download and is not notarized by Apple, so macOS asks before it opens it. You do this once. Open Wake and press Done on the warning. Then open System Settings, Privacy &amp; Security, scroll down to Security and press Open Anyway. On macOS 14 and earlier, right-click Wake and choose Open. One line in Terminal does the same:</p>
+          <pre class="mono"><code>xattr -dr com.apple.quarantine /Applications/Wake.app</code></pre>
+          <p>The steps are also in the download and in your receipt.</p>
+        </details>
       </div>
     </div>
-  </section>
+    <div class="plan-soon glass">
+      <h3>Wake + sync <span class="chip">Coming</span></h3>
+      <p class="price">$59 <span>+ about $5 a month</span></p>
+      <ul>
+        <li>Everything in Wake</li>
+        <li>The same vault on every Mac you use</li>
+        <li>Encrypted the whole way. No one can read your notes</li>
+      </ul>
+      <a class="btn quiet" href="#waitlist" data-plan="sync">Join the waitlist</a>
+    </div>
+    <div class="plan-soon glass">
+      <h3>Super Brain <span class="chip">Coming</span></h3>
+      <p class="price">$5 <span>a month, on top of Wake</span></p>
+      <ul>
+        <li>Sync puts your vault on every Mac. Super Brain puts it on your phone, and lets you share one project with a client</li>
+        <li>Your brain on your phone: scan a code in Settings, add it to your home screen. Nothing else to install</li>
+        <li>Give a teammate one project, as viewer or editor. Never your inbox, your other projects or the map</li>
+        <li>Every Mac you use, and every project shared with you, in one view. A Mac that is asleep shows its last copy</li>
+        <li>Your notes stay on your own devices. Your phone reads them straight from your Mac, encrypted the whole way. No one can read your notes</li>
+      </ul>
+      <a class="btn quiet" href="#waitlist" data-plan="super">Join the waitlist</a>
+      <p class="fine">Not for sale yet. One email when it is.</p>
+    </div>
+  </div>
+</section>
 
-  <section class="waitlist alt" id="waitlist" aria-labelledby="wait-h">
-    <div class="wait-card">
+<section class="sec faq" aria-labelledby="faq-h">
+  <header class="sec-head reveal"><h2 id="faq-h">Questions</h2></header>
+  <div class="qs">
+    <details open id="faq-privacy">
+      <summary>Does my code leave my machine?</summary>
+      <p>There is no Wake server. Three things leave on their own. When a session ends, a trimmed transcript goes to the model through your own Claude Code or Codex sign-in. Every morning, the titles of yesterday's sessions and your open to-dos go out for the brief. When you enter your licence key, and about once a week after that, Wake checks it with Polar. It sends the key, Wake's Polar organisation ID and the ID Polar gave this Mac. The first time, it also sends a label with the date, like “Mac, 2026-11-15”. Your notes, your computer's name and your user name are never part of it. Ask and Research send what they read, only when you use them. Slack, Jira, meetings and calendar are off until you connect them. Settings shows all of this, with the exact prompt, and a never-send list per project.</p>
+    </details>
+    <details>
+      <summary>And with Super Brain?</summary>
+      <p>With Super Brain your notes stay on your own devices. Your phone, and each person you invite, reads straight from your Mac, encrypted the whole way, so no one in between can read your notes. Every request is checked on your Mac. Disconnect a phone in Settings and it is out on its next request.</p>
+    </details>
+    <details>
+      <summary>Can I try it before I pay?</summary>
+      <p>Yes. The <a href="demo/">demo</a> is the real app in your browser, on invented notes. It is read-only, so nothing you do there is saved.</p>
+    </details>
+    <details>
+      <summary>How many Macs can I use it on?</summary>
+      <p>Two. To move Wake to another Mac, press Deactivate this Mac in Settings on the old one, then enter your key on the new one.</p>
+    </details>
+    <details>
+      <summary>How do updates arrive?</summary>
+      <p>You get a year of updates. Download the newest Wake from your <a href="https://polar.sh/wakebrain/portal">Polar purchases page</a> and drag it over the old one. Wake does not check for updates or install them by itself.</p>
+    </details>
+    <details>
+      <summary>Can I get a refund?</summary>
+      <p>Yes, within 14 days of buying. Email <a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a> and you get your money back.</p>
+    </details>
+  </div>
+</section>
+
+<section class="sec waitlist" id="waitlist" aria-labelledby="wait-h">
+  <div class="wait-card glass">
+    <div class="wait-text">
       <h2 id="wait-h">Sync and Super Brain</h2>
       <p>Not out yet. Leave your email and you get one email when they are.</p>
-      <p class="thanks" id="w-thanks" role="status" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><strong>You’re on the list.</strong> One email when it ships, nothing else.</span></p>
-      <form class="wait" id="w-form" novalidate>
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
-        <div class="field">
-          <label for="w-email">Email</label>
-          <input id="w-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="w-err">
-          <p class="err" id="w-err" role="alert" hidden>Enter an email address, like you@example.com.</p>
-        </div>
-        <fieldset class="cards">
-          <legend>Which plan</legend>
-          <div class="opts">
+    </div>
+    <p class="thanks" id="w-thanks" role="status" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span><span><strong>You’re on the list.</strong> One email when it ships, nothing else.</span></p>
+    <form class="wait" id="w-form" novalidate>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
+      <div class="w-field">
+        <label for="w-email">Email</label>
+        <input id="w-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="w-err">
+        <p class="err" id="w-err" role="alert" hidden>Enter an email address, like you@example.com.</p>
+      </div>
+      <fieldset class="opts-set">
+        <legend>Which plan</legend>
+        <div class="opts">
           <label><input type="radio" name="plan" value="sync" checked><span><b>Wake + sync</b>$59 and about $5 a month</span></label>
           <label><input type="radio" name="plan" value="super"><span><b>Super Brain</b>Phone and sharing, $5 a month</span></label>
           <label><input type="radio" name="plan" value="less"><span><b>Something cheaper</b>I want it, but not at $59</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="chips">
-          <legend>Your agents</legend>
-          <div class="opts">
+        </div>
+      </fieldset>
+      <fieldset class="opts-set">
+        <legend>Your agents</legend>
+        <div class="opts">
           <label><input type="radio" name="agents" value="Claude Code" checked><span>Claude Code</span></label>
           <label><input type="radio" name="agents" value="Claude Code and Codex"><span>Claude Code and Codex</span></label>
           <label><input type="radio" name="agents" value="Codex only"><span>Codex only</span></label>
           <label><input type="radio" name="agents" value="something else"><span>Something else</span></label>
-          </div>
-        </fieldset>
-        <input type="hidden" name="ref" id="w-ref" value="direct">
-        <button class="btn ink" type="submit">Join the waitlist</button>
-      </form>
-    </div>
-    <div class="faq">
-      <h3>Questions</h3>
-      <details open>
-        <summary>Does my code leave my machine?</summary>
-        <p>There is no Wake server. Three things leave on their own. When a session ends, a trimmed transcript goes to the model through your own Claude Code or Codex sign-in. Every morning, the titles of yesterday's sessions and your open to-dos go out for the brief. When you enter your licence key, and about once a week after that, Wake checks it with Polar. It sends the key, Wake's Polar organisation ID and the ID Polar gave this Mac. The first time, it also sends a label with the date, like “Mac, 2026-11-15”. Your notes, your computer's name and your user name are never part of it. Ask and Research send what they read, only when you use them. Slack, Jira, meetings and calendar are off until you connect them. Settings shows all of this, with the exact prompt, and a never-send list per project.</p>
-      </details>
-      <details>
-        <summary>And with Super Brain?</summary>
-        <p>With Super Brain your notes stay on your own devices. Your phone, and each person you invite, reads straight from your Mac, encrypted the whole way, so no one in between can read your notes. Every request is checked on your Mac. Disconnect a phone in Settings and it is out on its next request.</p>
-      </details>
-      <details>
-        <summary>Can I try it before I pay?</summary>
-        <p>Yes. The <a href="demo/">demo</a> is the real app in your browser, on invented notes. It is read-only, so nothing you do there is saved.</p>
-      </details>
-      <details>
-        <summary>How many Macs can I use it on?</summary>
-        <p>Two. To move Wake to another Mac, press Deactivate this Mac in Settings on the old one, then enter your key on the new one.</p>
-      </details>
-      <details>
-        <summary>How do updates arrive?</summary>
-        <p>You get a year of updates. Download the newest Wake from your <a href="https://polar.sh/wakebrain/portal">Polar purchases page</a> and drag it over the old one. Wake does not check for updates or install them by itself.</p>
-      </details>
-      <details>
-        <summary>Can I get a refund?</summary>
-        <p>Yes, within 14 days of buying. Email <a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a> and you get your money back.</p>
-      </details>
-    </div>
-  </section>
+        </div>
+      </fieldset>
+      <input type="hidden" name="ref" id="w-ref" value="direct">
+      <button class="btn quiet" type="submit">Join the waitlist</button>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
+  <div class="foot-cta">
+    <p class="foot-h">Wake up to the handoff.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8" data-buy>Buy Wake, $59</a>
+      <a class="btn quiet" href="demo/">Try the demo</a>
+    </div>
+  </div>
   <div class="foot-in">
-    <p class="mark">Wake</p>
-    <div><a href="demo/">Demo</a><a href="guides/">Guides</a><a href="#app">The app</a><a href="#works">Integrations</a><a href="#pricing">Pricing</a><a href="#waitlist">Waitlist</a></div>
-    <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>$59 once plus local tax, sold through Polar. Refund within 14 days of buying: email us.</p></div>
+    <p class="foot-mark">Wake</p>
+    <nav aria-label="Footer"><a href="demo/">Demo</a><a href="guides/">Guides</a><a href="#app">How it works</a><a href="#privacy">Privacy</a><a href="#works">Integrations</a><a href="#pricing">Pricing</a><a href="#waitlist">Waitlist</a></nav>
+    <div class="foot-contact"><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>$59 once plus local tax, sold through Polar. Refund within 14 days of buying: email us.</p></div>
   </div>
 </footer>
 <script>
