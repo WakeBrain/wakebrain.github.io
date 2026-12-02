@@ -44,7 +44,7 @@ main.index > .guides { grid-column: 2; grid-row: 1 / span 3; max-width: none; ma
 .toc a { display: block; padding: 6px 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink-2); text-decoration: none; }
 .toc a:hover { color: var(--color-ink); text-decoration: underline; }
 .has-toc main > pre, .has-toc main > .table.wide { max-width: var(--measure); }
-:is(pre, .table).more { mask-image: linear-gradient(to left, transparent, #000 64px); }
+:is(pre, .table).more { -webkit-mask-image: linear-gradient(to left, transparent, #000 64px); mask-image: linear-gradient(to left, transparent, #000 64px); }
 main p:not([class]) { max-width: var(--measure); }
 .crumb { font-size: var(--text-sm); color: var(--color-muted); }
 .crumb a { color: var(--color-ink-2); }
