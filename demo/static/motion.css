@@ -1,0 +1,62 @@
+/* Motion (motion.js does the arrivals, counts and handover). Actions answer in 80ms; arrivals finish by 500ms; the sun breathes slowly */
+
+/* arrivals: the view slides in from the side it lies on in the nav, its parts rise one after another (delay in --in) */
+#view.enter { animation: view-in 200ms var(--ease-out); }
+.in { animation: rise-in 240ms var(--ease-out) var(--in, 0ms) backwards; }
+.hit.in { animation-duration: 180ms; }
+@keyframes view-in { from { opacity: 0; transform: translateX(var(--dx, 0px)); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+/* a count that changed rolls in from the side it moved to; the next-up title that left fades up */
+.roll-down { animation: roll-down 200ms var(--ease-out); }
+.roll-up { animation: roll-up 200ms var(--ease-out); }
+@keyframes roll-down { from { opacity: 0; transform: translateY(-0.55em); } }
+@keyframes roll-up { from { opacity: 0; transform: translateY(0.55em); } }
+.now h2.was { animation: title-out 180ms var(--ease-in) forwards; }
+@keyframes title-out { to { opacity: 0; transform: translateY(-10px); } }
+
+/* a count that ticks up paints a copy over the real number, which stays for screen readers */
+.ct { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.ct.run { color: transparent; }
+.ct.run::after { content: attr(data-v); content: attr(data-v) / ""; position: absolute; top: 0; right: 0; color: var(--ct-color); }
+
+/* the sun behind the next to-do: rises once, then breathes about every 8s, on its own layer */
+body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before { will-change: transform, opacity; animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate; }
+body.today .hello + .now.rise::before, body.today .groups.rise:has(> .nothing:only-child)::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-rise 900ms var(--ease-out) var(--rise-at, 0s) backwards; }
+body.today .hello + .now.flare::before { animation: sun-breathe 4s ease-in-out var(--sun-at, 0s) infinite alternate, sun-flare 800ms var(--ease-out); }
+body.today .hello + .now.sun-off::before, body.asleep.today #view ::before { animation-play-state: paused; }
+@keyframes sun-breathe { to { opacity: 0.84; transform: scale(1.05); } }
+@keyframes sun-rise { from { opacity: 0; transform: translateY(90px) scale(0.8); } }
+@keyframes sun-flare { 30% { opacity: 1; transform: scale(1.16); } }
+.now h2.was { position: absolute; margin: 0; pointer-events: none; }
+
+/* closing: the tick pops and throws a ring as the row leaves */
+.loop.gone .tick.yes { animation: tick-pop 180ms var(--ease-out); }
+.loop.gone .tick.yes::before { inset: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-accent-fill); animation: tick-ring 260ms var(--ease-out) forwards; }
+@keyframes tick-pop { 45% { transform: scale(1.22); } }
+@keyframes tick-ring { from { opacity: 0.9; transform: scale(0.7); } to { opacity: 0; transform: scale(1.9); } }
+
+/* depth: hover lifts, press sinks */
+.btn, .ghost, .legend button, .nbrs button, .where button, .dock-act, .askpill, nav button, .rows li > button, .tick { transition-property: border-color, background-color, box-shadow, color, transform, opacity; transition-duration: 80ms; transition-timing-function: var(--ease-out); }
+.btn:hover, .nbrs button:hover, .where button:hover, .dock-act:hover { transform: translateY(-1px); box-shadow: var(--key-hi), 0 3px 8px -3px oklch(5% 0.02 200 / 0.35); }
+.btn.primary:hover { box-shadow: inset 0 1px 0 oklch(95% 0.08 90 / 0.7), var(--glow-lit), 0 3px 8px -3px oklch(30% 0.08 60 / 0.4); }
+.btn:active, .nbrs button:active, .where button:active, .dock-act:active, .legend button:active, .askpill:active, .ghost:active { transform: scale(0.98); box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.18); }
+.btn.primary:active { transform: scale(0.98); box-shadow: inset 0 1px 3px oklch(30% 0.08 60 / 0.35); }
+.btn:disabled:hover, .btn:disabled:active { transform: none; box-shadow: none; }
+nav button:hover { box-shadow: var(--key-hi); }
+nav button:active { transform: scale(0.96); }
+.askpill:hover { box-shadow: var(--key-hi), 0 2px 8px -3px oklch(5% 0.02 200 / 0.3); }
+.rows li > button:hover { transform: translateY(-1px); box-shadow: 0 1px 0 var(--color-rule), 0 6px 14px -8px oklch(5% 0.02 200 / 0.3); }
+.rows li > button:active { transform: scale(0.995); box-shadow: none; }
+.loop:hover { box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.05); }
+.hit { transition: background-color 80ms var(--ease-out), transform 80ms var(--ease-out); }
+.hit:active { transform: scale(0.99); }
+/* paper catches more light under the pointer */
+.now, .feed { transition: box-shadow 200ms var(--ease-out); }
+.now:hover, .feed:hover { box-shadow: inset 0 1px 0 oklch(100% 0 0), inset 0 0 0 1px oklch(100% 0 0 / 0.5), 0 0 0 1px oklch(90% 0.06 85 / 0.25), var(--shadow-sheet); }
+body.today .hello + .now:hover { box-shadow: var(--lit-edge), 0 -1px 0 oklch(92% 0.1 85 / 0.8), 0 -22px 60px -22px oklch(85% 0.16 84 / 0.7), var(--shadow-sheet); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.today .hello + .now::before, body.today .groups:has(> .nothing:only-child)::before, .loop.gone .tick.yes, .loop.gone .tick.yes::before { animation: none; }
+  .loop.gone .tick.yes::before { box-shadow: none; }
+  :is(.btn, .ghost, .legend button, .nbrs button, .where button, .dock-act, .askpill, nav button, .rows li > button, .hit):is(:hover, :active) { transform: none; }
+}

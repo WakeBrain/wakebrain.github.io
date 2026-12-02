@@ -19,6 +19,8 @@ static/keys.js
 static/ledger.js
 static/licence.js
 static/map.js
+static/motion.css
+static/motion.js
 static/notes.js
 static/privacy.js
 static/remote.js

@@ -37,16 +37,24 @@
       nodes.forEach((n, i) => Object.assign(n, { i, seed: ((i * 2654435761) >>> 0) / 4294967296, px: 0, py: 0, lit: 0, flareAt: -9, flareK: 0, born: -9, heat: n.heat ?? 0.06 }));
       // a note that lands while you watch fades in and blooms once
       if (before.size && !still) nodes.forEach((n) => { if (!before.has(n.id)) { n.born = t; n.flareAt = t + ARRIVE; n.flareK = 1; } });
-      // spread the layout over -1..1, ignoring the few strays a force layout flings far out
-      for (const [k, nk] of [["x", "nx"], ["y", "ny"]]) {
-        const v = nodes.map((n) => n[k]).sort((a, b) => a - b), lo = v[Math.floor(v.length * 0.03)] ?? 0, hi = v[Math.ceil(v.length * 0.97) - 1] ?? 1, mid = (lo + hi) / 2, half = (hi - lo) / 2 || 1;
-        nodes.forEach((n) => (n[nk] = clamp((n[k] - mid) / half, -1.08, 1.08)));
-      }
+      S.fit(nodes);
       const near = new Map(nodes.map((n) => [n, []]));
       links.forEach((l) => { near.get(l.a).push(l.b); near.get(l.b).push(l.a); });
       nodes.forEach((n) => { n.near = near.get(n); n.today = n.near.filter((m) => m.heat >= 0.8).length; });
-      S.all = nodes; S.allLinks = links; S.filter();
+      S.all = nodes; S.allLinks = links;
+      if (!before.size && document.body.classList.contains("today")) S.revealAt = still ? -9 : t;
       if (!running) { running = true; size(); document.fonts.ready.then(() => S.redraw()); }
+      S.filter();
+    };
+    // one scale for both axes: the true extent, centred; place() fits it to the box
+    S.fit = (nodes = S.all) => {
+      if (!nodes.length) return;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const n of nodes) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+      const half = Math.max(x1 - x0, y1 - y0) / 2 || 1, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      nodes.forEach((n) => { n.nx = (n.x - mx) / half; n.ny = (n.y - my) / half; });
+      S.ext = [Math.max((x1 - x0) / 2 / half, 0.05), Math.max((y1 - y0) / 2 / half, 0.05)];
+      S.redraw();
     };
     S.filter = () => {
       S.nodes = S.all.filter(S.visible);
@@ -68,8 +76,13 @@
       if (slab == null) slab = S.token("--display-paper") !== S.token("--color-paper");
       S.clip = slab ? [0, parseFloat(getComputedStyle(home).borderTopLeftRadius) || 0] : [12, 0];
       S.barBottom = bar ? bar.getBoundingClientRect().bottom - box.top : 0;
-      const cx = S.box.left + m.width / 2, cy = S.box.top + m.height / 2, sx = m.width * 0.44, sy = m.height * 0.42;
-      S.zoom = clamp(Math.min(sx / 440, sy / 290), 0.45, 1.15) * clamp(V.k, 0.5, 3); boxes.length = 0;
+      const cx = S.box.left + m.width / 2, cy = S.box.top + m.height / 2, W = Math.max(m.width / 2 - 30, 20), H = Math.max(m.height / 2 - 26, 20), [ex, ey] = S.ext || [1, 1];
+      // a wide layout in a tall box turns a quarter so it still fills it
+      const swap = (ex > ey * 1.15 && H > W * 1.15) || (ey > ex * 1.15 && W > H * 1.15), s = Math.min(W / (swap ? ey : ex), H / (swap ? ex : ey));
+      S.zoom = clamp(s / 300, 0.45, 1.15) * clamp(V.k, 0.5, 3); S.fitK = clamp(s / 240, 0.5, 1); boxes.length = 0; S.labels = [];
+      const drift = S.drifting();
+      if (drift) S.driftT += dt;
+      const amp = still ? 0 : clamp((S.t - S.revealAt - 1.2) / 2, 0, 1) * (document.body.classList.contains("today") ? 2.5 : 0), dT = S.driftT;
       // text on the page claims its space first, so no map label is ever drawn under it
       // a column that holds the map's slot (Today on a narrow screen) claims only its other blocks
       const quiet = [...document.querySelectorAll("[data-quiet]")].flatMap((el) => { const slot = el.querySelector(":scope > .mapslot"); return slot && slot.offsetHeight ? [...el.children].filter((c) => c !== slot) : [el]; });
@@ -77,8 +90,9 @@
       const ease = still ? 1 : 1 - Math.exp(-dt / 0.07);
       let moving = false;
       for (const n of S.nodes) {
-        n.px = V.x + V.k * (cx + n.nx * sx);
-        n.py = V.y + V.k * (cy + n.ny * sy);
+        const a = n.seed * 6.283;
+        n.px = V.x + V.k * (cx + (swap ? n.ny : n.nx) * s) + amp * Math.sin(dT * 0.31 + a);
+        n.py = V.y + V.k * (cy + (swap ? n.nx : n.ny) * s) + amp * Math.cos(dT * 0.23 + a * 1.7);
         const want = S.hover === n || S.selected === n ? 1 : S.lights && S.lights.has(n) ? S.level : 0;
         n.lit += (want - n.lit) * ease;
         if (Math.abs(want - n.lit) > 0.004) moving = true; else n.lit = want;
@@ -103,6 +117,7 @@
       // the note the spark lands on blooms fully; the loop's other notes only answer it
       if (closing && S.t - closing.start >= SPARK && !closing.landed) { closing.landed = true; flare(closing.nodes, closing.start + SPARK); }
       if (closing && S.t - closing.start >= SPARK + BLOOM) closing = null;
+      if (S.t - S.revealAt < 1.5) moving = true;
       S.busy = !still && (moving || !!closing);
     }
     const flare = (nodes, at) => { if (!still) nodes.forEach((n, i) => { n.flareAt = at; n.flareK = i ? 0.4 : 1; }); };
@@ -116,7 +131,14 @@
       opt.draw(S);
       for (const c of [S.ctx, S.over]) c.restore();
       if (S.busy && frozen == null) S.redraw();
+      else if (frozen == null && S.drifting() && !tick) tick = setTimeout(() => { tick = 0; S.redraw(); }, 33);
     }
+    // Today breathes: a few pixels, at most 30 frames a second, only while it is seen and the pointer is elsewhere
+    let tick = 0, seen = true, inBox = false;
+    S.driftT = 0; S.revealAt = -9;
+    S.drifting = () => !still && running && seen && !inBox && !document.hidden && document.body.classList.contains("today") && !document.body.classList.contains("map");
+    new IntersectionObserver((e) => { seen = e.at(-1).isIntersecting; S.redraw(); }).observe(home);
+    new MutationObserver(() => { const on = document.body.classList.contains("today"); if (on && !S.wasToday && S.all.length) S.revealAt = still ? -9 : now(); S.wasToday = on; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     // one frame per change, coalesced; a hidden tab gets none
     S.redraw = () => { if (running && !pending) pending = requestAnimationFrame(frame); };
 
@@ -136,9 +158,10 @@
       const r = sharp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, quiet = e.target.closest?.("[data-quiet], dialog, .top");
       const hover = quiet ? null : S.pick(x, y);
       S.pointer = quiet || e.pointerType === "touch" ? null : [x, y];
+      const b = S.box, was = inBox; inBox = !!b && x > b.left && x < b.right && y > b.top && y < b.bottom; if (was && !inBox) S.redraw();
       if (hover !== S.hover) { S.hover = hover; opt.onHover?.(hover); S.redraw(); }
     });
-    document.documentElement.addEventListener("pointerleave", () => { S.pointer = null; if (S.hover) { S.hover = null; opt.onHover?.(null); } S.redraw(); });
+    document.documentElement.addEventListener("pointerleave", () => { S.pointer = null; inBox = false; if (S.hover) { S.hover = null; opt.onHover?.(null); } S.redraw(); });
 
     // a row or card is hovered: light its notes, and from a list row draw a thread to the first one
     S.light = (nodes, el, level = 1) => {
