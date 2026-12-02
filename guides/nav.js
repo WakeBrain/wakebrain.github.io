@@ -24,3 +24,8 @@ if (heads.length > 2 && !document.querySelector("main.index")) {
   document.querySelector("main").append(rail);
   document.documentElement.classList.add("has-toc");
 }
+
+const wides = [...document.querySelectorAll("main pre, main .table")];
+const cue = el => el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+wides.forEach(el => { cue(el); el.addEventListener("scroll", () => cue(el), { passive: true }); });
+addEventListener("resize", () => wides.forEach(cue));

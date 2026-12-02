@@ -7,6 +7,7 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => fn(e.isIntersecting, io)), opts);
     io.observe(el);
   };
+  const below = (el) => el.getBoundingClientRect().top > innerHeight;
 
   const view = $(".try-view");
   if (view) {
@@ -27,19 +28,60 @@
     wide.addEventListener("change", () => view.classList.toggle("live", !!frame && wide.matches));
   }
 
+  const bento = $(".bento"), map = $("[data-map]"), litN = $("[data-lit]");
+  const recount = () => { if (litN) litN.textContent = $$("circle.lit", map).length; };
+  let thread;
+  const spark = (from, dot, done) => {
+    const a = from.getBoundingClientRect(), b = dot.getBoundingClientRect(), o = bento.getBoundingClientRect();
+    if (calm.matches || b.left < 0 || b.right > innerWidth) return done();
+    if (!thread) {
+      bento.insertAdjacentHTML("beforeend", '<svg class="thread" aria-hidden="true"><path/><circle r="4"/></svg>');
+      thread = $(".thread", bento);
+    }
+    const path = $("path", thread), c = $("circle", thread);
+    const x1 = a.left + a.width / 2 - o.left, y1 = a.top + a.height / 2 - o.top;
+    const x2 = b.left + b.width / 2 - o.left, y2 = b.top + b.height / 2 - o.top;
+    path.setAttribute("d", `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 90} ${x2} ${y2}`);
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = len;
+    thread.classList.add("on");
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 2), pt = path.getPointAtLength(len * e);
+      path.style.strokeDashoffset = len * (1 - e);
+      c.setAttribute("cx", pt.x);
+      c.setAttribute("cy", pt.y);
+      if (k < 1) return requestAnimationFrame(step);
+      thread.classList.remove("on");
+      done();
+    };
+    requestAnimationFrame(step);
+  };
+
   $$("[data-todos] .td").forEach((td) => {
-    const tick = $(".td-tick", td), hand = $(".td-hand", td);
-    const set = (done) => {
+    const tick = $(".td-tick", td), hand = $(".td-hand", td), dot = map && $(`[data-n="${td.dataset.note}"]`, map);
+    const set = (done, fly) => {
       td.classList.toggle("is-done", done);
       $(".tick", td).classList.toggle("on", done);
       tick.setAttribute("aria-pressed", done);
+      if (!dot) return;
+      if (!done) { dot.classList.remove("lit", "bloom"); return recount(); }
+      const light = () => { dot.classList.add("lit"); if (fly) dot.classList.add("bloom"); recount(); };
+      fly ? spark(tick, dot, light) : light();
     };
-    if (td.hasAttribute("data-receipt")) set(false);
-    tick.addEventListener("click", () => set(!td.classList.contains("is-done")));
+    if (td.hasAttribute("data-receipt") && !calm.matches) {
+      set(false);
+      seen(bento, (on, io) => {
+        if (!on) return;
+        io.disconnect();
+        setTimeout(() => { if (!td.classList.contains("is-done")) set(true, true); }, 700);
+      }, { threshold: 0.5 });
+    }
+    tick.addEventListener("click", () => set(!td.classList.contains("is-done"), true));
     hand?.addEventListener("click", () => { td.dataset.owner = td.dataset.owner === "you" ? "agents" : "you"; });
   });
+  if (bento && !wide.matches) bento.tabIndex = 0;
 
-  const map = $("[data-map]");
   if (map) {
     const chips = $$(".mm-keys .chip", map);
     const hot = (p) => {
@@ -57,25 +99,6 @@
       g.addEventListener("mouseenter", () => hot(g.dataset.p));
       g.addEventListener("mouseleave", () => hot(pinned));
     });
-  }
-
-  const inbox = $("[data-inbox]");
-  if (inbox) {
-    const ideas = ["A changelog page that reads from done.md", "Ask Sam about the staging certificate"];
-    const card = $(".idea", inbox), title = $("[data-idea]", inbox), filed = $("[data-filed]", inbox), left = $("[data-count-left]", inbox);
-    const to = $$(".idea-to .chip", inbox);
-    let i = 0;
-    to.forEach((b) => b.addEventListener("click", () => {
-      if (i >= ideas.length) return;
-      filed.textContent = `Filed to ${b.dataset.to}: ${ideas[i]}`;
-      i += 1;
-      card.classList.add("out");
-      setTimeout(() => {
-        if (i < ideas.length) { title.textContent = ideas[i]; left.textContent = "1 idea waiting"; }
-        else { title.textContent = "Inbox empty"; left.textContent = "0 ideas waiting"; to.forEach((c) => c.setAttribute("aria-disabled", "true")); }
-        card.classList.remove("out");
-      }, calm.matches ? 0 : 180);
-    }));
   }
 
   const log = $("[data-log]");
@@ -108,32 +131,45 @@
     document.addEventListener("visibilitychange", () => started && (document.hidden ? svg.pauseAnimations() : svg.unpauseAnimations()));
   }
 
-  const nums = $$("[data-count]");
-  if (nums.length && !calm.matches) {
+  const nums = $(".nums");
+  if (nums && !calm.matches && below(nums)) {
     const fmt = (n) => Math.round(n).toLocaleString("en-US");
-    nums.forEach((el) => {
-      const end = +el.dataset.count;
-      if (el.getBoundingClientRect().top > innerHeight) el.textContent = "0";
-      seen(el, (on, io) => {
-        if (!on) return;
-        io.disconnect();
-        const t0 = performance.now();
-        const step = (t) => {
-          const k = Math.min(1, (t - t0) / 600);
-          el.textContent = fmt(end * (1 - Math.pow(1 - k, 3)));
-          if (k < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }, { threshold: 0.6 });
-    });
+    const counts = $$("[data-count]", nums), sq = $("[data-sq]", nums);
+    counts.forEach((el) => { el.textContent = "0"; });
+    sq?.classList.add("pre");
+    seen(nums, (on, io) => {
+      if (!on) return;
+      io.disconnect();
+      sq?.classList.remove("pre");
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3);
+        counts.forEach((el) => { el.textContent = fmt(+el.dataset.count * e); });
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.3 });
   }
 
-  if (!wide.matches) {
-    $$("[data-fold]").forEach((d) => { d.open = false; });
+  const outs = $(".outs"), box = $(".mac-box");
+  if (outs && box && !calm.matches) {
+    const place = () => {
+      const o = outs.getBoundingClientRect(), m = box.getBoundingClientRect();
+      const y0 = wide.matches ? m.top + m.height / 2 : o.top;
+      $$(".pp", outs).forEach((p) => {
+        const r = p.parentNode.getBoundingClientRect();
+        p.style.setProperty("--dy", `${Math.round(y0 - r.top - r.height / 2)}px`);
+      });
+    };
+    seen(outs, (on) => { if (on) place(); outs.classList.toggle("run", on); });
+    new ResizeObserver(place).observe(outs);
+  }
+
+  if (!wide.matches) $$("[data-fold]").forEach((d) => { d.open = false; });
+  else {
+    $$(".soon-list").forEach((d) => { d.open = false; });
     const fq = $("#faq-privacy");
     if (fq && location.hash !== "#faq-privacy") fq.open = false;
-  } else {
-    $$(".soon-list").forEach((d) => { d.open = false; });
   }
   const more = $(".w-more");
   $$("[data-plan]").forEach((a) => a.addEventListener("click", () => { if (more) more.open = true; }));
