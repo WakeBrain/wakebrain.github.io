@@ -6,7 +6,7 @@
   let ctx = out;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 900px)");
   const $ = (s) => document.querySelector(s);
-  const mapEl = canvas.parentElement, hero = $(".hero"), anchor = $("#anchor"), story = $("#story") || $("#app"), stage = $("#stage"), steps = $(".stage .steps");
+  const mapEl = canvas.parentElement, hero = $(".hero"), anchor = $("#anchor"), story = $("#story") || $("#app"), stage = $("#stage"), steps = $(".stage .steps"), headEl = story.querySelector(".story-head");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -79,16 +79,18 @@
   }
   const blit = (img, x, y, s, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(img, x - s / 2, y - s / 2, s, s); };
 
-  let sun = null, sunImg = null, pane = null, W = 0, H = 0, dpr = 1, mode = "", heroCam = null, pinStart = 0, pinEnd = 1, col = null, t0 = -1;
+  let sun = null, sunImg = null, pane = null, box = null, avoid = [], drawn = false, W = 0, H = 0, dpr = 1, mode = "", heroCam = null, pinStart = 0, pinEnd = 1, t0 = -1;
   const pinned = () => !calm.matches && wide.matches && document.documentElement.classList.contains("js");
   function measure() {
     mode = pinned() ? "pin" : "flow";
-    mapEl.style.height = mode === "flow" ? hero.offsetHeight + "px" : "";
-    W = mapEl.clientWidth; H = mapEl.clientHeight;
+    headEl.style.opacity = "";
+    const hh = hero.offsetHeight;
+    mapEl.style.height = mode === "flow" ? hh + "px" : "";
+    W = mapEl.clientWidth; H = mode === "flow" ? hh : mapEl.clientHeight;
     dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = layer.width = Math.round(W * dpr); canvas.height = layer.height = Math.round(H * dpr);
     const r = anchor.getBoundingClientRect();
-    heroCam = { x: 0, y: 0, z: 0.8, ax: r.left, ay: r.top + scrollY, gx: P.checkout.x, gy: P.checkout.y, gs: 0.55 };
+    heroCam = { x: 0, y: 0, z: 0.62, ax: r.left, ay: r.top + scrollY, gx: P.checkout.x, gy: P.checkout.y, gs: 0.55 };
     const wr = $(".win").getBoundingClientRect(), pr = $("#mappane").getBoundingClientRect();
     const sw = Math.round(Math.max(700, Math.min(1100, W * 0.8))), sh = Math.round(sw * (wide.matches ? 0.38 : 0.5));
     if (!sunImg || sunImg.width !== sw || sunImg.height !== sh) sunImg = makeSun(sw, sh);
@@ -97,7 +99,11 @@
     const head = story.querySelector(".story-head");
     pinStart = story.offsetTop + head.offsetHeight;
     pinEnd = story.offsetTop + story.offsetHeight - innerHeight;
-    if (steps && mode === "pin") { const sr = steps.getBoundingClientRect(); col = { l: sr.left - 8, r: sr.right + 8, t: H / 2 - sr.height * 0.44 - 8, b: H / 2 + sr.height * 0.56 + 8 }; } else col = null;
+    avoid = [];
+    if (steps && mode === "pin") {
+      const sr = steps.getBoundingClientRect(), hr = head.querySelector("h2").getBoundingClientRect();
+      avoid.push({ l: sr.left - 8, r: sr.right + 8, t: H / 2 - sr.height * 0.44 - 8, b: H / 2 + sr.height * 0.56 + 8 }, { l: hr.left - 8, r: hr.right + 8, t: 0, b: 76 + head.offsetHeight + 8 });
+    }
     layoutBeams();
   }
   const cams = () => [
@@ -166,13 +172,14 @@
     return st;
   }
 
-  const inCol = (x, y, w, h) => col && x + w > col.l && x < col.r && y + h > col.t && y < col.b;
-  function label(text, x, y, font, color, st) {
-    ctx.font = font; const w = ctx.measureText(text).width;
-    if (x < 8 || x + w > W - 8 || y < 84 || y > H - 8) return;
-    if (st.story > 0.5 && inCol(x, y - 8, w, 16)) return;
-    ctx.shadowColor = "rgba(4,18,20,0.95)"; ctx.shadowBlur = 8; ctx.fillStyle = color;
-    ctx.fillText(text, x, y); ctx.fillText(text, x, y); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+  const MONO = '500 12px "Geist Mono", ui-monospace, monospace';
+  function label(text, x, y, color, st) {
+    ctx.font = MONO; const w = ctx.measureText(text).width + 12, l = x - 6, t = y - 10, b = box || { x: 8, y: 84, w: W - 16, h: H - 92 };
+    if (l < b.x || l + w > b.x + b.w || t < b.y || t + 20 > b.y + b.h) return;
+    if (st.story > 0.5 && avoid.some((r) => l + w > r.l && l < r.r && t + 20 > r.t && t < r.b)) return;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(5,20,22,0.82)"; ctx.beginPath(); ctx.roundRect(l, t, w, 20, 10); ctx.fill();
+    ctx.fillStyle = color; ctx.fillText(text, x, y + 0.5);
   }
 
   function draw(now) {
@@ -184,6 +191,7 @@
     if (sun && heroK > 0.01) { ctx.globalAlpha = heroK; ctx.drawImage(sunImg, sun.x - sun.w / 2, sun.y - sy - sun.h / 2, sun.w, sun.h); }
     if (st.warm > 0) { const w = W * 1.15, h = w * 0.38; ctx.globalAlpha = st.warm * 0.6; ctx.drawImage(sunImg, W * 0.64 - w / 2, H - h * 0.4, w, h); }
     const inPane = pane && heroK > 0.01;
+    box = inPane && heroK > 0.5 ? { x: pane.x + 4, y: Math.max(84, pane.y - sy + 4), w: pane.w - 8, h: pane.h - 8 } : null;
     if (inPane) { ctx.globalAlpha = heroK; ctx.fillStyle = "rgb(5,22,24)"; ctx.fillRect(pane.x, pane.y - sy, pane.w, pane.h); }
     ctx = lctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -237,11 +245,11 @@
       ctx.beginPath(); ctx.arc(c.x, c.y, 4.5 * Math.max(0.75, cam.z), 0, 6.283); ctx.fill();
       ctx.strokeStyle = "rgba(15,40,42,0.9)"; ctx.lineWidth = 2; ctx.stroke();
       const lx = p.lab ? c.x + p.lab[0] * cam.z : c.x + 10, ly = p.lab ? c.y + p.lab[1] * cam.z : c.y - 14;
-      label(p.name, lx, ly, '600 13px Geist, system-ui, sans-serif', "rgba(232,242,238,0.95)", st);
+      label(p.name, lx, ly, "rgba(232,242,238,0.95)", st);
     }
     if (st.s < 0 && st.pricingLit > 0.2) {
       const pp = pos.get(pricing); ctx.globalAlpha = st.pricingLit * st.pricingAlpha;
-      label("Pricing page", pp.x + 14, pp.y - 14, '500 12px "Geist Mono", monospace', "rgb(255,214,150)", st);
+      label("Pricing page", pp.x + 14, pp.y - 14, "rgb(255,214,150)", st);
     }
     if (st.s >= 0) marks(st, pos, cam);
     ctx = out;
@@ -255,7 +263,7 @@
   }
 
   function marks(st, pos, cam) {
-    const pr = pos.get(promise), pp = pos.get(pricing), mono = '500 12px "Geist Mono", monospace';
+    const pr = pos.get(promise), pp = pos.get(pricing);
     if (st.thread > 0) {
       const mx = (pr.x + pp.x) / 2 - 80, my = (pr.y + pp.y) / 2 - 40, N = 60, upto = Math.round(N * st.thread);
       const at = (i) => { const t = i / N, a = 1 - t; return [a * a * pr.x + 2 * a * t * mx + t * t * pp.x, a * a * pr.y + 2 * a * t * my + t * t * pp.y]; };
@@ -274,13 +282,13 @@
       ctx.beginPath(); ctx.arc(pr.x, pr.y, R, 0, 6.283); ctx.stroke();
       if (st.ringFill > 0) { ctx.globalAlpha = st.ringFill; ctx.fillStyle = "rgb(255,196,110)"; ctx.beginPath(); ctx.arc(pr.x, pr.y, R - 1, 0, 6.283); ctx.fill(); }
       ctx.globalAlpha = st.ring;
-      label("to-do · Add the pricing page", pr.x + 20, pr.y, mono, "rgb(240,248,246)", st);
+      label("to-do · Add the pricing page", pr.x + 20, pr.y, "rgb(240,248,246)", st);
     }
     const ag = project(agent, cam), agA = smooth(0.32, 0.4, st.s) * (1 - smooth(0.68, 0.74, st.s));
     if (agA > 0) {
       ctx.globalAlpha = agA; ctx.fillStyle = "rgb(255,178,69)";
       ctx.beginPath(); ctx.moveTo(ag.x, ag.y - 7); ctx.lineTo(ag.x + 7, ag.y); ctx.lineTo(ag.x, ag.y + 7); ctx.lineTo(ag.x - 7, ag.y); ctx.fill();
-      label("claude · checkout · session ended", ag.x - 60, ag.y - 22, mono, "rgb(240,248,246)", st);
+      label("claude · checkout · session ended", ag.x - 60, ag.y - 22, "rgb(240,248,246)", st);
     }
     if (st.beam > 0 && st.beamFade < 1) {
       ctx.globalCompositeOperation = "lighter";
@@ -296,9 +304,9 @@
       ctx.globalAlpha = st.commit; ctx.strokeStyle = "rgba(255,186,90,0.55)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(cx, cy); ctx.stroke();
       ctx.fillStyle = "rgb(255,220,160)"; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 6.283); ctx.fill();
-      label("commit 4f2a91c", cx + 10, cy + 1, mono, "rgb(240,248,246)", st);
-      ctx.font = mono;
-      label("Pricing page", pp.x - 14 - ctx.measureText("Pricing page").width, pp.y - 16, mono, "rgb(255,214,150)", st);
+      label("commit 4f2a91c", cx + 10, cy + 1, "rgb(240,248,246)", st);
+      ctx.font = MONO;
+      label("Pricing page", pp.x - 20 - ctx.measureText("Pricing page").width, pp.y - 16, "rgb(255,214,150)", st);
     }
   }
 
@@ -316,8 +324,9 @@
       const s = clamp((scrollY - pinStart) / Math.max(1, pinEnd - pinStart)), step = s < 0.34 ? "1" : s < 0.68 ? "2" : "3";
       if (step !== lastStep) { stage.dataset.step = step; lastStep = step; }
     }
-    if (mode === "pin") mapEl.style.opacity = String(1 - smooth(pinEnd, pinEnd + H * 0.7, scrollY));
+    if (mode === "pin") { mapEl.style.opacity = String(1 - smooth(pinEnd, pinEnd + H * 0.7, scrollY)); headEl.style.opacity = String(1 - smooth(pinEnd + H * 0.25, pinEnd + H * 0.5, scrollY)); }
     draw(now);
+    if (!drawn) { drawn = true; document.documentElement.classList.add("field-on"); }
     if (!calm.matches && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -327,7 +336,9 @@
   document.addEventListener("visibilitychange", wake);
   document.addEventListener("wake:play", (e) => { t0 = calm.matches ? -1 : e.detail; wake(); });
   let rt;
-  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { measure(); wake(); }, 120); });
+  const later = () => { clearTimeout(rt); rt = setTimeout(() => { measure(); wake(); }, 80); };
+  addEventListener("resize", later);
+  if ("ResizeObserver" in window) new ResizeObserver(() => heroCam && later()).observe(hero);
   for (const m of [calm, wide]) m.addEventListener("change", () => { measure(); wake(); });
   const start = () => requestAnimationFrame(() => { measure(); wake(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);

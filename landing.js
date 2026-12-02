@@ -6,7 +6,6 @@
   const job = $("#job"), hero = $(".hero"), replay = $("#replay"), lines = [...document.querySelectorAll(".vault .ln")];
   const T = { s1: 600, s2: 1750, line0: 1950, lineGap: 420, s4: 4000, s5: 4500, end: 6000 };
   let timers = [];
-  const remeasure = () => { if (!wide.matches && window.wakeField) window.wakeField.measure(); };
   function play() {
     if (!job || calm.matches) return;
     timers.forEach(clearTimeout); timers = [];
@@ -14,13 +13,12 @@
     hero.classList.add("play");
     lines.forEach((l) => l.classList.remove("w", "cur"));
     replay.disabled = true;
-    remeasure();
     const t0 = performance.now();
     document.dispatchEvent(new CustomEvent("wake:play", { detail: t0 }));
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     at(T.s1, () => hero.classList.add("s1"));
     at(T.s2, () => hero.classList.add("s2"));
-    lines.forEach((l, i) => at(T.line0 + i * T.lineGap, () => { lines.forEach((x) => x.classList.remove("cur")); l.classList.add("w", "cur"); remeasure(); }));
+    lines.forEach((l, i) => at(T.line0 + i * T.lineGap, () => { lines.forEach((x) => x.classList.remove("cur")); l.classList.add("w", "cur"); }));
     at(T.s4, () => { hero.classList.add("s4"); lines.forEach((x) => x.classList.remove("cur")); });
     at(T.s5, () => hero.classList.add("s5"));
     at(T.end, () => { replay.disabled = false; });
