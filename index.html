@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b2219">
+<meta name="theme-color" content="#06211f">
 <meta name="description" content="When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Mac, $59 once.">
 <title>Wake: automatic handoff notes for Claude Code and Codex</title>
 <link rel="canonical" href="https://wakebrain.github.io/">
@@ -20,10 +20,17 @@
 <meta name="twitter:title" content="Wake: the handoff you forget to write">
 <meta name="twitter:description" content="When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Plain Markdown on your Mac.">
 <meta name="twitter:image" content="https://wakebrain.github.io/og.png">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="tokens.css" as="style">
-<link rel="preload" href="base.css" as="style">
-<link rel="stylesheet" href="landing.css?v=6">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="tokens.css?v=7">
+<link rel="stylesheet" href="base.css?v=7">
+<link rel="stylesheet" href="landing.css?v=7">
+<link rel="stylesheet" href="sections.css?v=7">
+<script src="field.js?v=7" defer></script>
+<script src="landing.js?v=7" defer></script>
+<script src="sections.js?v=7" defer></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://wakebrain.github.io/#site","name":"Wake","url":"https://wakebrain.github.io/"},{"@type":"Organization","@id":"https://wakebrain.github.io/#org","name":"Wake","url":"https://wakebrain.github.io/","logo":"https://wakebrain.github.io/icon.svg","email":"wakebrain.app@gmail.com"},{"@type":"SoftwareApplication","@id":"https://wakebrain.github.io/#app","name":"Wake","url":"https://wakebrain.github.io/","description":"When a Claude Code or Codex session ends, Wake writes down what was decided and what is still open. The next session in that repo starts with it. Mac, $59 once.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 12 or later","softwareRequirements":"Claude Code or OpenAI Codex, Python 3.9 or later","image":"https://wakebrain.github.io/og.png","publisher":{"@id":"https://wakebrain.github.io/#org"},"offers":{"@type":"Offer","price":"59.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://buy.polar.sh/polar_cl_RY5sufCcn7mrCrFExtuwMNFq7HFmd3nYXogRp3LDhf8"}}]}</script>
 </head>
@@ -96,6 +103,7 @@ Added the pricing page and linked it from the nav and the checkout.
     </div>
   </section>
 
+<!-- sections:start -->
   <section class="tour" aria-labelledby="tour-h">
     <div class="tour-head">
       <h2 id="tour-h">One place for what you owe</h2>
@@ -355,9 +363,6 @@ Added the pricing page and linked it from the nav and the checkout.
     <div><p>Questions, a lost key, a bug</p><a href="mailto:wakebrain.app@gmail.com">wakebrain.app@gmail.com</a><p>$59 once plus local tax, sold through Polar. Refund within 14 days of buying: email us.</p></div>
   </div>
 </footer>
-<script src="graph.js"></script>
-<script src="hero-map.js"></script>
-<script src="landing.js"></script>
 <script>
 const fromHost = h => [["reddit", "reddit"], ["t.co", "x"], ["x.com", "x"], ["twitter", "x"], ["github", "gh"], ["ycombinator", "hn"], ["obsidian", "obsidian"], ["indiehackers", "ih"], ["linkedin", "linkedin"], ["google", "google"]].find(([k]) => h.includes(k))?.[1];
 let ref = new URLSearchParams(location.search).get("ref");
@@ -388,5 +393,6 @@ try {
 document.querySelectorAll("[data-buy]").forEach(a => a.addEventListener("click", () => hit("buy-" + tagOf(ref))));
 document.querySelectorAll("[data-plan]").forEach(a => a.addEventListener("click", () => { document.querySelector(`input[name=plan][value=${a.dataset.plan}]`).checked = true; }));
 </script>
+<!-- sections:end -->
 </body>
 </html>

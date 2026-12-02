@@ -1,6 +1,4 @@
 /* Hallmark · shape: landing page · genre: modern-minimal · theme: custom, Wake "Pine and Paper" (2 Dec 2026) · signature: the handoff note, the to-do it closed and its commit, drawn live · the rules are in DESIGN.md of the app repo */
-@import url("./tokens.css");
-@import url("./base.css");
 
 :root {
   --bar: 64px; --wrap: 1312px; --gutter: var(--space-2xl); --section: clamp(96px, 10.6vw, 160px); --gap-cols: var(--space-2xl);
