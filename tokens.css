@@ -1,4 +1,4 @@
-@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
@@ -11,9 +11,9 @@
   --dur-micro: 100ms; --dur-short: 200ms; --dur-long: 500ms;
   --container: 1312px; --gutter: clamp(20px, 4.4vw, 64px); --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace; --font-outlier: var(--font-mono);
-  --display-stretch: 92%; --display-weight: 640; --display-vary: "opsz" 96, "wdth" 92; --tracking-display: -0.03em; --mono-stretch: 100%;
+  --display-stretch: 100%; --display-weight: 440; --display-vary: "opsz" 144, "SOFT" 0, "WONK" 0; --tracking-display: -0.02em; --word-display: 0.06em; --mono-stretch: 100%;
   --weight-body: 400; --weight-strong: 600;
   --radius-key: 8px; --radius-sheet: 12px; --radius-panel: 16px; --radius-window: 20px; --radius-full: 999px;
   --radius-ctl: var(--radius-key); --radius-display: var(--radius-panel); --radius-card: var(--radius-sheet); --radius-pill: var(--radius-full); --rule-hair: 1px;

@@ -2,7 +2,8 @@
 (() => {
   const canvas = document.getElementById("field");
   if (!canvas) return;
-  const ctx = canvas.getContext("2d");
+  const out = canvas.getContext("2d"), layer = document.createElement("canvas"), lctx = layer.getContext("2d");
+  let ctx = out;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 900px)");
   const $ = (s) => document.querySelector(s);
   const mapEl = canvas.parentElement, hero = $(".hero"), anchor = $("#anchor"), story = $("#story") || $("#app"), stage = $("#stage"), steps = $(".stage .steps");
@@ -10,7 +11,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const ease = (t) => 1 - Math.pow(1 - clamp(t), 3);
-  const T = { s1: 600, beam: 700, bloom: 1650, cbeam: 4650, cbloom: 5350 };
+  const T = { s1: 600, beam: 700, bloom: 1650 };
 
   // world: the "Pricing page" note in checkout is at 0,0
   let seed = 11;
@@ -36,7 +37,7 @@
   const add = (id, p, x, y) => { const n = { id, p, x, y, layer: 1, size: 2.6, lit: 0, ph: 0 }; notes.push(n); return n; };
   const pricing = add("pricing", P.checkout, 0, 0);
   const promise = add("promise", P.website, 350, -500);
-  const inv = add("inv", P.invoicer, -300, 0);
+  add("inv", P.invoicer, -300, 0);
   const agent = { x: -250, y: -180 };
 
   const links = [];
@@ -62,23 +63,37 @@
     warm: sprite("255,178,69", soft), cool: sprite("107,235,209", soft), pale: sprite("190,223,225", soft),
     core: sprite("255,236,200", [[0, 1], [0.3, 0.6], [1, 0]]),
     disc: sprite("170,215,220", [[0, 0.55], [0.6, 0.42], [0.8, 0.12], [1, 0]]),
-    sun: sprite("", [[0, "rgba(255,216,128,0.95)"], [0.1, "rgba(250,182,72,0.85)"], [0.24, "rgba(236,140,52,0.6)"], [0.4, "rgba(196,96,42,0.36)"], [0.56, "rgba(140,66,38,0.2)"], [0.74, "rgba(60,40,32,0.08)"], [1, "rgba(20,40,40,0)"]], 512),
     mass: sprite("", [[0, "rgba(255,190,110,0.5)"], [0.18, "rgba(225,170,100,0.3)"], [0.45, "rgba(40,165,160,0.16)"], [0.75, "rgba(25,120,125,0.05)"], [1, "rgba(20,90,100,0)"]], 256),
   };
+  function makeSun(w, h) {
+    const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h);
+    const g = c.getContext("2d"), R = w / 2;
+    g.setTransform(1, 0, 0, h / w, 0, 0);
+    const gr = g.createRadialGradient(R, R, 0, R, R, R);
+    for (const [o, col] of [[0, "253,209,118,1"], [0.09, "247,174,12,1"], [0.24, "239,140,0,1"], [0.34, "230,118,0,1"], [0.47, "183,76,0,0.95"], [0.58, "145,57,8,0.85"], [0.74, "70,25,6,0.6"], [0.86, "38,15,3,0.3"], [1, "38,15,3,0"]]) gr.addColorStop(o, `rgba(${col})`);
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+    const img = g.getImageData(0, 0, c.width, c.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
   const blit = (img, x, y, s, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(img, x - s / 2, y - s / 2, s, s); };
 
-  let sun = null, W = 0, H = 0, dpr = 1, mode = "", heroCam = null, pinStart = 0, pinEnd = 1, col = null, t0 = -1;
+  let sun = null, sunImg = null, pane = null, W = 0, H = 0, dpr = 1, mode = "", heroCam = null, pinStart = 0, pinEnd = 1, col = null, t0 = -1;
   const pinned = () => !calm.matches && wide.matches && document.documentElement.classList.contains("js");
   function measure() {
     mode = pinned() ? "pin" : "flow";
     mapEl.style.height = mode === "flow" ? hero.offsetHeight + "px" : "";
     W = mapEl.clientWidth; H = mapEl.clientHeight;
     dpr = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = layer.width = Math.round(W * dpr); canvas.height = layer.height = Math.round(H * dpr);
     const r = anchor.getBoundingClientRect();
-    heroCam = { x: 0, y: 0, z: 1, ax: r.left, ay: r.top + scrollY, gx: P.checkout.x, gy: P.checkout.y, gs: 0.55 };
-    const wr = $(".win").getBoundingClientRect();
-    sun = { x: wr.left + wr.width * (wide.matches ? 0.56 : 0.5), y: wr.top + scrollY + (wide.matches ? 30 : wr.height * 0.72), w: Math.min(1100, W * 0.95) };
+    heroCam = { x: 0, y: 0, z: 0.8, ax: r.left, ay: r.top + scrollY, gx: P.checkout.x, gy: P.checkout.y, gs: 0.55 };
+    const wr = $(".win").getBoundingClientRect(), pr = $("#mappane").getBoundingClientRect();
+    const sw = Math.round(Math.max(700, Math.min(1100, W * 0.8))), sh = Math.round(sw * (wide.matches ? 0.38 : 0.5));
+    if (!sunImg || sunImg.width !== sw || sunImg.height !== sh) sunImg = makeSun(sw, sh);
+    sun = { x: wr.left + wr.width / 2, y: wr.top + scrollY + 30, w: sw, h: sh };
+    pane = { x: pr.left, y: pr.top + scrollY, w: pr.width, h: Math.min(pr.height, hero.offsetTop + hero.offsetHeight - pr.top - scrollY) };
     const head = story.querySelector(".story-head");
     pinStart = story.offsetTop + head.offsetHeight;
     pinEnd = story.offsetTop + story.offsetHeight - innerHeight;
@@ -106,13 +121,11 @@
     const halo = mk("halo", { r: 14, cx: -99, cy: -99 }, "circle"), head = mk("head", { r: 3.2, cx: -99, cy: -99 }, "circle");
     return { g, base, segs, halo, head, L: base.getTotalLength() };
   }
-  const curve = (x1, y1, x2, y2, bend) => `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(x1 + bend).toFixed(1)} ${(y2 - 20).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   function layoutBeams() {
-    const box = $("#beams"); if (!box || getComputedStyle(box).display === "none") { beams.claude = beams.codex = null; return; }
-    const jr = box.getBoundingClientRect(), c1 = $(".term.claude").getBoundingClientRect(), c2 = $(".term.codex").getBoundingClientRect(), a = anchor.getBoundingClientRect();
-    const ip = project(inv, camAt(scrollY));
-    beams.claude = buildBeam($("#beam-claude"), curve((c1.left + c1.right) / 2 - jr.left, c1.bottom - jr.top - 2, a.left - jr.left, a.top - jr.top, -30));
-    beams.codex = buildBeam($("#beam-codex"), curve(c2.left - jr.left + 2, c2.top + 22 - jr.top, ip.x - jr.left, ip.y - jr.top, -40));
+    const box = $("#beams"); if (!box || getComputedStyle(box).display === "none") { beams.claude = null; return; }
+    const jr = box.getBoundingClientRect(), c = $(".term").getBoundingClientRect(), a = anchor.getBoundingClientRect(), w = $(".win").getBoundingClientRect();
+    const x1 = c.right - jr.left - 2, y1 = c.top + 46 - jr.top, x2 = a.left - jr.left, y2 = a.top - jr.top;
+    beams.claude = buildBeam($("#beam-claude"), `M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 + 140).toFixed(1)} ${(w.top - jr.top - 50).toFixed(1)} ${(x2 - 120).toFixed(1)} ${(w.top - jr.top - 60).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
   }
   function drawBeam(b, p, fade) {
     if (!b) return;
@@ -126,7 +139,7 @@
 
   function state() {
     const sy = mode === "pin" ? scrollY : 0, t = jobT();
-    const st = { cam: camAt(sy), s: -1, pricingAlpha: 1, pricingLit: smooth(T.bloom, T.bloom + 400, t), invLit: smooth(T.cbloom, T.cbloom + 400, t), story: 0 };
+    const st = { cam: camAt(sy), s: -1, pricingAlpha: 1, pricingLit: smooth(T.bloom, T.bloom + 400, t), story: 0, warm: 0 };
     st.boost = t === Infinity ? 0 : smooth(T.bloom, T.bloom + 300, t) * (1 - smooth(T.bloom + 700, T.bloom + 2400, t));
     if (mode !== "pin") return st;
     const [c1, c2, c3] = cams();
@@ -149,6 +162,7 @@
     st.beamFade = smooth(0.5, 0.56, s);
     st.commit = smooth(0.48, 0.51, s);
     st.thread = smooth(0.75, 0.85, s);
+    st.warm = smooth(0.8, 0.95, s);
     return st;
   }
 
@@ -163,10 +177,17 @@
 
   function draw(now) {
     const st = state(), cam = st.cam, time = calm.matches ? 0 : now / 1000;
+    ctx = out;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const sy = mode === "pin" ? scrollY : 0, sunA = 1 - st.story;
-    if (sun && sunA > 0.01) { ctx.globalAlpha = sunA; ctx.drawImage(S.sun, sun.x - sun.w / 2, sun.y - sy - sun.w * 0.3, sun.w, sun.w * 0.6); }
+    const sy = mode === "pin" ? scrollY : 0, heroK = 1 - st.story;
+    if (sun && heroK > 0.01) { ctx.globalAlpha = heroK; ctx.drawImage(sunImg, sun.x - sun.w / 2, sun.y - sy - sun.h / 2, sun.w, sun.h); }
+    if (st.warm > 0) { const w = W * 1.15, h = w * 0.38; ctx.globalAlpha = st.warm * 0.6; ctx.drawImage(sunImg, W * 0.64 - w / 2, H - h * 0.4, w, h); }
+    const inPane = pane && heroK > 0.01;
+    if (inPane) { ctx.globalAlpha = heroK; ctx.fillStyle = "rgb(5,22,24)"; ctx.fillRect(pane.x, pane.y - sy, pane.w, pane.h); }
+    ctx = lctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = "lighter";
     const g = project({ x: cam.gx, y: cam.gy }, cam);
     blit(S.mass, g.x, g.y, lerp(460, Math.max(760, 1300 * cam.z), st.story), cam.gs * (0.8 + 0.25 * st.pricingLit));
@@ -197,7 +218,6 @@
       let alpha = 1, lit = n.lit;
       const boost = nbrs.has(n) ? st.boost : 0;
       if (n === pricing) { alpha = st.pricingAlpha; lit = st.pricingLit; }
-      if (n === inv) lit = Math.max(n.lit, st.invLit);
       if (n === promise) { lit = 0; alpha = 0.9; }
       const z = Math.max(0.7, cam.z);
       if (lit > 0) { blit(S.warm, p.x, p.y, (n === pricing ? 80 + 40 * st.boost : 22 + lit * 30) * z, lit * alpha * 0.95); blit(S.core, p.x, p.y, 12 * z, lit * alpha); }
@@ -224,6 +244,12 @@
       label("Pricing page", pp.x + 14, pp.y - 14, '500 12px "Geist Mono", monospace', "rgb(255,214,150)", st);
     }
     if (st.s >= 0) marks(st, pos, cam);
+    ctx = out;
+    ctx.globalCompositeOperation = "source-over";
+    if (inPane) {
+      ctx.save(); ctx.globalAlpha = heroK; ctx.beginPath(); ctx.rect(pane.x, pane.y - sy, pane.w, pane.h); ctx.clip(); ctx.drawImage(layer, 0, 0, W, H); ctx.restore();
+    }
+    if (!inPane || st.story > 0) { ctx.globalAlpha = inPane ? st.story : 1; ctx.drawImage(layer, 0, 0, W, H); }
     ctx.globalAlpha = 1;
     beamsFrame();
   }
@@ -278,9 +304,8 @@
 
   function beamsFrame() {
     const t = jobT();
-    if (t === Infinity) { for (const b of [beams.claude, beams.codex]) if (b) b.g.style.opacity = 0; return; }
+    if (t === Infinity) { if (beams.claude) beams.claude.g.style.opacity = 0; return; }
     drawBeam(beams.claude, (t - T.beam) / (T.bloom - T.beam), smooth(T.bloom + 100, T.bloom + 900, t));
-    drawBeam(beams.codex, (t - T.cbeam) / (T.cbloom - T.cbeam), smooth(T.cbloom + 100, T.cbloom + 900, t));
   }
 
   let raf = 0, visible = true, lastStep = "";
