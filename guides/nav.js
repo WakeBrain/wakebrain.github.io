@@ -29,3 +29,9 @@ const wides = [...document.querySelectorAll("main pre, main .table")];
 const cue = el => el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
 wides.forEach(el => { cue(el); el.addEventListener("scroll", () => cue(el), { passive: true }); });
 addEventListener("resize", () => wides.forEach(cue));
+try {
+  if (!localStorage.getItem("wg")) {
+    localStorage.setItem("wg", "1");
+    fetch("https://abacus.jasoncameron.dev/hit/wakebrain/visits-guidepages", { keepalive: true }).catch(() => {});
+  }
+} catch (e) {}

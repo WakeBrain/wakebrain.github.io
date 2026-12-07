@@ -74,7 +74,7 @@ body[data-view="boards"] .bd-editor:not([hidden]) { bottom: calc(var(--space-sm)
     bar = document.createElement("div"); bar.className = "demo-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "About this demo");
     msg = document.createElement("span"); msg.setAttribute("role", "status"); msg.textContent = LINE;
     const link = (text, href) => { const a = document.createElement("a"); a.textContent = text; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; };
-    bar.append(msg, link("Get Wake, $59", D.buy), link("About Wake", SITE));
+    bar.append(msg, link("Get Wake, $59", D.buy), link("About Wake", SITE + "?ref=demo"));
     document.body.append(bar);
     // the bar says the refusal; the app's own toast and failure message must not say it again
     const quiet = t => typeof t === "string" && t.includes(D.say) ? t.replace(D.say, "").trim() : t;
